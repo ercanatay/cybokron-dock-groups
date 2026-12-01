@@ -171,8 +171,7 @@ monospaced digits), refreshed once a minute at the next whole elapsed minute (to
 only while it shows time — otherwise no periodic timer runs for the label.
 
 - When the limit's notice is due or waiting (§3.3), the label is unchanged; the menu's current-group
-  section and the tooltip say it. The label never blinks or animates.
-- Tooltip: "“Writing”, current for 42 minutes" (duration spelled by Foundation, `.full` style).
+  section says it. The label never blinks or animates.
 - The group name is **not** shown in the label (width; D1). The item's frame changes width, so the
   popup that hangs from it (`itemFrame`, `StatusBarController.swift:90`) is placed from the frame at
   the time it opens; to be verified in the manual gates.
@@ -208,7 +207,10 @@ polling. At `limitEnd`, if the session is still the same (`token`):
   authentication setting apply exactly as today. Before running, the `token` is compared; if the
   group isn't current any more or another session began, the click does nothing and the panel
   closes.
-- **5 More Minutes:** `limitEnd += 5 min` of awake time; another notice comes at the new end (D3).
+- **5 More Minutes:** the limit ends 5 minutes of awake time **from now** (`limitEnd = now + 5 min`,
+  not the old `limitEnd + 5 min`); another notice comes at the new end (D3). Decided in slice 3: a
+  notice shown late (after lock or display sleep) or answered late would otherwise be due again at
+  once, as `limitEnd + 5 min` may already have passed.
 - **Ignore:** closes the notice; the session goes on with no limit; the menu line says "Time was up
   at 10:50". Nothing else happens.
 - **No answer:** the panel closes after 2 minutes (D10), the same as Ignore, and the menu line says
@@ -313,7 +315,7 @@ Durations and times are formatted by Foundation (`DateComponentsFormatter`, `Dat
 
 | # | Key | English |
 |---|---|---|
-| 1 | `menuBar.clock.tooltip` | “%1$@”, current for %2$@ |
+| 1 | ~~`menuBar.clock.tooltip`~~ | not built: the label shows the time itself (§3.1) |
 | 2 | `menuBar.clock.timeLimit` | Time Limit |
 | 3 | `menuBar.clock.timeLimit.none` | No Time Limit |
 | 4 | `menuBar.clock.timeLimit.custom` | Custom… |
@@ -450,7 +452,7 @@ Proposed defaults, not yet decided by the user.
 |---|---|---|---|
 | D1 | Show elapsed time in the menu bar? | **Emoji only by default**; "Emoji and Time" opt-in; "App Icon" keeps today's look. Group name never in the label. | Time on by default; emoji + name |
 | D2 | Limit choices, range, where | **None / 25 / 50 / 90 min / Custom 5–480 min**, in the current-group section's **Time Limit ▸** (Start, then pick). Not a per-group saved default. | "Start for ▸" on every group's Start item (clutters a menu that already has ⌥/⇧⌥/⌃⌥ alternates); per-group default length |
-| D3 | How often "5 More Minutes"? | **Unlimited**, each time a new notice and a user click. | Capped (e.g. 3) |
+| D3 | How often "5 More Minutes"? | **Unlimited**, each time a new notice and a user click. The new end is **now + 5 min** (as built in slice 3), so a notice shown or answered late isn't due again at once. | Capped (e.g. 3); old end + 5 min |
 | D4 | Sleep and lock | **Sleep pauses** elapsed, limit and totals (`SuspendingClock`); **lock and display sleep don't pause**. A limit end during lock/display sleep → **one** notice after unlock/wake, marked late. | Limit on wall time (can end during sleep → one notice on wake); lock also pauses |
 | D5 | Totals retention | **90 local calendar days**, pruned at launch and before saves. | 30 / 365 days |
 | D6 | App quit or relaunch | **Session ends** (time so far recorded if (c) is on); limit cancelled; after relaunch nothing is current (unchanged `ContextSession` rule). | Persist the session across relaunch (rejected: would contradict the memory-only current group) |
