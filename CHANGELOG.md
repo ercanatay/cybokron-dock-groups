@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-01
+
 ### Added
 
-- Session clock: the menu bar shows the current group's emoji (optionally with how long it was started), an optional Time Limit offers to finish the group when the time is up (never automatically; 5 More Minutes or Ignore), and optional Keep Time per Group (off by default, on this Mac only, 90 days) shows today's and this week's time in the group window. Clear Time History… deletes it. Translated in all languages.
+- **Session clock.** The menu bar now shows the current group's emoji, and optionally how long it has been current. A group can be started with a time limit — 25, 50 or 90 minutes, or your own 5 to 480 — and when the time is up a notice offers Finish, five more minutes or ignore. Nothing is ever finished, hidden or quit on its own. Time per group can be kept on this Mac, off by default, for up to 90 days, and cleared from Settings.
 
 ## [0.21.1] - 2026-11-18
 
@@ -686,7 +688,8 @@ First public release.
 - Universal (Apple silicon and Intel) disk image built by `scripts/make-dmg.sh` and attached to a
   draft GitHub release for `v*` tags.
 
-[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.1...HEAD
+[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.19.1...v0.20.0
