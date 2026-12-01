@@ -852,7 +852,7 @@ enum L10n {
             static var clearConfirmTitle: String { tr("settings.mostUsed.clear.confirm.title", "Clear the usage history?") }
             static var clearHistory: String { tr("settings.mostUsed.clear.confirm.button", "Clear History") }
             static var clearConfirmMessage: String {
-                tr("settings.mostUsed.clear.confirm.message", "The Most Used list starts over. Your groups and apps aren't affected.")
+                tr("settings.mostUsed.clear.confirm.message", "The Most Used list starts over, and so does the time per group. Your groups and apps aren't affected.")
             }
             static var noLaunches: String { tr("settings.mostUsed.summary.none", "No launches yet") }
             static func launchCount(_ count: Int) -> String {

@@ -299,7 +299,7 @@
 "settings.mostUsed.usageHistory.header" = "Usage History";
 "settings.mostUsed.clear.confirm.title" = "Clear the usage history?";
 "settings.mostUsed.clear.confirm.button" = "Clear History";
-"settings.mostUsed.clear.confirm.message" = "The Most Used list starts over. Your groups and apps aren't affected.";
+"settings.mostUsed.clear.confirm.message" = "The Most Used list starts over, and so does the time per group. Your groups and apps aren't affected.";
 "settings.mostUsed.summary.none" = "No launches yet";
 "settings.mostUsed.summary.launches.one" = "1 launch";
 "settings.mostUsed.summary.launches.other" = "%ld launches";
