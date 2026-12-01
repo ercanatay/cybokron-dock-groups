@@ -28,6 +28,8 @@ struct GroupDetailView: View {
     let tiles: TileImageCache
     /// The group's triggers, for the Triggers section.
     let triggers: TriggerController
+    /// Time per group: Today and This Week in the Start and Finish section, while it's on.
+    let sessionClock: SessionClock
     let actions: MainWindowView.Actions
     let items: GroupWindowItems
     @ObservedObject var selection: GroupWindowSelection
@@ -78,6 +80,7 @@ struct GroupDetailView: View {
         group: DockGroup,
         tiles: TileImageCache,
         triggers: TriggerController,
+        sessionClock: SessionClock,
         actions: MainWindowView.Actions,
         items: GroupWindowItems,
         selection: GroupWindowSelection
@@ -89,6 +92,7 @@ struct GroupDetailView: View {
         self.group = group
         self.tiles = tiles
         self.triggers = triggers
+        self.sessionClock = sessionClock
         self.actions = actions
         self.items = items
         self.selection = selection
@@ -304,6 +308,7 @@ struct GroupDetailView: View {
                     Text(choice.title).tag(choice)
                 }
             }
+            GroupTimeTotalsRows(clock: sessionClock, groupID: group.id)
             if group.switching.quitsApps {
                 Label(L10n.Switching.GroupWindow.quitWarning, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)

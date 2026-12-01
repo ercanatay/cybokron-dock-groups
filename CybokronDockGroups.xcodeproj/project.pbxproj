@@ -271,6 +271,7 @@
 		91DFC9ED0E2C5556D567D81F /* WiFiNetworkName.swift in Sources */ = {isa = PBXBuildFile; fileRef = C35D7CE90569E79BF41FA324 /* WiFiNetworkName.swift */; };
 		9200D95D1F0ACFF7139529E4 /* FocusRequestCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2115B24D3E0A9234024B6062 /* FocusRequestCoordinatorTests.swift */; };
 		920B805F5EB5228AF15FAD5E /* WindowLayoutGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6B88ED8E0B3A3C5DA23844 /* WindowLayoutGeometryTests.swift */; };
+		92AFD4C262D14A9F7D5FD1C1 /* SessionTimesTotals.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB1821CE2A83CFD7003EF532 /* SessionTimesTotals.swift */; };
 		92CA6C2CFC48F6A670048BB9 /* TriggerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F024BDAD137F49641A5E5B3 /* TriggerState.swift */; };
 		92EEB54EDB7B0A63F44C197C /* TriggerEvaluatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE55E74FC20AB972B10E0CB /* TriggerEvaluatorTests.swift */; };
 		931EFA8DC88F83EE3C7DFBFB /* CaptureSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD710AC869E0DBF49482A65 /* CaptureSurfaceTests.swift */; };
@@ -397,6 +398,7 @@
 		CE99B12FAEC798E5D0893011 /* ShortcutFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA2ECCD1FF2D37D4E7E229B /* ShortcutFakes.swift */; };
 		CF0ED5AA798A874B41CB6163 /* AppItemPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4367B9D3754C734BFDCDC505 /* AppItemPolicy.swift */; };
 		CF936BA6CA7D139FCF019547 /* GroupShortcutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 637F99E53D99CA7016921A82 /* GroupShortcutsTests.swift */; };
+		D02A1AC51F07B7D120F3E17B /* GroupTimeTotalsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC92B12554149AD5A0A4204 /* GroupTimeTotalsRows.swift */; };
 		D0831BA2E466E8B8F608E20E /* ItemOpenerPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89440FDF52AFBBFF1AA40E3E /* ItemOpenerPolicy.swift */; };
 		D0F14D080BE592E9608D5754 /* UpdateInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69CE3B411FC369053AF2AEF /* UpdateInstallerTests.swift */; };
 		D15631986559BCEDF03601DF /* WiFiSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23919FFD9C660FB032E1ABC /* WiFiSource.swift */; };
@@ -786,6 +788,7 @@
 		7B21FD5905B6A1DB8F202AB9 /* AppPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPicker.swift; sourceTree = "<group>"; };
 		7B39AF2B71D9CA7E08F7DCC8 /* TriggerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerController.swift; sourceTree = "<group>"; };
 		7B93B118273FD209A9CCE769 /* LayoutRestorePreviewPlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutRestorePreviewPlannerTests.swift; sourceTree = "<group>"; };
+		7BC92B12554149AD5A0A4204 /* GroupTimeTotalsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupTimeTotalsRows.swift; sourceTree = "<group>"; };
 		7C2F55A6D85B5ACDC8F5EC61 /* KeyNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyNames.swift; sourceTree = "<group>"; };
 		7C9CBEB38EF927839A6B6D9D /* ro */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ro; path = ro.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7DCA1F338506369A3F1A9BB6 /* AgentConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfiguration.swift; sourceTree = "<group>"; };
@@ -973,6 +976,7 @@
 		D96B59D775D8B02F95C3A312 /* WindowLayoutJSONDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowLayoutJSONDecoder.swift; sourceTree = "<group>"; };
 		D9DF86D5CDFDF27525FCC9E2 /* SuggestionReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionReview.swift; sourceTree = "<group>"; };
 		DAA7EE618192F73585A81F86 /* SwitchingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchingSettingsView.swift; sourceTree = "<group>"; };
+		DB1821CE2A83CFD7003EF532 /* SessionTimesTotals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTimesTotals.swift; sourceTree = "<group>"; };
 		DBC1AFFB13CBAC2BE182153F /* TriggerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerStore.swift; sourceTree = "<group>"; };
 		DC068B729A8ADC30DF52573E /* TriggerApplicationIdentityPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerApplicationIdentityPresentationTests.swift; sourceTree = "<group>"; };
 		DC7ABF82FB4DB9BF78BD35F0 /* SwitchingIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitchingIntents.swift; sourceTree = "<group>"; };
@@ -1279,6 +1283,7 @@
 				C95835185441519310F29031 /* GroupDetailView.swift */,
 				F61F4453A596239F7F4EA9E0 /* GroupShortcutSection.swift */,
 				ACDC60218E7F9A86D5162161 /* GroupSidebarView.swift */,
+				7BC92B12554149AD5A0A4204 /* GroupTimeTotalsRows.swift */,
 				053A3D86D09AA31B6FC7AE33 /* GroupTriggersSection.swift */,
 				C22F48E66A91144FD8580B80 /* ItemDetailsEditor.swift */,
 				C6F96706B977C84150E57515 /* MainWindowController.swift */,
@@ -1512,6 +1517,7 @@
 				9EFE1E42F464C52F10707953 /* SessionClockDriver.swift */,
 				B0B8051199A2D0A751E91C29 /* SessionLimitNotifier.swift */,
 				D040B28332439427533BB568 /* SessionTimes.swift */,
+				DB1821CE2A83CFD7003EF532 /* SessionTimesTotals.swift */,
 			);
 			path = SessionClock;
 			sourceTree = "<group>";
@@ -2134,6 +2140,7 @@
 				02B69A20AAA8C5644635016F /* GroupMoving.swift in Sources */,
 				C45AE83829FFDBC3927286F8 /* GroupShortcutSection.swift in Sources */,
 				7495ED03D2A519746C220115 /* GroupSidebarView.swift in Sources */,
+				D02A1AC51F07B7D120F3E17B /* GroupTimeTotalsRows.swift in Sources */,
 				A805B1367537F7B458B0EF93 /* GroupTriggersSection.swift in Sources */,
 				8B1037A8E298CEED7DD0FDD7 /* IntentConfirmation.swift in Sources */,
 				747B1E116B8770E6893E7FB9 /* ItemDetailsEditor.swift in Sources */,
@@ -2330,6 +2337,7 @@
 				770739DE712B81E173757A11 /* SessionLimitNotifier.swift in Sources */,
 				B24AAEA4CF318AA3A939DF5D /* SessionTimes.swift in Sources */,
 				86F70B6A5F8A2D7B33C016DD /* SessionTimesPersistence.swift in Sources */,
+				92AFD4C262D14A9F7D5FD1C1 /* SessionTimesTotals.swift in Sources */,
 				7777D649B86A26ECCD6EB9D2 /* SettingsBackup+Stores.swift in Sources */,
 				CB793B3A101AFE1F4DC1CCD0 /* SettingsBackup.swift in Sources */,
 				8D4103979ACDCCD4BC140E0F /* ShortcutLaunchRunner.swift in Sources */,

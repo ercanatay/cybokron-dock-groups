@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1205 keys.
+1218 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1814,3 +1814,21 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `sessionClock.custom.title` | Time Limit for “%@” |
 | `sessionClock.custom.minutes` | Minutes |
 | `sessionClock.custom.range` | From 5 to 480 minutes. |
+
+## Session clock: time per group, Settings → Switching and the group window (English only for now)
+
+| Key | English |
+| --- | --- |
+| `settings.sessionClock.keepTimes.header` | Time per Group |
+| `settings.sessionClock.keepTimes` | Keep Time per Group |
+| `settings.sessionClock.keepTimes.detail` | Keeps how long each group was started, per day, from Start to Finish, for 90 days. The group window shows today's and this week's time. |
+| `settings.sessionClock.explain.message` | %@ will keep how long each group was started, per day, from Start to Finish, for 90 days. It stays on this Mac in session-times.json and is never sent over the network. No app names, window titles or anything about what you do in a group are kept. Clear Time History deletes it. |
+| `settings.sessionClock.clear` | Clear Time History… |
+| `settings.sessionClock.clear.confirm.title` | Clear the time per group? |
+| `settings.sessionClock.clear.confirm.message` | This deletes session-times.json. The Most Used history isn't changed. |
+| `settings.sessionClock.clear.confirm.button` | Clear Time History |
+| `settings.sessionClock.storage` | Stored only on this Mac in session-times.json (~/Library/Application Support/Cybokron/DockGroups). Nothing is sent over the network, and backups don't include it. |
+| `settings.sessionClock.newerVersion` | Time per group was saved by a newer version of %@. It isn't used or changed. |
+| `sessionClock.totals.today` | Time Today |
+| `sessionClock.totals.thisWeek` | Time This Week |
+| `sessionClock.totals.unknown` | Some time couldn't be counted. |

@@ -201,6 +201,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             shortcuts: shortcutMonitor,
             capture: capture,
             triggers: triggers,
+            sessionClock: sessionClock,
             actions: MainWindowView.Actions(
                 openAll: { [weak self] group in self?.openAll(group, source: .userAction) },
                 hideAll: { [weak self] group in self?.hideAll(group) },
@@ -231,7 +232,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         icons: icons,
         triggers: triggers,
         quitAuthentication: quitAuthentication,
-        sessionTimes: { [weak self] in self?.sessionClock.times ?? SessionTimes() },
+        sessionClock: sessionClock,
         isStatusItemShown: { [weak self] in self?.statusBarController?.itemFrame != nil },
         // Standalone groups from a backup get their Dock tiles instead of being turned off.
         groupsRestored: { [weak self] groups in self?.standalone.adoptRestoredGroups(groups) },

@@ -33,7 +33,7 @@ final class SettingsWindowController: NSWindowController {
         icons: AppIconProviding,
         triggers: TriggerController,
         quitAuthentication: QuitAuthentication,
-        sessionTimes: @escaping () -> SessionTimes,
+        sessionClock: SessionClock,
         isStatusItemShown: @escaping () -> Bool,
         groupsRestored: @escaping ([DockGroup]) -> Void,
         showGroupSettings: @escaping (DockGroup.ID) -> Void
@@ -47,7 +47,7 @@ final class SettingsWindowController: NSWindowController {
             shortcuts: shortcuts,
             triggers: triggers,
             usage: usage,
-            sessionTimes: sessionTimes,
+            sessionTimes: { [weak sessionClock] in sessionClock?.times ?? SessionTimes() },
             isStatusItemShown: isStatusItemShown
         )
         // Reads the saved release list now, so the Changelog pane shows it at once.
@@ -68,6 +68,7 @@ final class SettingsWindowController: NSWindowController {
                 icons: icons,
                 triggers: triggers,
                 quitAuthentication: quitAuthentication,
+                sessionClock: sessionClock,
                 backup: backup,
                 diagnostics: diagnostics,
                 changelog: changelog,
@@ -194,6 +195,8 @@ private struct SettingsView: View {
     let triggers: TriggerController
     /// Turning "Ask for authentication before quitting apps" off asks for it first.
     let quitAuthentication: QuitAuthentication
+    /// Time per group (Settings → Switching): its file's state and Clear Time History.
+    let sessionClock: SessionClock
     let backup: SettingsBackupController
     let diagnostics: DiagnosticsController
     let changelog: ChangelogService
@@ -233,7 +236,8 @@ private struct SettingsView: View {
         case .shortcuts:
             ShortcutsSettingsView(preferences: preferences, store: store, shortcuts: shortcuts, showGroupSettings: showGroupSettings)
         case .switching:
-            SwitchingSettingsView(preferences: preferences, store: store, session: session, runningApps: runningApps, icons: icons, quitAuthentication: quitAuthentication)
+            SwitchingSettingsView(preferences: preferences, store: store, session: session, runningApps: runningApps, icons: icons, quitAuthentication: quitAuthentication,
+                                  sessionClock: sessionClock)
         case .triggers:
             TriggersSettingsView(
                 triggers: triggers,

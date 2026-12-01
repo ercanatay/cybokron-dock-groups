@@ -45,6 +45,7 @@ public struct AgentConfiguration: Equatable, Sendable {
         snapshot.capture = CaptureSettings()
         snapshot.showsSuggestions = false
         snapshot.keepsSessionTimes = false
+        snapshot.hasExplainedSessionTimes = false
         snapshot.showsSessionTimeInMenuBar = false
         self.preferences = snapshot
     }

@@ -53,6 +53,7 @@ final class MainWindowController: NSWindowController {
         shortcuts: GlobalShortcutMonitor,
         capture: CaptureController,
         triggers: TriggerController,
+        sessionClock: SessionClock,
         actions: MainWindowView.Actions
     ) {
         self.store = store
@@ -74,6 +75,7 @@ final class MainWindowController: NSWindowController {
                 shortcuts: shortcuts,
                 capture: capture,
                 triggers: triggers,
+                sessionClock: sessionClock,
                 actions: actions,
                 selection: selection,
                 items: items

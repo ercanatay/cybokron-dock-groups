@@ -78,8 +78,10 @@ public struct ClockSession: Hashable, Sendable {
 /// moved to another day or made negative.
 ///
 /// While time per group is off nothing is counted and the file is neither read nor written.
+///
+/// It publishes changes of the recorded times, so the group window's totals follow them.
 @MainActor
-public final class SessionClock {
+public final class SessionClock: ObservableObject {
     /// A crash loses at most this much of the open segment (D10).
     public static let checkpointInterval: Duration = .seconds(15 * 60)
     /// How far wall and awake time of a segment may differ and still be counted (D10).
@@ -109,8 +111,8 @@ public final class SessionClock {
     /// (it was shown again by Finish).
     public private(set) var session: ClockSession?
     /// The time per group as last loaded or recorded.
-    public private(set) var times = SessionTimes()
-    public private(set) var timesStatus: TimesStatus = .notLoaded
+    @Published public private(set) var times = SessionTimes()
+    @Published public private(set) var timesStatus: TimesStatus = .notLoaded
     /// The last closed segment's outcome.
     public private(set) var lastOutcome: SegmentOutcome?
 
@@ -288,9 +290,12 @@ public final class SessionClock {
     // MARK: Settings
 
     /// Call after `keepsSessionTimes` changed. Off: the open segment is dropped, not saved; the
-    /// file stays. On: counting starts now.
+    /// file stays. On: the file is read (so its totals can show) and counting starts now.
     public func recordingSettingChanged() {
+        // The group window's totals show only while on.
+        objectWillChange.send()
         if isRecordingEnabled() {
+            ensureLoaded()
             if openSegment == nil {
                 openSegmentIfRecording()
             }
@@ -299,8 +304,9 @@ public final class SessionClock {
         }
     }
 
-    /// Clear History: deletes the file and drops the open segment; counting (while on) starts over
-    /// now.
+    /// Clear History (Settings → Most Used) and Clear Time History (Settings → Switching): deletes
+    /// the file and drops the open segment; counting (while on) starts over now. Nothing else —
+    /// the Most Used history isn't this type's.
     public func clearTimes() {
         openSegment = nil
         times = SessionTimes()
@@ -312,7 +318,35 @@ public final class SessionClock {
             }
         }
         timesStatus = .notLoaded
+        if isRecordingEnabled() {
+            ensureLoaded()
+        }
         openSegmentIfRecording()
+    }
+
+    // MARK: Totals
+
+    /// The times the group window's totals are made from: `nil` while time per group is off or its
+    /// file can't be used (a newer version). Never reads the file: it was read when time per group
+    /// was turned on, or at launch while on. The open segment's time is included while wall and
+    /// awake time agree and it's still the same day, so the totals don't lag up to a checkpoint;
+    /// what's saved follows the rules of `closeSegment` as always.
+    public func displayedTimes() -> SessionTimes? {
+        guard isRecordingEnabled(), timesStatus == .loaded else { return nil }
+        var shown = times
+        if let segment = openSegment, let session {
+            let awake = max(Self.seconds(segment.awakeStart.duration(to: awakeNow())), 0)
+            let wallEnd = wallNow()
+            let wall = wallEnd.timeIntervalSince(segment.wallStart)
+            var calendar = calendar()
+            calendar.timeZone = segment.timeZone
+            if !segment.sawClockChange, !segment.spansWake,
+               abs(wall - awake) <= Self.wallTolerance,
+               SessionTimes.day(of: wallEnd, calendar: calendar) == segment.dayKey {
+                shown.add(Int(awake.rounded(.down)), to: session.groupID, on: segment.dayKey)
+            }
+        }
+        return shown
     }
 
     // MARK: Segments
