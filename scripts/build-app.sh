@@ -24,9 +24,9 @@ esac
 
 APP_NAME="Cybokron Dock Groups"
 BUNDLE_ID="com.cybokron.dockgroups"
-MARKETING_VERSION="0.21.1"
-# CFBundleVersion: major * 10000 + minor * 100 + patch of MARKETING_VERSION (0.21.1 → 2101; scripts/check-version.sh).
-BUILD_NUMBER="2101"
+MARKETING_VERSION="0.22.0"
+# CFBundleVersion: major * 10000 + minor * 100 + patch of MARKETING_VERSION (0.22.0 → 2200; scripts/check-version.sh).
+BUILD_NUMBER="2200"
 MINIMUM_MACOS="14.0"
 PRODUCT="CybokronDockGroups"
 CLI_PRODUCT="CybokronDockGroupsCLI"
