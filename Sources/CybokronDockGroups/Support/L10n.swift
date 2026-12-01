@@ -2311,6 +2311,24 @@ extension L10n {
     }
 }
 
+// MARK: - Session clock
+
+extension L10n {
+    /// The session clock (session-clock.md §6): Settings → Switching's menu bar time. The menu bar
+    /// label itself has no words; its time comes from Foundation.
+    enum SessionClock {
+        enum Settings {
+            static var menuBarTime: String { tr("settings.sessionClock.menuBarTime", "Show Time in the Menu Bar") }
+            static var menuBarTimeDetail: String {
+                tr(
+                    "settings.sessionClock.menuBarTime.detail",
+                    "The menu bar shows the current group's emoji. With this on, it also shows how long ago the group was started, updated once a minute."
+                )
+            }
+        }
+    }
+}
+
 // MARK: - Lookup
 
 /// `L10n`'s lookups; the key and English text must be literals (`LocalizationTests` read them).

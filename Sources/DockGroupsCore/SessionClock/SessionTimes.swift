@@ -38,6 +38,12 @@ public struct SessionTimes: Hashable, Sendable {
 
     public var isEmpty: Bool { days.isEmpty }
 
+    /// How many days have an entry; for Diagnostics, which reports counts only.
+    public var dayCount: Int { days.count }
+
+    /// How many different groups have an entry on any day; for Diagnostics.
+    public var groupCount: Int { Set(days.values.flatMap(\.keys)).count }
+
     /// Adds `seconds` to `group` on `day`. When that would break a day's limit (the group's or the
     /// day's sum), nothing is added and the entry is marked unknown instead (fail closed).
     /// - Returns: Whether the seconds were added.

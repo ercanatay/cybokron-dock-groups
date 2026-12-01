@@ -48,6 +48,11 @@ public struct PopupPreferences: Hashable, Sendable {
     /// `true` in the file turns it on, and an imported backup and a standalone group's snapshot
     /// always have it off.
     public var keepsSessionTimes: Bool
+    /// Session clock, menu bar label: while a started group is current, the menu bar item shows its
+    /// emoji and how long it has been current (design session-clock.md §3.1). Off by default — the
+    /// item then shows the emoji only; only an explicit `true` in the file turns it on, and an
+    /// imported backup and a standalone group's snapshot always have it off.
+    public var showsSessionTimeInMenuBar: Bool
     /// Apps launched within this many seconds of each other count as launched together; one of
     /// `allowedMostUsedSessionSeconds`.
     public var mostUsedSessionSeconds: Int
@@ -90,6 +95,7 @@ public struct PopupPreferences: Hashable, Sendable {
         mostUsedLimit: Int = MostUsedRanking.defaultLimit,
         showsSuggestions: Bool = false,
         keepsSessionTimes: Bool = false,
+        showsSessionTimeInMenuBar: Bool = false,
         mostUsedSessionSeconds: Int = PopupPreferences.defaultMostUsedSessionSeconds,
         automaticallyChecksForUpdates: Bool = true,
         showsStandaloneDockMenus: Bool = true,
@@ -112,6 +118,7 @@ public struct PopupPreferences: Hashable, Sendable {
         self.mostUsedLimit = mostUsedLimit
         self.showsSuggestions = showsSuggestions
         self.keepsSessionTimes = keepsSessionTimes
+        self.showsSessionTimeInMenuBar = showsSessionTimeInMenuBar
         self.mostUsedSessionSeconds = mostUsedSessionSeconds
         self.automaticallyChecksForUpdates = automaticallyChecksForUpdates
         self.showsStandaloneDockMenus = showsStandaloneDockMenus
@@ -187,6 +194,7 @@ extension PopupPreferences: Codable {
         case mostUsedLimit
         case showsSuggestions
         case keepsSessionTimes
+        case showsSessionTimeInMenuBar
         case mostUsedSessionSeconds
         case automaticallyChecksForUpdates
         case showsStandaloneDockMenus = "standaloneDockMenu"
@@ -221,6 +229,7 @@ extension PopupPreferences: Codable {
         // Security rule 5: a missing, malformed or non-boolean value is off.
         showsSuggestions = container.decodeLeniently(Bool.self, forKey: .showsSuggestions) == true
         keepsSessionTimes = container.decodeLeniently(Bool.self, forKey: .keepsSessionTimes) == true
+        showsSessionTimeInMenuBar = container.decodeLeniently(Bool.self, forKey: .showsSessionTimeInMenuBar) == true
         mostUsedSessionSeconds = container.decodeLeniently(Int.self, forKey: .mostUsedSessionSeconds)
             .flatMap { Self.allowedMostUsedSessionSeconds.contains($0) ? $0 : nil }
             ?? defaults.mostUsedSessionSeconds
@@ -238,7 +247,7 @@ extension PopupPreferences: Codable {
     }
 
     /// Every setting is written; the protected apps only once there are any, asking for
-    /// authentication, Suggestions and time per group only while they're on, and the capture settings only when they aren't the
+    /// authentication, Suggestions, time per group and the menu bar time only while they're on, and the capture settings only when they aren't the
     /// defaults, so preferences that never had them are saved as before (byte for byte: a version
     /// without them reads and writes the same file).
     public func encode(to encoder: Encoder) throws {
@@ -270,6 +279,9 @@ extension PopupPreferences: Codable {
         }
         if keepsSessionTimes {
             try container.encode(keepsSessionTimes, forKey: .keepsSessionTimes)
+        }
+        if showsSessionTimeInMenuBar {
+            try container.encode(showsSessionTimeInMenuBar, forKey: .showsSessionTimeInMenuBar)
         }
         if !capture.isDefault {
             try container.encode(capture, forKey: .capture)

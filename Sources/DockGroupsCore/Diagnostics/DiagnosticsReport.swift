@@ -108,6 +108,10 @@ public struct DiagnosticsInfo: Sendable {
     /// How many suggestions the user turned down (`suggestions-state.json`): a count only, never
     /// which apps.
     public var dismissedSuggestionCount: Int
+    /// How many days and groups time per group holds (`session-times.json`): counts only, never
+    /// which groups, how long or on which days.
+    public var sessionTimesDayCount: Int
+    public var sessionTimesGroupCount: Int
     /// The latest error messages the app logged, oldest first.
     public var recentErrors: [String]
     public var generatedAt: Date
@@ -128,6 +132,8 @@ public struct DiagnosticsInfo: Sendable {
         opensAtLogin: Bool? = nil,
         locationAccess: LocationAuthorization? = nil,
         dismissedSuggestionCount: Int = 0,
+        sessionTimesDayCount: Int = 0,
+        sessionTimesGroupCount: Int = 0,
         recentErrors: [String],
         generatedAt: Date = Date()
     ) {
@@ -146,6 +152,8 @@ public struct DiagnosticsInfo: Sendable {
         self.opensAtLogin = opensAtLogin
         self.locationAccess = locationAccess
         self.dismissedSuggestionCount = dismissedSuggestionCount
+        self.sessionTimesDayCount = sessionTimesDayCount
+        self.sessionTimesGroupCount = sessionTimesGroupCount
         self.recentErrors = recentErrors
         self.generatedAt = generatedAt
     }
@@ -197,6 +205,7 @@ public enum DiagnosticsReport {
         lines.append("Most Used: \(onOff(preferences.showsMostUsed)) (\(preferences.mostUsedLimit) apps)")
         // The setting and a count only: never which apps were suggested or turned down.
         lines.append("Suggestions: \(onOff(preferences.showsSuggestions)) (\(max(info.dismissedSuggestionCount, 0)) dismissed)")
+        lines.append(describeSessionTimes(in: info))
         lines.append("Theme: \(preferences.theme.rawValue), frosted glass \(onOff(preferences.usesFrostedGlass))")
         lines.append("Global shortcuts: \(onOff(preferences.shortcutsEnabled))")
         lines.append("Group shortcuts: \(describeGroupShortcuts(in: info))")
@@ -253,6 +262,16 @@ public enum DiagnosticsReport {
 
     /// `text` with the home folder's path replaced by "~" wherever it appears as a whole path
     /// component (so "/Users/jane" doesn't touch "/Users/janet").
+    /// "Session times: off, 0 days, 0 groups, label emoji" (session-clock.md D8): the settings and
+    /// counts only — never group names or identifiers, durations or dates.
+    static func describeSessionTimes(in info: DiagnosticsInfo) -> String {
+        let preferences = info.preferences
+        let days = max(info.sessionTimesDayCount, 0)
+        let groups = max(info.sessionTimesGroupCount, 0)
+        let label = preferences.showsSessionTimeInMenuBar ? "emoji+time" : "emoji"
+        return "Session times: \(onOff(preferences.keepsSessionTimes)), \(days) \(days == 1 ? "day" : "days"), \(groups) \(groups == 1 ? "group" : "groups"), label \(label)"
+    }
+
     public static func redactingHome(in text: String, homeDirectory: String) -> String {
         let home = homeDirectory.hasSuffix("/") ? String(homeDirectory.dropLast()) : homeDirectory
         guard home.count > 1 else { return text }

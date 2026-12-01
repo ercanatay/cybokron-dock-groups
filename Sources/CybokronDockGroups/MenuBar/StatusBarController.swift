@@ -74,9 +74,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         super.init()
 
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: AppInfo.name)
-            image?.isTemplate = true
-            button.image = image
+            Self.apply(.appIcon, to: button)
             button.toolTip = AppInfo.name
         }
         menu.autoenablesItems = false
@@ -90,6 +88,33 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     var itemFrame: CGRect? {
         guard let button = statusItem.button, let window = button.window, window.isVisible else { return nil }
         return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
+    /// Shows the session clock's label (session-clock.md §3.1): the app's symbol while no group is
+    /// current, the current group's emoji, or the emoji and the elapsed time.
+    func showLabel(_ label: MenuBarClockLabel) {
+        guard let button = statusItem.button else { return }
+        Self.apply(label, to: button)
+    }
+
+    /// Puts `label` on the item's button. The symbol is a template image, as before; a title uses
+    /// the menu bar's font with digits of one width, so the item doesn't jitter as minutes pass.
+    static func apply(_ label: MenuBarClockLabel, to button: NSButton) {
+        guard let title = label.title else {
+            let image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: AppInfo.name)
+            image?.isTemplate = true
+            button.image = image
+            button.title = ""
+            button.setAccessibilityLabel(AppInfo.name)
+            return
+        }
+        button.image = nil
+        let size = NSFont.menuBarFont(ofSize: 0).pointSize
+        button.attributedTitle = NSAttributedString(
+            string: title,
+            attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)]
+        )
+        button.setAccessibilityLabel("\(AppInfo.name), \(title)")
     }
 
     /// Rebuilt right before the menu opens, so it always reflects the current groups.

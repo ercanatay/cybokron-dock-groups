@@ -6,7 +6,8 @@ import SwiftUI
 /// All never quit, and switching never hides — added with an open panel or from the running apps;
 /// whether quitting apps asks for authentication first — and turning that off asks too
 /// (`docs/design/quit-authentication.md`);
-/// what Start and Finish do, with the current group; and how a Focus starts a group: where its
+/// what Start and Finish do, with the current group and whether the menu bar shows how long it has
+/// been current; and how a Focus starts a group: where its
 /// filter is set up (System Settings → Focus), and what the current Focus asks for, read when the
 /// pane appears. Each group's own Start and Finish settings are in its group window.
 struct SwitchingSettingsView: View {
@@ -238,6 +239,13 @@ struct SwitchingSettingsView: View {
                     Text(Self.title(of: previous))
                         .foregroundStyle(.secondary)
                 }
+            }
+            Toggle(isOn: Binding(
+                get: { preferences.preferences.showsSessionTimeInMenuBar },
+                set: { isOn in preferences.update { $0.showsSessionTimeInMenuBar = isOn } }
+            )) {
+                Text(L10n.SessionClock.Settings.menuBarTime)
+                Text(L10n.SessionClock.Settings.menuBarTimeDetail)
             }
         } header: {
             Text(L10n.Switching.Settings.startHeader)

@@ -56,6 +56,7 @@ extension SettingsBackup {
         var importedPreferences = self.preferences
         importedPreferences.showsSuggestions = false
         importedPreferences.keepsSessionTimes = false
+        importedPreferences.showsSessionTimeInMenuBar = false
         if let copy = try preferences.replacePreferences(with: importedPreferences) {
             copies.append(copy)
         }
