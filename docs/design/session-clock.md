@@ -1,7 +1,7 @@
 # Design: Session clock (0.22.0)
 
-- **Status:** design draft, 2026-12-01. Design only: no code. The decisions in §9 carry proposed
-  defaults; none is user-decided yet.
+- **Status:** implemented in slices 1–5 (2026-12-01). The decisions in §9 were built as written
+  there, with the changes noted "as built" in §3.1 and D3.
 - **Baseline:** `main` at `c575b39` (version 0.21.1, `project.yml` `MARKETING_VERSION: "0.21.1"`),
   2624 `@Test` occurrences under `Tests/`, 1182 `en.lproj` keys, 26 `*.lproj` folders,
   `LocalizationTests.awaitingTranslation` empty.
@@ -254,9 +254,11 @@ polling. At `limitEnd`, if the session is still the same (`token`):
   file is kept until Clear History (as Most Used keeps its history, `local-suggestions.md` D4).
 - **Clear History…** (Settings → Most Used, `UsageStore.clearHistory`, `Store/UsageStore.swift:143`)
   also deletes `session-times.json` and drops the open segment; its confirmation message names it
-  when the feature is on or the file exists. No separate Clear button in v1 (§6 budget).
+  when the feature is on or the file exists. As built (slice 4) there is also a separate **Clear Time
+  History…** (Settings → Switching) that deletes only `session-times.json`; the Most Used history is
+  not changed.
 - **Backups:** the file isn't exported; importing a backup sets `keepsSessionTimes = false`, as it
-  does `showsSuggestions` (`SettingsBackup.swift:87`, `:172`). "Menu Bar Shows" is a harmless display
+  does `showsSuggestions` (`SettingsBackup.swift:87`, `:172`). "Show Time in the Menu Bar" is a harmless display
   setting and is imported as is.
 - **Diagnostics** (`DiagnosticsReport`, English only, `Diagnostics/DiagnosticsReport.swift:199` for
   the pattern): one line, `Session times: on/off (12 days, 4 groups)` plus `Menu bar shows: emoji`.
@@ -296,7 +298,7 @@ polling. At `limitEnd`, if the session is still the same (`token`):
 ### 5.3 Who can change the three surfaces
 
 - **Only the user's click in this app's own UI** sets or changes a time limit, answers the notice,
-  chooses "Menu Bar Shows" and turns time per group on or off.
+  turns "Show Time in the Menu Bar" on or off and turns time per group on or off.
 - Links, the CLI (which sends links), Siri/Shortcuts intents, Focus filters, triggers, keyboard
   shortcuts and standalone agents get **no new parameter or action** for any of this: no
   `?minutes=`, no "Start for…" intent parameter, no trigger action that sets a limit or answers a
@@ -312,6 +314,8 @@ polling. At `limitEnd`, if the session is still the same (`token`):
 Durations and times are formatted by Foundation (`DateComponentsFormatter`, `DateFormatter`
 `.short` time), so they need no keys. New prefixes: `menuBar.clock.`, `sessionClock.notice.`,
 `sessionClock.custom.`, `settings.sessionClock.`. Proposed keys (English):
+
+_The table is the planned list; the shipped keys and texts (36 new, translated in slice 5) are in `docs/l10n-keys.md`._
 
 | # | Key | English |
 |---|---|---|

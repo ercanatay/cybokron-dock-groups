@@ -60,6 +60,13 @@ group from the menu bar to see its apps in a popup over the Dock, or open them a
   current. Quitting is never a default and always graceful (apps can still ask to save changes);
   a click quits what the group's settings say, while links, Siri and Shortcuts ask first. Starting
   a group again within 3 seconds does nothing more.
+- **Session clock** (Settings → Switching): the menu bar shows the current group's emoji, and with
+  **Show Time in the Menu Bar** on, how long it has been started. An optional **Time Limit** (25, 50,
+  90 minutes or custom) shows a “Finish?” notice when the time is up — it never finishes or quits
+  anything by itself; **Finish**, **5 More Minutes** or **Ignore**. Optional **Keep Time per Group**
+  (off by default) keeps the time per group, per day, for 90 days, only on this Mac; the group
+  window shows today's and this week's time, and **Clear Time History…** or Most Used's Clear
+  History deletes it.
 - **Protected apps** (Settings → Switching): apps that Start, Finish and Close All never quit and
   that Start and Finish never hide — added with **Add Apps…** or from the running apps, up to 50.
   Close All skips them wherever it's asked: the popup, the menus, `quit/` links, Siri's Quit Group

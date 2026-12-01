@@ -31,7 +31,10 @@ signature before it's mounted and again on the app inside. Nothing about you or 
 sent. Local Suggestions (off until you turn them on) are computed on this Mac only from the Most
 Used history — launch counts, which apps were opened in the same session, and
 `suggestions-state.json` (when they were turned on, days apps were opened, dismissed suggestions;
-never in a backup) — and make no network traffic at all. A suggestion never creates a group, adds an
+never in a backup) — and make no network traffic at all. The session clock's optional time per group
+(Settings → Switching, off by default) is kept only on this Mac in `session-times.json` — per group
+and day, for 90 days, with no app names or window titles, never in a backup, never sent anywhere,
+and deleted by Clear History — and makes no network traffic either; the time limit and its notice are local too. A suggestion never creates a group, adds an
 app or opens anything by itself: it only opens the review sheet, and nothing changes without a click there. Other apps and web pages can send it commands through its URL scheme
 (`cybokrondockgroups://`): quitting asks first, and opening, hiding, starting or finishing groups
 is rate limited; a start or finish link that would quit apps asks first too (or hides them
