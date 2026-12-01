@@ -2326,6 +2326,63 @@ extension L10n {
                 )
             }
         }
+
+        /// The menu bar menu's current-group section: Time Limit ▸ and the line under Finish.
+        enum MenuBar {
+            static var timeLimit: String { tr("menuBar.clock.timeLimit", "Time Limit") }
+            static var timeLimitHelp: String {
+                tr("menuBar.clock.timeLimit.help", "When the time is up, a notice offers to finish the group. Nothing is finished or quit unless you choose Finish.")
+            }
+            static var noTimeLimit: String { tr("menuBar.clock.timeLimit.none", "No Time Limit") }
+            static var custom: String { tr("menuBar.clock.timeLimit.custom", "Custom…") }
+            /// "38m left".
+            static func left(_ duration: String) -> String { tr("menuBar.clock.left", "%@ left", duration) }
+            /// "Time was up at 10:50", with why its notice waited or what became of it.
+            static func timeUp(_ time: String, _ timeUp: SessionTimeUp) -> String {
+                if timeUp.couldNotShow {
+                    return tr("menuBar.clock.timeUp.noNotice", "Time was up at %@ (the notice couldn't be shown)", time)
+                }
+                if timeUp.wasMissed {
+                    return tr("menuBar.clock.timeUp.missed", "Time was up at %@ (no answer)", time)
+                }
+                switch timeUp.deferral {
+                case .screenLocked: return tr("menuBar.clock.timeUp.screenLocked", "Time was up at %@ (screen locked)", time)
+                case .displaysAsleep: return tr("menuBar.clock.timeUp.displaysAsleep", "Time was up at %@ (displays asleep)", time)
+                case .sessionInactive: return tr("menuBar.clock.timeUp.sessionInactive", "Time was up at %@ (another user was active)", time)
+                case nil: return tr("menuBar.clock.timeUp", "Time was up at %@", time)
+                }
+            }
+        }
+
+        /// The notice when the limit is reached.
+        enum Notice {
+            /// "Finish “Writing”?"
+            static func title(_ name: String) -> String { tr("sessionClock.notice.title", "Finish “%@”?", name) }
+            static var detail: String {
+                tr("sessionClock.notice.detail", "The time you set is up. Nothing is finished or quit unless you choose Finish.")
+            }
+            /// The detail of a notice shown late, after it couldn't be shown.
+            static func late(_ time: String, reason: SessionNoticeDeferral) -> String {
+                switch reason {
+                case .screenLocked:
+                    tr("sessionClock.notice.late.screenLocked", "Time was up at %@, while the screen was locked. Nothing is finished or quit unless you choose Finish.", time)
+                case .displaysAsleep:
+                    tr("sessionClock.notice.late.displaysAsleep", "Time was up at %@, while the displays were asleep. Nothing is finished or quit unless you choose Finish.", time)
+                case .sessionInactive:
+                    tr("sessionClock.notice.late.sessionInactive", "Time was up at %@, while another user was active. Nothing is finished or quit unless you choose Finish.", time)
+                }
+            }
+            static var moreTime: String { tr("sessionClock.notice.moreTime", "5 More Minutes") }
+            static var ignore: String { tr("sessionClock.notice.ignore", "Ignore") }
+        }
+
+        /// Time Limit ▸ Custom…
+        enum Custom {
+            /// "Time Limit for “Writing”".
+            static func title(_ name: String) -> String { tr("sessionClock.custom.title", "Time Limit for “%@”", name) }
+            static var minutes: String { tr("sessionClock.custom.minutes", "Minutes") }
+            static var range: String { tr("sessionClock.custom.range", "From 5 to 480 minutes.") }
+        }
     }
 }
 

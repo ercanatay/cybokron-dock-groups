@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1184 keys.
+1205 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1788,3 +1788,29 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | --- | --- |
 | `settings.sessionClock.menuBarTime` | Show Time in the Menu Bar |
 | `settings.sessionClock.menuBarTime.detail` | The menu bar shows the current group's emoji. With this on, it also shows how long ago the group was started, updated once a minute. |
+
+## Session clock: time limit and its notice (English only for now)
+
+| Key | English |
+| --- | --- |
+| `menuBar.clock.timeLimit` | Time Limit |
+| `menuBar.clock.timeLimit.help` | When the time is up, a notice offers to finish the group. Nothing is finished or quit unless you choose Finish. |
+| `menuBar.clock.timeLimit.none` | No Time Limit |
+| `menuBar.clock.timeLimit.custom` | Custom… |
+| `menuBar.clock.left` | %@ left |
+| `menuBar.clock.timeUp` | Time was up at %@ |
+| `menuBar.clock.timeUp.screenLocked` | Time was up at %@ (screen locked) |
+| `menuBar.clock.timeUp.displaysAsleep` | Time was up at %@ (displays asleep) |
+| `menuBar.clock.timeUp.sessionInactive` | Time was up at %@ (another user was active) |
+| `menuBar.clock.timeUp.missed` | Time was up at %@ (no answer) |
+| `menuBar.clock.timeUp.noNotice` | Time was up at %@ (the notice couldn't be shown) |
+| `sessionClock.notice.title` | Finish “%@”? |
+| `sessionClock.notice.detail` | The time you set is up. Nothing is finished or quit unless you choose Finish. |
+| `sessionClock.notice.late.screenLocked` | Time was up at %@, while the screen was locked. Nothing is finished or quit unless you choose Finish. |
+| `sessionClock.notice.late.displaysAsleep` | Time was up at %@, while the displays were asleep. Nothing is finished or quit unless you choose Finish. |
+| `sessionClock.notice.late.sessionInactive` | Time was up at %@, while another user was active. Nothing is finished or quit unless you choose Finish. |
+| `sessionClock.notice.moreTime` | 5 More Minutes |
+| `sessionClock.notice.ignore` | Ignore |
+| `sessionClock.custom.title` | Time Limit for “%@” |
+| `sessionClock.custom.minutes` | Minutes |
+| `sessionClock.custom.range` | From 5 to 480 minutes. |

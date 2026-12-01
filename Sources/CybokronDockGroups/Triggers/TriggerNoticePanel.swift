@@ -11,21 +11,36 @@ import SwiftUI
 /// - **Ask First**: "Start “Work”?" with Not Now and Start; after 2 minutes without an answer it
 ///   closes, and the occurrence is skipped.
 ///
-/// VoiceOver announces it. One at a time (the coordinator shows them in turn); `dismiss()` ends the
-/// one showing, when a newer Start takes its place.
+/// VoiceOver announces it. One at a time (the coordinator shows them in turn), and never over the
+/// session clock's limit notice: both take the app's `NoticeSlot` first, and a notice waits for the
+/// other to close. `dismiss()` ends the one showing or waiting, when a newer Start takes its place.
 @MainActor
 final class TriggerNoticePanel: TriggerNoticePresenting {
     /// What a notice's trigger waits for ("At 9:00 on weekdays"), shown under its title.
     var describe: (TriggerNotice) -> String = { _ in "" }
 
     private let model = TriggerNoticeModel()
+    private let slot: NoticeSlot
     private var panel: TriggerNoticeWindow?
     private var waiting: CheckedContinuation<TriggerNoticeAnswer, Never>?
     private var timer: Task<Void, Never>?
+    /// The slot this notice asked for or holds.
+    private var ticket: NoticeSlot.Ticket?
+
+    init(slot: NoticeSlot) {
+        self.slot = slot
+    }
 
     func present(_ notice: TriggerNotice) async -> TriggerNoticeAnswer {
         // A notice still showing (there shouldn't be one) ends as replaced.
         finish(.replaced)
+        let ticket = NoticeSlot.Ticket()
+        self.ticket = ticket
+        // Another notice (the session clock's) shows first; dismissed meanwhile, this one never shows.
+        guard await slot.acquire(ticket), self.ticket == ticket else {
+            slot.release(ticket)
+            return .replaced
+        }
         model.configure(for: notice, detail: describe(notice))
         model.answer = { [weak self] answer in self?.finish(answer) }
         show()
@@ -44,6 +59,10 @@ final class TriggerNoticePanel: TriggerNoticePresenting {
         timer?.cancel()
         timer = nil
         panel?.orderOut(nil)
+        if let ticket {
+            self.ticket = nil
+            slot.release(ticket)
+        }
         let continuation = waiting
         waiting = nil
         continuation?.resume(returning: answer)
@@ -70,15 +89,7 @@ final class TriggerNoticePanel: TriggerNoticePresenting {
     private func show() {
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        guard let content = panel.contentView else { return }
-        content.layoutSubtreeIfNeeded()
-        let size = content.fittingSize
-        // The screen with the menu bar, at its top right, under the menu bar.
-        let screen = NSScreen.screens.first ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let origin = NSPoint(x: visible.maxX - size.width - 12, y: visible.maxY - size.height - 8)
-        panel.setFrame(NSRect(origin: origin, size: size), display: true)
-        panel.orderFrontRegardless()
+        panel.showAtTopRight()
     }
 
     private func makePanel() -> TriggerNoticeWindow {
@@ -99,8 +110,9 @@ final class TriggerNoticePanel: TriggerNoticePresenting {
     }
 }
 
-/// The panel: floating, on every Space and over full-screen apps, never key or main.
-private final class TriggerNoticeWindow: NSPanel {
+/// The panel: floating, on every Space and over full-screen apps, never key or main. The session
+/// clock's limit notice uses it too.
+final class TriggerNoticeWindow: NSPanel {
     init() {
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 340, height: 100),
@@ -122,6 +134,19 @@ private final class TriggerNoticeWindow: NSPanel {
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+
+    /// Sizes the panel to its content and shows it on the screen with the menu bar, at its top
+    /// right, under the menu bar.
+    func showAtTopRight() {
+        guard let content = contentView else { return }
+        content.layoutSubtreeIfNeeded()
+        let size = content.fittingSize
+        let screen = NSScreen.screens.first ?? NSScreen.main
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let origin = NSPoint(x: visible.maxX - size.width - 12, y: visible.maxY - size.height - 8)
+        setFrame(NSRect(origin: origin, size: size), display: true)
+        orderFrontRegardless()
+    }
 }
 
 /// What the notice shows.

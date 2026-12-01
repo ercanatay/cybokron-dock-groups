@@ -18,6 +18,24 @@ public enum SessionNoticeState: Hashable, Sendable {
     case answered
 }
 
+/// When a session's limit was reached and what became of its notice; the menu's "Time was up at
+/// 10:50" line, kept until the session ends or a new limit is chosen (session-clock.md §3.3, §5.2).
+public struct SessionTimeUp: Hashable, Sendable {
+    /// The wall time the limit was reached.
+    public let at: Date
+    /// Why the notice waited (it's then shown once later, marked late).
+    public internal(set) var deferral: SessionNoticeDeferral?
+    /// The notice closed after `SessionLimitNotice.answerTimeout` without an answer.
+    public internal(set) var wasMissed = false
+    /// No notice could be shown at all.
+    public internal(set) var couldNotShow = false
+
+    public init(at: Date, deferral: SessionNoticeDeferral? = nil) {
+        self.at = at
+        self.deferral = deferral
+    }
+}
+
 /// One clock session: a group's Start until its Finish, another Start, its removal or quitting the
 /// app (session-clock.md §2.1). Memory only.
 public struct ClockSession: Hashable, Sendable {
@@ -34,6 +52,8 @@ public struct ClockSession: Hashable, Sendable {
     /// `startedAwake + limit`.
     public internal(set) var limitEnd: SuspendingClock.Instant?
     public internal(set) var noticeState: SessionNoticeState
+    /// Set once the limit is reached; `nil` before, and after a new limit or 5 More Minutes.
+    public internal(set) var timeUp: SessionTimeUp?
 
     public init(token: UUID, groupID: DockGroup.ID, startedAwake: SuspendingClock.Instant, startedWall: Date) {
         self.token = token
@@ -194,6 +214,32 @@ public final class SessionClock {
             session.limitEnd = nil
         }
         session.noticeState = .none
+        session.timeUp = nil
+        self.session = session
+    }
+
+    /// The awake time left until the current session's limit; negative once it's passed, `nil`
+    /// without a limit.
+    public func remaining() -> Duration? {
+        guard let session, let end = session.limitEnd else { return nil }
+        return awakeNow().duration(to: end)
+    }
+
+    /// 5 More Minutes: the limit ends `extra` of awake time from now, with a notice of its own.
+    func extendLimit(by extra: Duration, token: UUID) {
+        guard var session, session.token == token else { return }
+        let end = awakeNow().advanced(by: extra)
+        session.limitEnd = end
+        session.limit = session.startedAwake.duration(to: end)
+        session.noticeState = .none
+        session.timeUp = nil
+        self.session = session
+    }
+
+    /// Changes the notice part of the session `token` began, if it's still the current one.
+    func updateNotice(token: UUID, _ change: (inout ClockSession) -> Void) {
+        guard var session, session.token == token else { return }
+        change(&session)
         self.session = session
     }
 

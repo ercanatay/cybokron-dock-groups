@@ -34,7 +34,8 @@ public struct SuspendingClockScheduler: SessionClockScheduling {
 /// — only while it's counting — and works out the menu bar label, refreshed once a minute only
 /// while the label shows time.
 ///
-/// It never finishes a group, quits or closes anything, and sets no time limit.
+/// It never finishes a group, quits or closes anything, and sets no time limit; it tells the
+/// limit's notifier (`limits`) about Start, Finish, sleep and wake.
 @MainActor
 public final class SessionClockDriver {
     /// How much the label's minute refresh may drift so the system can group wake-ups (D10).
@@ -51,6 +52,8 @@ public final class SessionClockDriver {
     public private(set) var label: MenuBarClockLabel = .appIcon
     /// Called when `label` changes.
     public var onLabelChange: (@MainActor (MenuBarClockLabel) -> Void)?
+    /// The time limit and its notice (session-clock.md §3.2–§3.4); the app sets it.
+    public var limits: SessionLimitNotifier?
 
     /// Whether the label's next minute refresh is waiting.
     public var isLabelRefreshScheduled: Bool { labelRefresh != nil }
@@ -118,6 +121,7 @@ public final class SessionClockDriver {
             center.removeObserver(observer)
         }
         observers.removeAll()
+        limits?.stop()
         clock.end()
         labelRefresh = nil
         checkpointWait = nil
@@ -133,11 +137,13 @@ public final class SessionClockDriver {
         if clock.session?.token != token {
             restartCheckpoint()
         }
+        limits?.sessionChanged()
         refreshLabel()
     }
 
     public func systemWillSleep() {
         clock.systemWillSleep()
+        limits?.systemWillSleep()
         isAsleep = true
         // Nothing waits while the Mac sleeps; wake starts them again.
         labelRefresh = nil
@@ -149,6 +155,7 @@ public final class SessionClockDriver {
         clock.systemDidWake()
         restartCheckpoint()
         refreshLabel()
+        limits?.systemDidWake()
     }
 
     public func calendarDayChanged() {

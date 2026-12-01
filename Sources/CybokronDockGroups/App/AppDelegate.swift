@@ -40,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var loadedTriggers: TriggerController?
     private var triggers: TriggerController {
         if let loadedTriggers { return loadedTriggers }
-        let triggers = TriggerController(groups: store)
+        let triggers = TriggerController(groups: store, noticeSlot: noticeSlot)
         loadedTriggers = triggers
         return triggers
     }
@@ -132,6 +132,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showsTime: { [weak self] in self?.preferences.preferences.showsSessionTimeInMenuBar ?? false },
         emoji: { [weak self] id in self?.store.group(withID: id)?.emoji }
     )
+    /// One notice panel at a time: the trigger notice and the session clock's limit notice wait
+    /// for each other.
+    private let noticeSlot = NoticeSlot()
+    /// The current session's time limit and its notice: set only by the user's click in the menu,
+    /// and only the notice's Finish click finishes (as the menu's Finish).
+    private lazy var sessionLimits = SessionLimitNotifier(
+        clock: sessionClock,
+        availability: { SessionNoticeAvailability.reading() },
+        groupName: { [weak self] id in self?.store.group(withID: id)?.name },
+        finish: { [weak self] id in
+            guard let self, let group = self.store.group(withID: id) else { return }
+            self.finish(group)
+        }
+    )
+    private lazy var sessionLimitNotice = SessionLimitNoticePanel(slot: noticeSlot)
+    private let sessionNoticeAvailability = SessionNoticeAvailability()
     private lazy var usageMonitor = UsageMonitor(usage: usage)
     private lazy var mostUsed = MostUsedProvider(usage: usage, preferences: preferences, icons: icons)
     private lazy var tiles: TileImageCache = TileImageCache(iconProvider: icons)
@@ -314,6 +330,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 finish: { [weak self] group in self?.finish(group) },
                 switchingOffer: { [weak self] group in self?.switchingOffer(for: group) },
                 currentGroupID: { [weak self] in self?.session.current },
+                sessionLimit: { [weak self] in self?.sessionLimitMenu() },
+                setTimeLimit: { [weak self] token, minutes in
+                    self?.sessionLimits.setLimit(minutes: minutes, token: token, by: .userAction)
+                },
+                customTimeLimit: { [weak self] token in self?.askCustomTimeLimit(token: token) },
                 showMainWindow: { [weak self] in self?.mainWindowController.show() },
                 captureNewGroup: { [weak self] in self?.beginCapture(.newGroup) },
                 triggerMenu: { [weak self] in self?.triggerMenu() },
@@ -416,7 +437,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         usage.flushPendingSave()
         loadedTemplates?.flushPendingSave()
         loadedTriggers?.flush()
-        // The clock session ends with the app (session-clock.md D6).
+        // The clock session ends with the app (session-clock.md D6); so do its limit and notice.
+        sessionNoticeAvailability.stop()
         sessionClockDriver.stop()
     }
 
@@ -428,6 +450,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// their changes are read on the next main-queue turn (which also runs while a menu is open).
     private func startSessionClock() {
         sessionClockDriver.onLabelChange = { [weak self] label in self?.statusBarController?.showLabel(label) }
+        sessionLimits.presenter = sessionLimitNotice
+        sessionClockDriver.limits = sessionLimits
+        sessionNoticeAvailability.start { [weak self] in self?.sessionLimits.noticeMayShow() }
         sessionClockDriver.start(workspaceCenter: NSWorkspace.shared.notificationCenter)
         statusBarController?.showLabel(sessionClockDriver.label)
         preferences.$preferences
@@ -442,6 +467,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.sessionClockDriver.groupsChanged() }
             .store(in: &subscriptions)
+    }
+
+    /// Time Limit ▸ for the menu: only while the current group has a clock session.
+    private func sessionLimitMenu() -> StatusBarController.SessionLimitMenu? {
+        guard let clockSession = sessionClock.session, clockSession.groupID == session.current else { return nil }
+        var line: String?
+        if let timeUp = clockSession.timeUp {
+            line = L10n.SessionClock.MenuBar.timeUp(timeUp.at.formatted(date: .omitted, time: .shortened), timeUp)
+        } else if let remaining = sessionClock.remaining() {
+            line = L10n.SessionClock.MenuBar.left(SessionTimeLimit.remainingText(remaining, locale: .autoupdatingCurrent))
+        }
+        return StatusBarController.SessionLimitMenu(
+            token: clockSession.token,
+            hasLimit: clockSession.limit != nil,
+            minutes: clockSession.limit.flatMap(Self.wholeMinutes),
+            line: line
+        )
+    }
+
+    /// A limit in whole minutes; `nil` when it isn't one (after 5 More Minutes).
+    private static func wholeMinutes(_ limit: Duration) -> Int? {
+        let parts = limit.components
+        guard parts.attoseconds == 0, parts.seconds % 60 == 0 else { return nil }
+        return Int(parts.seconds / 60)
+    }
+
+    /// Time Limit ▸ Custom…: the user's minutes, for the session the menu showed.
+    private func askCustomTimeLimit(token: UUID) {
+        guard let clockSession = sessionClock.session, clockSession.token == token,
+              let group = store.group(withID: clockSession.groupID) else { return }
+        let current = clockSession.limit.flatMap(Self.wholeMinutes).flatMap { SessionTimeLimit.isValid(minutes: $0) ? $0 : nil }
+        guard let minutes = SessionLimitCustomPrompt.ask(groupName: group.name, current: current) else { return }
+        sessionLimits.setLimit(minutes: minutes, token: token, by: .userAction)
     }
 
     /// Target of the Settings… menu items (reached through the responder chain).
