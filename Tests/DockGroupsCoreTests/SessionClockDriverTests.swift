@@ -550,3 +550,32 @@ struct SessionClockMenuBarPreferenceTests {
         #expect(SessionTimes().groupCount == 0)
     }
 }
+
+@Suite("Session clock: menu bar time and time per group are separate settings")
+@MainActor
+struct MenuBarTimeAndTimePerGroupTests {
+    @Test func theLabelShowsTimeWithTimePerGroupOff() {
+        let rig = Rig(showsTime: true, keepsTimes: false)
+        rig.start(rig.writing)
+        rig.awake.advance(.seconds(12 * 60))
+        rig.driver.refreshLabel()
+        #expect(rig.driver.label == .emojiAndTime(emoji: "🖋", time: "12m"))
+        #expect(rig.clock.displayedTimes() == nil, "no totals while time per group is off")
+    }
+
+    @Test func turningTimePerGroupOnOrOffLeavesTheLabelAlone() {
+        let rig = Rig(showsTime: false, keepsTimes: false)
+        rig.start(rig.writing)
+        rig.awake.advance(.seconds(5 * 60))
+        rig.driver.refreshLabel()
+        let label = rig.driver.label
+        rig.settings.keepsTimes = true
+        rig.driver.preferencesChanged()
+        #expect(rig.driver.label == label)
+        #expect(rig.clock.displayedTimes() != nil)
+        rig.settings.keepsTimes = false
+        rig.driver.preferencesChanged()
+        #expect(rig.driver.label == label)
+        #expect(rig.driver.label == .emoji("🖋"))
+    }
+}

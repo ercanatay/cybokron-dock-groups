@@ -759,3 +759,284 @@ struct KeepsSessionTimesPreferenceTests {
         #expect(session.current == work && session.sessionToken == nil)
     }
 }
+
+// MARK: - Time per group: totals, Settings and "off means off"
+
+private func calendar(_ timeZone: String, firstWeekday: Int = 2) -> Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: timeZone) ?? .gmt
+    calendar.firstWeekday = firstWeekday
+    return calendar
+}
+
+private let english = Locale(identifier: "en_US")
+
+@Suite("Session clock: Today and This Week totals")
+struct SessionTimesTotalsTests {
+    private let work = UUID()
+    private let design = UUID()
+
+    @Test func todayAndThisWeekAddTheDaysOfTheLocalWeek() {
+        let monday = calendar("UTC", firstWeekday: 2)
+        // Thursday 2026-12-03; the week (Monday first) is 11-30 … 12-06.
+        let now = date(2026, 12, 3, 15, in: monday)
+        let times = SessionTimes(days: [
+            "2026-11-29": [work: .init(seconds: 7200)],   // Sunday before: last week
+            "2026-11-30": [work: .init(seconds: 600)],
+            "2026-12-02": [work: .init(seconds: 1200), design: .init(seconds: 999)],
+            "2026-12-03": [work: .init(seconds: 3900)],
+            "2026-12-04": [work: .init(seconds: 60)],     // tomorrow (clock moved back): not added
+        ])
+        let totals = SessionTimesTotals.make(times, group: work, now: now, calendar: monday)
+        #expect(totals.today == SessionTimesTotal(seconds: 3900, isUnknown: false, hasData: true))
+        #expect(totals.thisWeek == SessionTimesTotal(seconds: 5700, isUnknown: false, hasData: true))
+        #expect(totals.today.text(locale: english) == "1h 5m")
+        #expect(totals.thisWeek.text(locale: english) == "1h 35m")
+    }
+
+    @Test func theWeekStartsOnTheCalendarsFirstWeekday() {
+        let times = SessionTimes(days: ["2026-11-29": [work: .init(seconds: 600)], "2026-12-01": [work: .init(seconds: 60)]])
+        // Sunday 2026-11-29 belongs to this week only when the week starts on Sunday.
+        let sunday = calendar("UTC", firstWeekday: 1)
+        let monday = calendar("UTC", firstWeekday: 2)
+        #expect(SessionTimesTotals.make(times, group: work, now: date(2026, 12, 1, 9, in: sunday), calendar: sunday).thisWeek.seconds == 660)
+        #expect(SessionTimesTotals.make(times, group: work, now: date(2026, 12, 1, 9, in: monday), calendar: monday).thisWeek.seconds == 60)
+        #expect(SessionTimesTotals.weekDays(upTo: date(2026, 11, 29, 9, in: sunday), calendar: sunday) == ["2026-11-29"])
+        #expect(SessionTimesTotals.weekDays(upTo: date(2026, 11, 29, 9, in: monday), calendar: monday).count == 7)
+    }
+
+    @Test func dayBoundariesAreLocalMidnights() {
+        let berlin = calendar("Europe/Berlin")
+        let times = SessionTimes(days: ["2026-12-01": [work: .init(seconds: 60)], "2026-12-02": [work: .init(seconds: 120)]])
+        // 23:59:59 and 00:00:00 local time fall on different days.
+        let late = date(2026, 12, 1, 23, 59, 59, in: berlin)
+        let early = date(2026, 12, 2, 0, 0, 0, in: berlin)
+        #expect(SessionTimesTotals.make(times, group: work, now: late, calendar: berlin).today.seconds == 60)
+        #expect(SessionTimesTotals.make(times, group: work, now: early, calendar: berlin).today.seconds == 120)
+        #expect(SessionTimesTotals.make(times, group: work, now: early, calendar: berlin).thisWeek.seconds == 180)
+    }
+
+    @Test(arguments: [
+        // Spring forward (a 23-hour Sunday) and fall back (a 25-hour Sunday) in Berlin and New York.
+        ("Europe/Berlin", 2026, 3, 29),
+        ("Europe/Berlin", 2026, 10, 25),
+        ("America/New_York", 2026, 3, 8),
+        ("America/New_York", 2026, 11, 1),
+    ])
+    func dstWeeksHaveSevenDays(zone: String, year: Int, month: Int, day: Int) {
+        let local = calendar(zone, firstWeekday: 2)
+        let sundayEvening = date(year, month, day, 22, in: local)
+        let days = SessionTimesTotals.weekDays(upTo: sundayEvening, calendar: local)
+        #expect(days.count == 7)
+        #expect(Set(days).count == 7)
+        #expect(days.last == String(format: "%04d-%02d-%02d", year, month, day))
+        var entries: [String: [DockGroup.ID: SessionTimes.Entry]] = [:]
+        for key in days { entries[key] = [work: .init(seconds: 3600)] }
+        let totals = SessionTimesTotals.make(SessionTimes(days: entries), group: work, now: sundayEvening, calendar: local)
+        #expect(totals.thisWeek.seconds == 7 * 3600)
+        #expect(totals.today.seconds == 3600)
+    }
+
+    @Test func unknownTimeIsMarked() {
+        let utcMonday = calendar("UTC")
+        let now = date(2026, 12, 3, 9, in: utcMonday)
+        let times = SessionTimes(days: [
+            "2026-12-01": [work: .init(seconds: 0, isUnknown: true)],
+            "2026-12-03": [work: .init(seconds: 1800)],
+        ])
+        let totals = SessionTimesTotals.make(times, group: work, now: now, calendar: utcMonday)
+        #expect(!totals.today.isUnknown)
+        #expect(totals.today.text(locale: english) == "30m")
+        #expect(totals.thisWeek.isUnknown)
+        #expect(totals.thisWeek.text(locale: english) == "30m*")
+        // Only unknown time today: the known part (none) and the marker, not "—".
+        let onlyUnknown = SessionTimesTotals.make(times, group: work, now: date(2026, 12, 1, 9, in: utcMonday), calendar: utcMonday)
+        #expect(onlyUnknown.today.text(locale: english) == "0m*")
+    }
+
+    @Test func noDataReadsADash() {
+        let utcMonday = calendar("UTC")
+        let now = date(2026, 12, 3, 9, in: utcMonday)
+        let times = SessionTimes(days: ["2026-12-03": [design: .init(seconds: 600)]])
+        for totals in [
+            SessionTimesTotals.make(times, group: work, now: now, calendar: utcMonday),
+            SessionTimesTotals.make(nil, group: work, now: now, calendar: utcMonday),
+            SessionTimesTotals.make(times, group: nil, now: now, calendar: utcMonday),
+        ] {
+            #expect(totals.today.text(locale: english) == "—")
+            #expect(totals.thisWeek.text(locale: english) == "—")
+        }
+    }
+
+    @Test func totalsHaveNoSeconds() {
+        let total = SessionTimesTotal(seconds: 59, hasData: true)
+        #expect(total.text(locale: english) == "0m")
+        #expect(SessionTimesTotal(seconds: 3599, hasData: true).text(locale: english) == "59m")
+        #expect(SessionTimesTotal(seconds: 90_000, hasData: true).text(locale: english) == "25h")
+    }
+}
+
+@Suite("Session clock: Keep Time per Group setting")
+@MainActor
+struct KeepTimePerGroupSettingTests {
+    private let work = UUID()
+
+    private func makeClock(_ clocks: Clocks, persistence: MemoryTimesPersistence, recording: Switch) -> SessionClock {
+        SessionClock(
+            persistence: persistence,
+            isRecordingEnabled: { recording.isOn },
+            awakeNow: { clocks.base.advanced(by: clocks.awake) },
+            wallNow: { clocks.wall },
+            calendar: { clocks.calendar }
+        )
+    }
+
+    @Test func offByDefaultAndExplainedOnce() {
+        var preferences = PopupPreferences()
+        #expect(!preferences.keepsSessionTimes)
+        #expect(!preferences.hasExplainedSessionTimes)
+        #expect(SessionTimesToggle.request(turningOn: true, preferences: preferences) == .explainFirst)
+        #expect(SessionTimesToggle.request(turningOn: false, preferences: preferences) == .apply(false))
+
+        // Cancel changes nothing: the explanation comes again.
+        #expect(SessionTimesToggle.request(turningOn: true, preferences: preferences) == .explainFirst)
+
+        preferences.turnOnSessionTimes()
+        #expect(preferences.keepsSessionTimes && preferences.hasExplainedSessionTimes)
+        #expect(SessionTimesToggle.request(turningOn: false, preferences: preferences) == .apply(false))
+        preferences.keepsSessionTimes = false
+        #expect(SessionTimesToggle.request(turningOn: true, preferences: preferences) == .apply(true), "explained only once")
+    }
+
+    @Test func theExplanationFlagIsReadLenientlyAndWrittenOnlyWhenTrue() throws {
+        func decode(_ json: String) throws -> PopupPreferences {
+            try JSONDecoder().decode(PopupPreferences.self, from: Data(json.utf8))
+        }
+        #expect(try !decode("{}").hasExplainedSessionTimes)
+        for value in ["1", #""true""#, "null", "{}", "false"] {
+            #expect(try !decode(#"{"sessionTimesExplained": \#(value)}"#).hasExplainedSessionTimes, "\(value)")
+        }
+        #expect(try decode(#"{"sessionTimesExplained": true}"#).hasExplainedSessionTimes)
+        #expect(try !decode(#"{"sessionTimesExplained": true}"#).keepsSessionTimes, "explained isn't on")
+        let off = String(decoding: try JSONEncoder().encode(PopupPreferences()), as: UTF8.self)
+        #expect(!off.contains("sessionTimesExplained"))
+        let on = String(decoding: try JSONEncoder().encode(PopupPreferences(hasExplainedSessionTimes: true)), as: UTF8.self)
+        #expect(on.contains(#""sessionTimesExplained":true"#))
+    }
+
+    @Test func backupsAndAgentsHaveTimePerGroupOffAndUnexplained() throws {
+        var preferences = PopupPreferences()
+        preferences.turnOnSessionTimes()
+        let backup = SettingsBackup(appVersion: "1.0", groups: [], preferences: preferences)
+        #expect(!backup.preferences.keepsSessionTimes && !backup.preferences.hasExplainedSessionTimes)
+        let configuration = AgentConfiguration(group: DockGroup(name: "G"), preferences: preferences)
+        #expect(!configuration.preferences.keepsSessionTimes && !configuration.preferences.hasExplainedSessionTimes)
+
+        var object = try JSONSerialization.jsonObject(with: backup.encoded()) as? [String: Any] ?? [:]
+        var stored = object["preferences"] as? [String: Any] ?? [:]
+        stored["keepsSessionTimes"] = true
+        stored["sessionTimesExplained"] = true
+        object["preferences"] = stored
+        let crafted = try SettingsBackup.decode(from: JSONSerialization.data(withJSONObject: object))
+        #expect(!crafted.preferences.keepsSessionTimes && !crafted.preferences.hasExplainedSessionTimes)
+    }
+
+    @Test func whileOffNothingIsReadWrittenOrShown() {
+        let persistence = MemoryTimesPersistence(SessionTimes(days: ["2026-12-01": [work: .init(seconds: 600)]]))
+        let clocks = Clocks(wall: date(2026, 12, 1, 9, in: utc))
+        let recording = Switch(false)
+        let clock = makeClock(clocks, persistence: persistence, recording: recording)
+        clock.begin(work, token: UUID())
+        clocks.advance(600)
+        clock.checkpoint()
+        clock.systemWillSleep()
+        clock.systemDidWake()
+        clock.calendarDayChanged()
+        clock.recordingSettingChanged()
+        #expect(clock.displayedTimes() == nil)
+        #expect(SessionTimesTotals.make(clock.displayedTimes(), group: work, now: clocks.wall, calendar: clocks.calendar).today.text(locale: english) == "—")
+        clock.end()
+        #expect(persistence.loads == 0 && persistence.saves == 0)
+        #expect(persistence.times?.days["2026-12-01"]?[work]?.seconds == 600, "the file is kept")
+    }
+
+    @Test func turningOnReadsTheFileSoItsTotalsShow() {
+        let persistence = MemoryTimesPersistence(SessionTimes(days: ["2026-12-01": [work: .init(seconds: 600)]]))
+        let clocks = Clocks(wall: date(2026, 12, 1, 9, in: utc))
+        let recording = Switch(false)
+        let clock = makeClock(clocks, persistence: persistence, recording: recording)
+        recording.isOn = true
+        clock.recordingSettingChanged()
+        #expect(persistence.loads == 1)
+        #expect(clock.displayedTimes()?.days["2026-12-01"]?[work]?.seconds == 600)
+        recording.isOn = false
+        clock.recordingSettingChanged()
+        #expect(clock.displayedTimes() == nil, "not shown while off")
+    }
+
+    @Test func theRunningSessionIsPartOfTheShownTotalsWhileTheClocksAgree() {
+        let persistence = MemoryTimesPersistence()
+        let clocks = Clocks(wall: date(2026, 12, 1, 9, in: utc))
+        let clock = makeClock(clocks, persistence: persistence, recording: Switch(true))
+        clock.begin(work, token: UUID())
+        clocks.advance(300)
+        #expect(clock.displayedTimes()?.days["2026-12-01"]?[work]?.seconds == 300)
+        #expect(clock.times.isEmpty, "nothing recorded before the segment closes")
+        #expect(persistence.saves == 0)
+        // The wall clock moved back: the open segment isn't shown (it'll be unknown when it closes).
+        clocks.wall = clocks.wall.addingTimeInterval(-3600)
+        #expect(clock.displayedTimes()?.days["2026-12-01"]?[work] == nil)
+    }
+
+    @Test func aNewerFileShowsNoTotals() {
+        let clocks = Clocks(wall: date(2026, 12, 1, 9, in: utc))
+        let clock = SessionClock(
+            persistence: NewerTimesPersistence(),
+            isRecordingEnabled: { true },
+            awakeNow: { clocks.base.advanced(by: clocks.awake) },
+            wallNow: { clocks.wall },
+            calendar: { clocks.calendar }
+        )
+        #expect(clock.timesStatus == .newerVersion(2))
+        #expect(clock.displayedTimes() == nil)
+    }
+
+    @Test func clearTimeHistoryDeletesOnlyTheTimesFile() throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let timesPersistence = JSONFileSessionTimesPersistence(directory: directory.url)
+        let clocks = Clocks(wall: date(2026, 12, 1, 9, in: utc))
+        let clock = SessionClock(
+            persistence: timesPersistence,
+            isRecordingEnabled: { true },
+            awakeNow: { clocks.base.advanced(by: clocks.awake) },
+            wallNow: { clocks.wall },
+            calendar: { clocks.calendar }
+        )
+        let usage = UsageStore(persistence: JSONFileUsagePersistence(directory: directory.url), saveDelay: .zero, sessionClock: clock)
+        #expect(usage.recordLaunch(of: AppReference(bundleIdentifier: "com.apple.Safari", name: "Safari")))
+        usage.flushPendingSave()
+        clock.begin(work, token: UUID())
+        clocks.advance(600)
+        clock.end()
+        #expect(FileManager.default.fileExists(atPath: timesPersistence.fileURL.path))
+        let before = try FileManager.default.contentsOfDirectory(atPath: directory.url.path).filter { $0 != JSONFileSessionTimesPersistence.fileName }
+        #expect(!before.isEmpty)
+
+        clock.clearTimes()
+        #expect(!FileManager.default.fileExists(atPath: timesPersistence.fileURL.path))
+        #expect(clock.displayedTimes()?.isEmpty == true)
+        #expect(!usage.stats.isEmpty, "the Most Used history is kept")
+        let after = try FileManager.default.contentsOfDirectory(atPath: directory.url.path)
+        #expect(after.sorted() == before.sorted())
+        #expect(try JSONFileUsagePersistence(directory: directory.url).loadLaunches().isEmpty == false)
+    }
+}
+
+/// A times file written by a newer version.
+private struct NewerTimesPersistence: SessionTimesPersisting {
+    func loadTimes() throws -> SessionTimes { throw SessionTimesPersistenceError.unsupportedFormatVersion(2) }
+    func saveTimes(_ times: SessionTimes) throws { Issue.record("a newer file was overwritten") }
+    func deleteTimes() throws {}
+    func preserveUnreadableTimes() throws -> URL? { nil }
+}
