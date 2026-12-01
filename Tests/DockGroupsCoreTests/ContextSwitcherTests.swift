@@ -209,15 +209,19 @@ struct ContextSwitcherTests {
         let (rig, _, coding) = rig()
         _ = try await rig.switcher.start(coding.id, trigger: .focus)
         let launches = rig.workspace.launched.count
+        let token = rig.session.sessionToken
+        #expect(token != nil)
 
         let repeated = try await rig.switcher.start(coding.id, trigger: .intent)
         #expect(repeated.outcome == .repeated)
         #expect(rig.workspace.launched.count == launches)
         #expect(repeated.summary == "“Coding” was just started.")
+        #expect(rig.session.sessionToken == token, "a repeated Start keeps the session clock's session")
 
         rig.clock.advance(ContextSession.repeatInterval)
         #expect(try await rig.switcher.start(coding.id, trigger: .userAction).outcome == .done)
         #expect(rig.workspace.launched.count == 2 * launches)
+        #expect(rig.session.sessionToken != token, "a later Start is a new session")
     }
 
     @Test func transitionsRunOneAtATime() async throws {

@@ -24,6 +24,10 @@ public final class ContextSession: ObservableObject {
     public private(set) var startedAt: Date?
     /// Who started the current group.
     public private(set) var startTrigger: TransitionTrigger?
+    /// New for every Start (a repeated Start within `repeatInterval` doesn't call `didStart`), so
+    /// the session clock can tell a restart of the same group from no change (session-clock.md
+    /// §2.1). `nil` with `startedAt`. Memory only, like the rest.
+    public private(set) var sessionToken: UUID?
 
     public init() {}
 
@@ -46,6 +50,7 @@ public final class ContextSession: ObservableObject {
         current = id
         startedAt = date
         startTrigger = trigger
+        sessionToken = UUID()
     }
 
     /// `id` was finished and leaves the history; `next`, the group shown again (if any), becomes
@@ -60,6 +65,7 @@ public final class ContextSession: ObservableObject {
         current = next
         startedAt = nil
         startTrigger = nil
+        sessionToken = nil
     }
 
     /// Forgets groups that were deleted; when the current one was, no group is current.
@@ -69,6 +75,7 @@ public final class ContextSession: ObservableObject {
             self.current = nil
             startedAt = nil
             startTrigger = nil
+            sessionToken = nil
         }
     }
 }

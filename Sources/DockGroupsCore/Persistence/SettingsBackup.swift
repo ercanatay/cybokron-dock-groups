@@ -85,6 +85,7 @@ public struct SettingsBackup: Equatable, Sendable {
         self.triggers = GroupTrigger.sanitized(triggers)
         var preferences = preferences
         preferences.showsSuggestions = false
+        preferences.keepsSessionTimes = false
         self.preferences = preferences
     }
 
@@ -170,6 +171,8 @@ public struct SettingsBackup: Equatable, Sendable {
         var importedPreferences = document.preferences.preferences
         // Importing a backup never turns Local Suggestions on (local-suggestions.md §5 rule 6).
         importedPreferences.showsSuggestions = false
+        // Nor time per group (session-clock.md §4).
+        importedPreferences.keepsSessionTimes = false
         preferences = importedPreferences
     }
 

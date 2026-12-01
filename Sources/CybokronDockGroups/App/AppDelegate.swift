@@ -110,7 +110,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         sessionLength: TimeInterval(preferences.preferences.mostUsedSessionSeconds),
         isRecordingEnabled: { [weak self] in self?.preferences.preferences.showsMostUsed ?? false },
         suggestionPersistence: JSONFileSuggestionStatePersistence(),
-        areSuggestionsEnabled: { [weak self] in self?.preferences.preferences.showsSuggestions ?? false }
+        areSuggestionsEnabled: { [weak self] in self?.preferences.preferences.showsSuggestions ?? false },
+        sessionClock: sessionClock
+    )
+    /// The session clock's core; time per group is off by default (`keepsSessionTimes`), and then
+    /// `session-times.json` is never read or written. Clear History deletes it.
+    private lazy var sessionClock = SessionClock(
+        persistence: JSONFileSessionTimesPersistence(),
+        isRecordingEnabled: { [weak self] in self?.preferences.preferences.keepsSessionTimes ?? false },
+        existingGroups: { [weak self] in
+            guard let self else { return nil }
+            return Set(self.store.groups.map(\.id) + self.store.archivedGroups.map(\.id))
+        }
     )
     private lazy var usageMonitor = UsageMonitor(usage: usage)
     private lazy var mostUsed = MostUsedProvider(usage: usage, preferences: preferences, icons: icons)

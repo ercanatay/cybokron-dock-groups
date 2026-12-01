@@ -44,6 +44,7 @@ public struct AgentConfiguration: Equatable, Sendable {
         snapshot.protectedApps = preferences.protectedApps.restricted(to: group)
         snapshot.capture = CaptureSettings()
         snapshot.showsSuggestions = false
+        snapshot.keepsSessionTimes = false
         self.preferences = snapshot
     }
 

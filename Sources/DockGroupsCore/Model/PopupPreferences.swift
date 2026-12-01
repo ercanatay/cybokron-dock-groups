@@ -43,6 +43,11 @@ public struct PopupPreferences: Hashable, Sendable {
     /// local-suggestions.md). Off by default; only an explicit `true` in the file turns it on, and
     /// an imported backup and a standalone group's snapshot always have it off.
     public var showsSuggestions: Bool
+    /// Session clock, time per group: keep the Start→Finish time of each group per day on this Mac
+    /// (`session-times.json`, design session-clock.md §2.2, §4). Off by default; only an explicit
+    /// `true` in the file turns it on, and an imported backup and a standalone group's snapshot
+    /// always have it off.
+    public var keepsSessionTimes: Bool
     /// Apps launched within this many seconds of each other count as launched together; one of
     /// `allowedMostUsedSessionSeconds`.
     public var mostUsedSessionSeconds: Int
@@ -84,6 +89,7 @@ public struct PopupPreferences: Hashable, Sendable {
         showsMostUsed: Bool = true,
         mostUsedLimit: Int = MostUsedRanking.defaultLimit,
         showsSuggestions: Bool = false,
+        keepsSessionTimes: Bool = false,
         mostUsedSessionSeconds: Int = PopupPreferences.defaultMostUsedSessionSeconds,
         automaticallyChecksForUpdates: Bool = true,
         showsStandaloneDockMenus: Bool = true,
@@ -105,6 +111,7 @@ public struct PopupPreferences: Hashable, Sendable {
         self.showsMostUsed = showsMostUsed
         self.mostUsedLimit = mostUsedLimit
         self.showsSuggestions = showsSuggestions
+        self.keepsSessionTimes = keepsSessionTimes
         self.mostUsedSessionSeconds = mostUsedSessionSeconds
         self.automaticallyChecksForUpdates = automaticallyChecksForUpdates
         self.showsStandaloneDockMenus = showsStandaloneDockMenus
@@ -179,6 +186,7 @@ extension PopupPreferences: Codable {
         case showsMostUsed = "popupShowsMostUsed"
         case mostUsedLimit
         case showsSuggestions
+        case keepsSessionTimes
         case mostUsedSessionSeconds
         case automaticallyChecksForUpdates
         case showsStandaloneDockMenus = "standaloneDockMenu"
@@ -212,6 +220,7 @@ extension PopupPreferences: Codable {
             ?? defaults.mostUsedLimit
         // Security rule 5: a missing, malformed or non-boolean value is off.
         showsSuggestions = container.decodeLeniently(Bool.self, forKey: .showsSuggestions) == true
+        keepsSessionTimes = container.decodeLeniently(Bool.self, forKey: .keepsSessionTimes) == true
         mostUsedSessionSeconds = container.decodeLeniently(Int.self, forKey: .mostUsedSessionSeconds)
             .flatMap { Self.allowedMostUsedSessionSeconds.contains($0) ? $0 : nil }
             ?? defaults.mostUsedSessionSeconds
@@ -229,7 +238,7 @@ extension PopupPreferences: Codable {
     }
 
     /// Every setting is written; the protected apps only once there are any, asking for
-    /// authentication and Suggestions only while they're on, and the capture settings only when they aren't the
+    /// authentication, Suggestions and time per group only while they're on, and the capture settings only when they aren't the
     /// defaults, so preferences that never had them are saved as before (byte for byte: a version
     /// without them reads and writes the same file).
     public func encode(to encoder: Encoder) throws {
@@ -258,6 +267,9 @@ extension PopupPreferences: Codable {
         }
         if showsSuggestions {
             try container.encode(showsSuggestions, forKey: .showsSuggestions)
+        }
+        if keepsSessionTimes {
+            try container.encode(keepsSessionTimes, forKey: .keepsSessionTimes)
         }
         if !capture.isDefault {
             try container.encode(capture, forKey: .capture)
