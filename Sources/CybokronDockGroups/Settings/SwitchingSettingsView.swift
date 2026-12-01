@@ -7,7 +7,9 @@ import SwiftUI
 /// whether quitting apps asks for authentication first — and turning that off asks too
 /// (`docs/design/quit-authentication.md`);
 /// what Start and Finish do, with the current group and whether the menu bar shows how long it has
-/// been current; and how a Focus starts a group: where its
+/// been current; time per group — kept only while "Keep Time per Group" is on, explained once
+/// before it's first turned on, cleared on its own with Clear Time History… (session-clock.md §4);
+/// and how a Focus starts a group: where its
 /// filter is set up (System Settings → Focus), and what the current Focus asks for, read when the
 /// pane appears. Each group's own Start and Finish settings are in its group window.
 struct SwitchingSettingsView: View {
@@ -20,6 +22,8 @@ struct SwitchingSettingsView: View {
     /// "Ask for authentication before quitting apps": turning it off asks for authentication
     /// first (`QuitAuthentication.change`), sharing the app's one-prompt-at-a-time rule.
     let quitAuthentication: QuitAuthentication
+    /// Time per group: whether its file can be used, and Clear Time History.
+    @ObservedObject var sessionClock: SessionClock
     /// What the current Focus's filter asks for (`FocusFilterBridge.currentRequest`).
     var readFocusRequest: () async -> FocusRequest? = FocusFilterBridge.currentRequest
 
@@ -27,6 +31,9 @@ struct SwitchingSettingsView: View {
     @State private var problem: String?
     /// What the current Focus asked for when the pane appeared; `nil` until it's read.
     @State private var focusRequest: FocusRequest??
+    /// The one-time explanation before time per group is first turned on.
+    @State private var explainsSessionTimes = false
+    @State private var confirmsClearingSessionTimes = false
 
     private var protectedApps: ProtectedApps { preferences.preferences.protectedApps }
 
@@ -35,11 +42,24 @@ struct SwitchingSettingsView: View {
             protectedSection
             authenticationSection
             startSection
+            sessionTimesSection
             focusSection
         }
         .formStyle(.grouped)
         .frame(width: 480)
         .task { focusRequest = .some(await readFocusRequest()) }
+        // Shown before time per group is first turned on: it doesn't turn on without it.
+        .alert(SessionClockTexts.keepTimes, isPresented: $explainsSessionTimes) {
+            Button(L10n.Suggestions.Settings.explainButton) { preferences.update { $0.turnOnSessionTimes() } }
+            Button(L10n.Common.cancel, role: .cancel) {}
+        } message: {
+            Text(SessionClockTexts.explainMessage(AppInfo.name))
+        }
+        .confirmationDialog(SessionClockTexts.clearConfirmTitle, isPresented: $confirmsClearingSessionTimes) {
+            Button(SessionClockTexts.clearConfirmButton, role: .destructive) { sessionClock.clearTimes() }
+        } message: {
+            Text(SessionClockTexts.clearConfirmMessage)
+        }
         .alert(
             L10n.GroupWindow.addAppsProblemTitle,
             isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
@@ -253,6 +273,46 @@ struct SwitchingSettingsView: View {
             Text(verbatim: "\(L10n.Switching.Settings.startAsking) \(L10n.Switching.Settings.currentDetail(AppInfo.name))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Time per group
+
+    private typealias SessionClockTexts = L10n.SessionClock.Settings
+
+    /// "Keep Time per Group" (off by default), what it keeps, Clear Time History… — which deletes
+    /// `session-times.json` only, whether time per group is on or off — and where it's stored.
+    private var sessionTimesSection: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { preferences.preferences.keepsSessionTimes },
+                set: { isOn in setKeepsSessionTimes(isOn) }
+            )) {
+                Text(SessionClockTexts.keepTimes)
+                Text(SessionClockTexts.keepTimesDetail)
+            }
+            if preferences.preferences.keepsSessionTimes, case .newerVersion = sessionClock.timesStatus {
+                Label(SessionClockTexts.newerVersion(AppInfo.name), systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button(SessionClockTexts.clearEllipsis) { confirmsClearingSessionTimes = true }
+            }
+        } header: {
+            Text(SessionClockTexts.keepTimesHeader)
+        } footer: {
+            Text(SessionClockTexts.storage)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func setKeepsSessionTimes(_ isOn: Bool) {
+        switch SessionTimesToggle.request(turningOn: isOn, preferences: preferences.preferences) {
+        case .apply(let value): preferences.update { $0.keepsSessionTimes = value }
+        case .explainFirst: explainsSessionTimes = true
         }
     }
 

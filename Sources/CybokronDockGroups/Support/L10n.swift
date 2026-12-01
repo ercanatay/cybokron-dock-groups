@@ -2325,6 +2325,45 @@ extension L10n {
                     "The menu bar shows the current group's emoji. With this on, it also shows how long ago the group was started, updated once a minute."
                 )
             }
+
+            static var keepTimesHeader: String { tr("settings.sessionClock.keepTimes.header", "Time per Group") }
+            static var keepTimes: String { tr("settings.sessionClock.keepTimes", "Keep Time per Group") }
+            static var keepTimesDetail: String {
+                tr(
+                    "settings.sessionClock.keepTimes.detail",
+                    "Keeps how long each group was started, per day, from Start to Finish, for 90 days. The group window shows today's and this week's time."
+                )
+            }
+            /// The one-time explanation before time per group is first turned on.
+            static func explainMessage(_ appName: String) -> String {
+                tr(
+                    "settings.sessionClock.explain.message",
+                    "%@ will keep how long each group was started, per day, from Start to Finish, for 90 days. It stays on this Mac in session-times.json and is never sent over the network. No app names, window titles or anything about what you do in a group are kept. Clear Time History deletes it.",
+                    appName
+                )
+            }
+            static var clearEllipsis: String { tr("settings.sessionClock.clear", "Clear Time History…") }
+            static var clearConfirmTitle: String { tr("settings.sessionClock.clear.confirm.title", "Clear the time per group?") }
+            static var clearConfirmMessage: String {
+                tr("settings.sessionClock.clear.confirm.message", "This deletes session-times.json. The Most Used history isn't changed.")
+            }
+            static var clearConfirmButton: String { tr("settings.sessionClock.clear.confirm.button", "Clear Time History") }
+            static var storage: String {
+                tr(
+                    "settings.sessionClock.storage",
+                    "Stored only on this Mac in session-times.json (~/Library/Application Support/Cybokron/DockGroups). Nothing is sent over the network, and backups don't include it."
+                )
+            }
+            static func newerVersion(_ appName: String) -> String {
+                tr("settings.sessionClock.newerVersion", "Time per group was saved by a newer version of %@. It isn't used or changed.", appName)
+            }
+        }
+
+        /// The group window's time per group, in its Start and Finish section.
+        enum Totals {
+            static var today: String { tr("sessionClock.totals.today", "Time Today") }
+            static var thisWeek: String { tr("sessionClock.totals.thisWeek", "Time This Week") }
+            static var unknown: String { tr("sessionClock.totals.unknown", "Some time couldn't be counted.") }
         }
 
         /// The menu bar menu's current-group section: Time Limit ▸ and the line under Finish.

@@ -79,6 +79,8 @@ struct MainWindowView: View {
     let capture: CaptureController
     /// The triggers, for the Triggers section and an archived group's summary.
     let triggers: TriggerController
+    /// Time per group, for the Start and Finish section's totals.
+    let sessionClock: SessionClock
     let actions: Actions
     @ObservedObject var selection: GroupWindowSelection
     /// Where the selected group's items are, their icons and Quick Look.
@@ -153,6 +155,7 @@ struct MainWindowView: View {
                 group: group,
                 tiles: tiles,
                 triggers: triggers,
+                sessionClock: sessionClock,
                 actions: actions,
                 items: items,
                 selection: selection
