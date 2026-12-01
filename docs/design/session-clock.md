@@ -161,21 +161,18 @@ of `wallStart` too if it differs). Rules that follow:
 
 Today the item always shows the `square.grid.2x2` template symbol (`StatusBarController.swift:76-80`).
 
-| Setting "Menu Bar Shows" | No group current | Current group without a clock session | Current group with a session |
-|---|---|---|---|
-| App Icon | symbol | symbol | symbol |
-| Current Group's Emoji (**default**) | symbol | emoji | emoji |
-| Emoji and Time | symbol | emoji | emoji + `h:mm` |
+As built (slice 2): there is no three-way "Menu Bar Shows" picker but one toggle,
+`PopupPreferences.showsSessionTimeInMenuBar` (Settings → Switching, "Show Time in the Menu Bar",
+off by default). With no group current the item shows the symbol; with a current group it always
+shows the group's emoji (never its name); with the toggle on and a clock session, the emoji and the
+elapsed whole minutes, formatted by Foundation (`DateComponentsFormatter`, `.abbreviated`, units
+`[.hour, .minute]`, e.g. `0m`, `12m`, `1h 5m`; never seconds, no translated strings of our own,
+monospaced digits), refreshed once a minute at the next whole elapsed minute (tolerance 5 s) and
+only while it shows time — otherwise no periodic timer runs for the label.
 
-- Time format: positional hours and minutes with monospaced digits, from Foundation
-  (`DateComponentsFormatter`, `.positional`, units `[.hour, .minute]`, zero-padded minutes), e.g.
-  `0:42`, `1:05`. No seconds, no translated strings in the label itself (D1, D10).
 - When the limit's notice is due or waiting (§3.3), the label is unchanged; the menu's current-group
   section and the tooltip say it. The label never blinks or animates.
 - Tooltip: "“Writing”, current for 42 minutes" (duration spelled by Foundation, `.full` style).
-- **Updates once a minute**, aligned to the session's elapsed minute, with a tolerance (D10), and
-  only while the label shows time. With "App Icon" or "Current Group's Emoji" there is **no
-  periodic timer** for the label; it changes only when `current` changes.
 - The group name is **not** shown in the label (width; D1). The item's frame changes width, so the
   popup that hangs from it (`itemFrame`, `StatusBarController.swift:90`) is placed from the frame at
   the time it opens; to be verified in the manual gates.

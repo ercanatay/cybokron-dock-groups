@@ -43,7 +43,7 @@ final class TriggerController: ObservableObject {
 
     private let groups: GroupStore
     private let stateStore: TriggerStateStore
-    private let notice = TriggerNoticePanel()
+    private let notice: TriggerNoticePanel
     private var clock: ClockSource?
     private var workspace: WorkspaceSource?
     private var displaySource: DisplaySource?
@@ -67,9 +67,11 @@ final class TriggerController: ObservableObject {
     private let logger = Logger(subsystem: "com.cybokron.dockgroups", category: "Triggers")
 
     /// - Parameters: `store`, `stateStore`, `loginItem` and `locationAccess` default to the app's own
-    ///   files, login item and Location access.
+    ///   files, login item and Location access. `noticeSlot` is the app's one notice at a time,
+    ///   shared with the session clock's limit notice.
     init(
         groups: GroupStore,
+        noticeSlot: NoticeSlot? = nil,
         store: TriggerStore? = nil,
         stateStore: TriggerStateStore? = nil,
         loginItem: LoginItem? = nil,
@@ -78,6 +80,7 @@ final class TriggerController: ObservableObject {
         let store = store ?? TriggerStore(persistence: JSONFileTriggerPersistence())
         let stateStore = stateStore ?? TriggerStateStore()
         self.groups = groups
+        notice = TriggerNoticePanel(slot: noticeSlot ?? NoticeSlot())
         self.store = store
         self.stateStore = stateStore
         self.loginItem = loginItem ?? LoginItem()

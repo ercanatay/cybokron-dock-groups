@@ -4,7 +4,8 @@ import DockGroupsCore
 /// The menu bar item. Its menu lists the groups with their tiles: choosing one shows the group's
 /// popup, choosing it with ⌥ held opens all of its apps right away, with ⇧⌥ held hides its
 /// running apps, and with ⌃⌥ held starts it. While a group is current, the menu begins with it and
-/// Finish. Below the groups, the Most Used
+/// Finish — and, while it has a session clock, Time Limit ▸ and how much time is left. Below the
+/// groups, the Most Used
 /// section lists the most launched apps: choosing one opens it, and the section's first item
 /// shows them in a popup. New Group from Open Apps… reads the open apps — the app in front is still
 /// the user's, as the menu doesn't activate this app — and shows the capture sheet. While any
@@ -22,6 +23,19 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let quitTooltip: String?
     }
 
+    /// The current session's time limit, for Time Limit ▸ (session-clock.md §3.2).
+    struct SessionLimitMenu {
+        /// The session the items act on; a click after it ended does nothing.
+        let token: UUID
+        /// Whether the session has a limit.
+        let hasLimit: Bool
+        /// The limit in whole minutes from the start; `nil` without one, or after 5 More Minutes
+        /// moved it off a whole minute (Custom… is checked then).
+        let minutes: Int?
+        /// "38m left" or "Time was up at 10:50"; `nil` without a limit.
+        let line: String?
+    }
+
     struct Actions {
         let showPopup: (DockGroup) -> Void
         let openAll: (DockGroup) -> Void
@@ -33,6 +47,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let switchingOffer: (DockGroup) -> SwitchingOffer?
         /// The current group (`ContextSession.current`), `nil` when none is.
         let currentGroupID: () -> DockGroup.ID?
+        /// The current group's time limit; `nil` when it has no clock session.
+        let sessionLimit: () -> SessionLimitMenu?
+        /// Time Limit ▸'s items, the user's click: a limit in minutes, or `nil` for none.
+        let setTimeLimit: (UUID, Int?) -> Void
+        /// Time Limit ▸ Custom…
+        let customTimeLimit: (UUID) -> Void
         let showMainWindow: () -> Void
         /// New Group from Open Apps…
         let captureNewGroup: () -> Void
@@ -230,7 +250,63 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         finish.indentationLevel = 1
         finish.toolTip = actions.switchingOffer(group)?.help
         menu.addItem(finish)
+        if let limit = actions.sessionLimit() {
+            Self.timeLimitItems(for: limit, target: self, choose: #selector(chooseTimeLimit(_:)), custom: #selector(chooseCustomTimeLimit(_:)))
+                .forEach(menu.addItem)
+        }
         menu.addItem(.separator())
+    }
+
+    /// Time Limit ▸ (No Time Limit, 25, 50 and 90 minutes, Custom…; the chosen one checked) and,
+    /// with a limit, a disabled line under it: "38m left" or "Time was up at 10:50".
+    static func timeLimitItems(for limit: SessionLimitMenu, target: AnyObject?, choose: Selector?, custom: Selector?) -> [NSMenuItem] {
+        typealias Texts = L10n.SessionClock.MenuBar
+        let item = NSMenuItem(title: Texts.timeLimit, action: nil, keyEquivalent: "")
+        item.indentationLevel = 1
+        item.toolTip = Texts.timeLimitHelp
+        let submenu = NSMenu()
+        submenu.autoenablesItems = false
+        let none = NSMenuItem(title: Texts.noTimeLimit, action: choose, keyEquivalent: "")
+        none.target = target
+        none.representedObject = TimeLimitChoice(token: limit.token, minutes: nil)
+        none.state = limit.hasLimit ? .off : .on
+        submenu.addItem(none)
+        for minutes in SessionTimeLimit.presetMinutes {
+            let preset = NSMenuItem(title: SessionTimeLimit.minutesText(minutes, locale: .autoupdatingCurrent), action: choose, keyEquivalent: "")
+            preset.target = target
+            preset.representedObject = TimeLimitChoice(token: limit.token, minutes: minutes)
+            preset.state = limit.hasLimit && limit.minutes == minutes ? .on : .off
+            submenu.addItem(preset)
+        }
+        let isCustom = limit.hasLimit && !(limit.minutes.map(SessionTimeLimit.presetMinutes.contains) ?? false)
+        let customItem = NSMenuItem(title: Texts.custom, action: custom, keyEquivalent: "")
+        customItem.target = target
+        customItem.representedObject = TimeLimitChoice(token: limit.token, minutes: limit.minutes)
+        customItem.state = isCustom ? .on : .off
+        if isCustom, let minutes = limit.minutes {
+            customItem.toolTip = SessionTimeLimit.minutesText(minutes, locale: .autoupdatingCurrent)
+        }
+        submenu.addItem(.separator())
+        submenu.addItem(customItem)
+        item.submenu = submenu
+        var items = [item]
+        if let text = limit.line {
+            let line = NSMenuItem(title: text, action: nil, keyEquivalent: "")
+            line.isEnabled = false
+            line.indentationLevel = 1
+            items.append(line)
+        }
+        return items
+    }
+
+    @objc private func chooseTimeLimit(_ sender: NSMenuItem) {
+        guard let choice = sender.representedObject as? TimeLimitChoice else { return }
+        actions.setTimeLimit(choice.token, choice.minutes)
+    }
+
+    @objc private func chooseCustomTimeLimit(_ sender: NSMenuItem) {
+        guard let choice = sender.representedObject as? TimeLimitChoice else { return }
+        actions.customTimeLimit(choice.token)
     }
 
     private func addMostUsedSection() {
@@ -421,5 +497,16 @@ final class SuggestionMenuItemPayload: NSObject {
 
     init(plan: SuggestionPlan) {
         self.plan = plan
+    }
+}
+
+/// A Time Limit ▸ item's choice (`representedObject` needs an object).
+final class TimeLimitChoice: NSObject {
+    let token: UUID
+    let minutes: Int?
+
+    init(token: UUID, minutes: Int?) {
+        self.token = token
+        self.minutes = minutes
     }
 }
