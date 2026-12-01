@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1182 keys.
+1184 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1781,3 +1781,10 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `capture.suggestion.never` | Don't Suggest This Again |
 | `capture.suggestion.notNow.help` | Don't show this suggestion for a week. Cancel does the same. |
 | `capture.suggestion.unavailable` | This suggestion isn't available any more. |
+
+## Session clock: Settings → Switching's menu bar time (English only for now)
+
+| Key | English |
+| --- | --- |
+| `settings.sessionClock.menuBarTime` | Show Time in the Menu Bar |
+| `settings.sessionClock.menuBarTime.detail` | The menu bar shows the current group's emoji. With this on, it also shows how long ago the group was started, updated once a minute. |

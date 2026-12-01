@@ -86,6 +86,7 @@ public struct SettingsBackup: Equatable, Sendable {
         var preferences = preferences
         preferences.showsSuggestions = false
         preferences.keepsSessionTimes = false
+        preferences.showsSessionTimeInMenuBar = false
         self.preferences = preferences
     }
 
@@ -171,8 +172,9 @@ public struct SettingsBackup: Equatable, Sendable {
         var importedPreferences = document.preferences.preferences
         // Importing a backup never turns Local Suggestions on (local-suggestions.md §5 rule 6).
         importedPreferences.showsSuggestions = false
-        // Nor time per group (session-clock.md §4).
+        // Nor time per group or the menu bar time (session-clock.md §4).
         importedPreferences.keepsSessionTimes = false
+        importedPreferences.showsSessionTimeInMenuBar = false
         preferences = importedPreferences
     }
 

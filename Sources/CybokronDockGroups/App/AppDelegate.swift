@@ -123,6 +123,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return Set(self.store.groups.map(\.id) + self.store.archivedGroups.map(\.id))
         }
     )
+    /// Follows Start and Finish, sleep, wake, the day and clock changes for the session clock, and
+    /// works out the menu bar label (the current group's emoji; with the time when Settings →
+    /// Switching says so). Started when launching finishes; a second copy never starts it.
+    private lazy var sessionClockDriver = SessionClockDriver(
+        clock: sessionClock,
+        session: session,
+        showsTime: { [weak self] in self?.preferences.preferences.showsSessionTimeInMenuBar ?? false },
+        emoji: { [weak self] id in self?.store.group(withID: id)?.emoji }
+    )
     private lazy var usageMonitor = UsageMonitor(usage: usage)
     private lazy var mostUsed = MostUsedProvider(usage: usage, preferences: preferences, icons: icons)
     private lazy var tiles: TileImageCache = TileImageCache(iconProvider: icons)
@@ -206,6 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         icons: icons,
         triggers: triggers,
         quitAuthentication: quitAuthentication,
+        sessionTimes: { [weak self] in self?.sessionClock.times ?? SessionTimes() },
         isStatusItemShown: { [weak self] in self?.statusBarController?.itemFrame != nil },
         // Standalone groups from a backup get their Dock tiles instead of being turned off.
         groupsRestored: { [weak self] groups in self?.standalone.adoptRestoredGroups(groups) },
@@ -328,6 +338,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 reviewSuggestion: { [weak self] plan in self?.reviewSuggestion(plan) }
             )
         )
+        startSessionClock()
         shortcutMonitor.start()
         // Removes stranded agents, then keeps the standalone groups' agents up to date.
         standalone.start()
@@ -405,10 +416,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         usage.flushPendingSave()
         loadedTemplates?.flushPendingSave()
         loadedTriggers?.flush()
+        // The clock session ends with the app (session-clock.md D6).
+        sessionClockDriver.stop()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
+    }
+
+    /// The menu bar label and the session clock's events. Stores publish before they change, so
+    /// their changes are read on the next main-queue turn (which also runs while a menu is open).
+    private func startSessionClock() {
+        sessionClockDriver.onLabelChange = { [weak self] label in self?.statusBarController?.showLabel(label) }
+        sessionClockDriver.start(workspaceCenter: NSWorkspace.shared.notificationCenter)
+        statusBarController?.showLabel(sessionClockDriver.label)
+        preferences.$preferences
+            .map { ($0.keepsSessionTimes, $0.showsSessionTimeInMenuBar) }
+            .removeDuplicates { $0 == $1 }
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.sessionClockDriver.preferencesChanged() }
+            .store(in: &subscriptions)
+        store.$groups
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.sessionClockDriver.groupsChanged() }
+            .store(in: &subscriptions)
     }
 
     /// Target of the Settings… menu items (reached through the responder chain).

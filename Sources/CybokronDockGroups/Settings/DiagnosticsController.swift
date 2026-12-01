@@ -30,6 +30,8 @@ final class DiagnosticsController: ObservableObject {
     private let triggers: TriggerController?
     /// Only the number of dismissed suggestions is read from it.
     private let usage: UsageStore?
+    /// Time per group as the session clock holds it; only its day and group counts are read.
+    private let sessionTimes: () -> SessionTimes
     private let isStatusItemShown: () -> Bool
     private var feedbackReset: Task<Void, Never>?
     private let logger = Logger(subsystem: "com.cybokron.dockgroups", category: "Diagnostics")
@@ -42,6 +44,7 @@ final class DiagnosticsController: ObservableObject {
         shortcuts: GlobalShortcutMonitor,
         triggers: TriggerController? = nil,
         usage: UsageStore? = nil,
+        sessionTimes: @escaping () -> SessionTimes = { SessionTimes() },
         isStatusItemShown: @escaping () -> Bool
     ) {
         self.preferences = preferences
@@ -51,6 +54,7 @@ final class DiagnosticsController: ObservableObject {
         self.shortcuts = shortcuts
         self.triggers = triggers
         self.usage = usage
+        self.sessionTimes = sessionTimes
         self.isStatusItemShown = isStatusItemShown
     }
 
@@ -126,6 +130,7 @@ final class DiagnosticsController: ObservableObject {
     private func currentInfo() -> DiagnosticsInfo {
         let bundle = Bundle.main
         let state = JSONFileUpdateStatePersistence().load()
+        let times = sessionTimes()
         return DiagnosticsInfo(
             app: .init(
                 version: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown",
@@ -150,6 +155,8 @@ final class DiagnosticsController: ObservableObject {
             triggersPausedUntil: triggers?.state.pausedUntil,
             opensAtLogin: triggers?.loginItem.isOn,
             dismissedSuggestionCount: usage?.suggestionState.dismissed.count ?? 0,
+            sessionTimesDayCount: times.dayCount,
+            sessionTimesGroupCount: times.groupCount,
             recentErrors: []
         )
     }
