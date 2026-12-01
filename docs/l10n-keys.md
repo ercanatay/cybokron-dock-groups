@@ -358,7 +358,7 @@ the app ("System (Türkçe)"); the other choices are language names in themselve
 | `settings.mostUsed.usageHistory.header` | Usage History |
 | `settings.mostUsed.clear.confirm.title` | Clear the usage history? |
 | `settings.mostUsed.clear.confirm.button` | Clear History |
-| `settings.mostUsed.clear.confirm.message` | The Most Used list starts over. Your groups and apps aren't affected. |
+| `settings.mostUsed.clear.confirm.message` | The Most Used list starts over, and so does the time per group. Your groups and apps aren't affected. |
 | `settings.mostUsed.summary.none` | No launches yet |
 | `settings.mostUsed.summary.launches.one` | 1 launch |
 | `settings.mostUsed.summary.launches.other` | %ld launches |
@@ -1782,14 +1782,14 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `capture.suggestion.notNow.help` | Don't show this suggestion for a week. Cancel does the same. |
 | `capture.suggestion.unavailable` | This suggestion isn't available any more. |
 
-## Session clock: Settings → Switching's menu bar time (English only for now)
+## Session clock: Settings → Switching's menu bar time
 
 | Key | English |
 | --- | --- |
 | `settings.sessionClock.menuBarTime` | Show Time in the Menu Bar |
 | `settings.sessionClock.menuBarTime.detail` | The menu bar shows the current group's emoji. With this on, it also shows how long ago the group was started, updated once a minute. |
 
-## Session clock: time limit and its notice (English only for now)
+## Session clock: time limit and its notice
 
 | Key | English |
 | --- | --- |
@@ -1815,7 +1815,7 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `sessionClock.custom.minutes` | Minutes |
 | `sessionClock.custom.range` | From 5 to 480 minutes. |
 
-## Session clock: time per group, Settings → Switching and the group window (English only for now)
+## Session clock: time per group, Settings → Switching and the group window
 
 | Key | English |
 | --- | --- |
