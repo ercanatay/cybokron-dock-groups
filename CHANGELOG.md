@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Session clock: the menu bar shows the current group's emoji (optionally with how long it was started), an optional Time Limit offers to finish the group when the time is up (never automatically; 5 More Minutes or Ignore), and optional Keep Time per Group (off by default, on this Mac only, 90 days) shows today's and this week's time in the group window. Clear Time History… deletes it. Translated in all languages.
+
 ## [0.21.1] - 2026-11-18
 
 ### Fixed
