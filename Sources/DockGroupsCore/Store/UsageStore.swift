@@ -16,7 +16,8 @@ import OSLog
 ///
 /// It also keeps the Local Suggestions state (`SuggestionState`, `suggestions-state.json`): while
 /// Suggestions are on, a recorded launch counts its local calendar day as an active day, once per
-/// day. Clear History deletes that file too.
+/// day. Clear History deletes that file too, and the session clock's time per group
+/// (`session-times.json`) when a `sessionClock` is given.
 @MainActor
 public final class UsageStore: ObservableObject {
     public nonisolated static let defaultSaveDelay: Duration = .seconds(3)
@@ -33,6 +34,7 @@ public final class UsageStore: ObservableObject {
     private let suggestionPersistence: SuggestionStatePersisting?
     private let areSuggestionsEnabled: @MainActor () -> Bool
     private let calendar: Calendar
+    private let sessionClock: SessionClock?
     /// Set while `suggestionState` has a change that isn't written yet.
     private var suggestionStateNeedsSave = false
     private var pendingSave: Task<Void, Never>?
@@ -50,6 +52,7 @@ public final class UsageStore: ObservableObject {
     ///   - areSuggestionsEnabled: Whether Suggestions are on (`PopupPreferences.showsSuggestions`);
     ///     asked at every recorded launch.
     ///   - calendar: The local calendar active days are counted in; tests pass their own.
+    ///   - sessionClock: Its time per group is deleted by Clear History too.
     public init(
         persistence: UsagePersisting,
         sessionLength: TimeInterval = UsageTracker.defaultSessionLength,
@@ -58,7 +61,8 @@ public final class UsageStore: ObservableObject {
         isRecordingEnabled: @escaping @MainActor () -> Bool = { true },
         suggestionPersistence: SuggestionStatePersisting? = nil,
         areSuggestionsEnabled: @escaping @MainActor () -> Bool = { false },
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        sessionClock: SessionClock? = nil
     ) {
         self.persistence = persistence
         self.saveDelay = saveDelay
@@ -67,6 +71,7 @@ public final class UsageStore: ObservableObject {
         self.suggestionPersistence = suggestionPersistence
         self.areSuggestionsEnabled = areSuggestionsEnabled
         self.calendar = calendar
+        self.sessionClock = sessionClock
         tracker = UsageTracker(sessionLength: sessionLength)
         stats = UsageStats()
         suggestionState = SuggestionState()
@@ -138,8 +143,8 @@ public final class UsageStore: ObservableObject {
     }
 
     /// Forgets every recorded launch and saves the empty statistics, and deletes the Local
-    /// Suggestions state. While Suggestions are on, a new observation window starts now; it's
-    /// written with the next active day (or when the app quits).
+    /// Suggestions state and the session clock's time per group. While Suggestions are on, a new
+    /// observation window starts now; it's written with the next active day (or when the app quits).
     public func clearHistory() {
         tracker.reset()
         stats = tracker.stats
@@ -154,6 +159,7 @@ public final class UsageStore: ObservableObject {
             }
         }
         restartSuggestionWindowIfNeeded()
+        sessionClock?.clearTimes()
     }
 
     /// Writes a pending change right away and waits for it. Call before the app quits.
