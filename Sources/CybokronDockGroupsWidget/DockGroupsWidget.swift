@@ -2,14 +2,18 @@ import DockGroupsWidgetModel
 import SwiftUI
 import WidgetKit
 
-/// The widget extension (design widgets-and-controls.md §2.1, §6.1): one display-only widget kind
-/// that lists the groups from `widget-snapshot.json`. It links `DockGroupsWidgetModel` and nothing
-/// else of the app, builds no link and runs no action; the app reloads its timeline after writing
-/// the snapshot.
+/// The widget extension (design widgets-and-controls.md §2.1, §6): one widget kind that lists the
+/// groups from `widget-snapshot.json` and, on macOS 26 and later, the Control Center control
+/// "Start Group". It links `DockGroupsWidgetModel` and nothing else of the app; its only actions
+/// are the app's existing links that `WidgetLink` builds (`start/`, `open/`, `groups`). The app
+/// reloads the timelines and controls after writing the snapshot.
 @main
 struct DockGroupsWidgetBundle: WidgetBundle {
     var body: some Widget {
         DockGroupsWidget()
+        if #available(macOS 26.0, *) {
+            StartGroupControl()
+        }
     }
 }
 

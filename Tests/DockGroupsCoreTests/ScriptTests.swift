@@ -563,6 +563,10 @@ struct AppIntentsPackagingTests {
                     mkdir -p "$appex/Contents/MacOS"
                     printf 'widget' > "$appex/Contents/MacOS/CybokronDockGroupsWidget"
                     printf '<plist version="1.0"><dict/></plist>' > "$appex/Contents/Info.plist"
+                    if [[ "$FIXTURE_WIDGET" != nometadata ]]; then
+                        mkdir -p "$appex/Contents/Resources/Metadata.appintents"
+                        printf 'control' > "$appex/Contents/Resources/Metadata.appintents/extract.actionsdata"
+                    fi
                     if [[ "$FIXTURE_WIDGET" == nested ]]; then
                         mkdir -p "$appex/Contents/Frameworks/Extra.framework"
                     fi ;;
@@ -652,6 +656,8 @@ struct AppIntentsPackagingTests {
         #expect(xcodebuild.contains("ARCHS=arm64 x86_64\n"))
         #expect(xcodebuild.contains("CODE_SIGNING_ALLOWED=NO\n"))
         #expect(result.output.contains("Widget extension:"))
+        #expect(try String(contentsOf: widget.appending(path: "Contents/Resources/Metadata.appintents/extract.actionsdata"), encoding: .utf8) == "control")
+        #expect(result.output.contains("Widget App Intents metadata:"))
     }
 
     @Test(arguments: ["debug", "release"])
@@ -678,7 +684,7 @@ struct AppIntentsPackagingTests {
         #expect(!FileManager.default.fileExists(atPath: fixture.root.appending(path: "signed-paths").path))
     }
 
-    @Test(arguments: ["fails", "nested"])
+    @Test(arguments: ["fails", "nested", "nometadata"])
     func aWidgetThatCantBeBuiltOrSignedStopsTheBuild(widget: String) async throws {
         let fixture = try Toolchain()
         defer { fixture.temporary.remove() }
@@ -687,6 +693,8 @@ struct AppIntentsPackagingTests {
         #expect(result.status != 0)
         if widget == "fails" {
             #expect(result.errors.contains("xcodebuild couldn't build the widget extension"))
+        } else if widget == "nometadata" {
+            #expect(result.errors.contains("the widget extension has no App Intents metadata"))
         } else {
             #expect(result.errors.contains("unexpected nested code"))
             #expect(result.errors.contains("in the widget extension"))

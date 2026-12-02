@@ -17,7 +17,8 @@
 #
 # With Xcode installed it also builds the widget extension (SwiftPM can't build app extensions):
 # `xcodebuild -target CybokronDockGroupsWidget` from the XcodeGen project, unsigned, copied to
-# Contents/PlugIns/CybokronDockGroupsWidget.appex. Command Line Tools builds leave it out (the app
+# Contents/PlugIns/CybokronDockGroupsWidget.appex, with the App Intents metadata Xcode extracts for
+# its Control Center control (required). Command Line Tools builds leave it out (the app
 # works without widgets); a release build signed with CODESIGN_IDENTITY fails without it.
 #
 # Signing is inside-out, never `codesign --deep`: the CLI (no entitlements), then the widget
@@ -241,9 +242,16 @@ build_widget_extension() {
         echo "error: xcodebuild produced no $WIDGET_NAME.appex with an executable" >&2
         exit 1
     fi
+    # Xcode extracts the extension's App Intents metadata (the Control Center control's intents)
+    # into the .appex; without it macOS can't configure or run the control.
+    if [[ ! -s "$built/Contents/Resources/Metadata.appintents/extract.actionsdata" ]]; then
+        echo "error: the widget extension has no App Intents metadata (Metadata.appintents/extract.actionsdata)" >&2
+        exit 1
+    fi
     mkdir -p "$APP/Contents/PlugIns"
     ditto "$built" "$WIDGET"
     echo "Widget extension: $WIDGET"
+    echo "Widget App Intents metadata: $WIDGET/Contents/Resources/Metadata.appintents"
 }
 if xcode_available; then
     build_widget_extension

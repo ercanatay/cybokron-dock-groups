@@ -4,7 +4,6 @@ import Combine
 import DockGroupsCore
 import DockGroupsWidgetModel
 import OSLog
-import WidgetKit
 
 /// Owns the app's long-lived objects. The app is a menu bar utility (`LSUIElement`): it has no Dock
 /// icon, and its windows open from the menu bar or when the app is opened again while running.
@@ -106,11 +105,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// The widgets' snapshot (`widget-snapshot.json`); `nil` unless this is the main app. Without
     /// the app group in the signature it never writes. After each write (and after removing the
-    /// file) the widgets reload it: their timeline never refreshes by itself.
+    /// file) the widgets and, on macOS 26 and later, the Control Center controls reload it: their
+    /// timeline never refreshes by itself (`WidgetReloading`).
     private lazy var widgetSnapshots = WidgetSnapshotWriter(
         bundleIdentifier: Bundle.main.bundleIdentifier,
         fileURL: WidgetSnapshotLocation.current(),
-        filesChanged: { WidgetCenter.shared.reloadAllTimelines() }
+        filesChanged: { WidgetReloading.reloadAll() }
     )
     private let icons = WorkspaceAppIconProvider()
     private let runningApps = RunningAppsMonitor()
