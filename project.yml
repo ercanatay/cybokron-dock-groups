@@ -32,11 +32,28 @@ settings:
       ONLY_ACTIVE_ARCH: NO
 
 targets:
+  # The widget snapshot model (Foundation only), shared by the app (through DockGroupsCore) and the
+  # widget extension.
+  DockGroupsWidgetModel:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Sources/DockGroupsWidgetModel
+    settings:
+      base:
+        PRODUCT_NAME: DockGroupsWidgetModel
+        SKIP_INSTALL: YES
+        SWIFT_INSTALL_OBJC_HEADER: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+
   DockGroupsCore:
     type: library.static
     platform: macOS
     sources:
       - path: Sources/DockGroupsCore
+    dependencies:
+      - target: DockGroupsWidgetModel
+        link: false
     settings:
       base:
         PRODUCT_NAME: DockGroupsCore
@@ -55,12 +72,19 @@ targets:
         excludes:
           - Info.plist
           - CybokronDockGroups.entitlements
+          - CybokronDockGroupsWidget-Info.plist
+          - CybokronDockGroupsWidget.entitlements
       - path: Resources/Info.plist
         buildPhase: none
       - path: Resources/CybokronDockGroups.entitlements
         buildPhase: none
     dependencies:
       - target: DockGroupsCore
+      - target: DockGroupsWidgetModel
+      # Embedded into Contents/PlugIns and signed with its own (sandbox) entitlements before the app.
+      - target: CybokronDockGroupsWidget
+        embed: true
+        codeSign: true
       - target: CybokronDockGroupsCLI
         link: false
         embed: true
@@ -92,12 +116,39 @@ targets:
       - path: Sources/CybokronDockGroupsCLI
     dependencies:
       - target: DockGroupsCore
+      - target: DockGroupsWidgetModel
     settings:
       base:
         PRODUCT_NAME: cybokrondockgroups
         PRODUCT_MODULE_NAME: CybokronDockGroupsCLI
         SKIP_INSTALL: YES
         ENABLE_HARDENED_RUNTIME: YES
+        ARCHS: $(ARCHS_STANDARD)
+
+  # The widget (display only): sandboxed, with the app group and nothing else; links the snapshot
+  # model alone. scripts/build-app.sh builds this target with xcodebuild and embeds it.
+  CybokronDockGroupsWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/CybokronDockGroupsWidget
+      - path: Resources/CybokronDockGroupsWidget-Info.plist
+        buildPhase: none
+      - path: Resources/CybokronDockGroupsWidget.entitlements
+        buildPhase: none
+    dependencies:
+      - target: DockGroupsWidgetModel
+    settings:
+      base:
+        PRODUCT_NAME: CybokronDockGroupsWidget
+        PRODUCT_MODULE_NAME: CybokronDockGroupsWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.cybokron.dockgroups.widget
+        INFOPLIST_FILE: Resources/CybokronDockGroupsWidget-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Resources/CybokronDockGroupsWidget.entitlements
+        SKIP_INSTALL: YES
         ARCHS: $(ARCHS_STANDARD)
 
   DockGroupsCoreTests:
@@ -107,6 +158,7 @@ targets:
       - path: Tests/DockGroupsCoreTests
     dependencies:
       - target: DockGroupsCore
+      - target: DockGroupsWidgetModel
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cybokron.dockgroups.core-tests

@@ -2,6 +2,7 @@ import Combine
 import Foundation
 import Testing
 @testable import DockGroupsCore
+import DockGroupsWidgetModel
 
 /// Records the waits instead of waiting; `fire` runs the newest pending one of a delay.
 @MainActor
@@ -44,12 +45,19 @@ private final class WallClock {
     var now = Date(timeIntervalSince1970: 1_800_000_000)
 }
 
+/// Counts the writer's `filesChanged` calls (the app reloads the widgets there).
+@MainActor
+private final class ReloadCounter {
+    var count = 0
+}
+
 @MainActor
 private struct Rig {
     let directory: TemporaryDirectory
     let fileURL: URL
     let scheduler = WidgetScheduler()
     let clock = WallClock()
+    let reloads = ReloadCounter()
     let writer: WidgetSnapshotWriter
 
     init(available: Bool = true) throws {
@@ -57,11 +65,13 @@ private struct Rig {
         fileURL = directory.url.appending(path: "Group Container", directoryHint: .isDirectory)
             .appending(path: WidgetSnapshotLocation.fileName, directoryHint: .notDirectory)
         let clock = clock
+        let reloads = reloads
         writer = WidgetSnapshotWriter(
             bundleIdentifier: WidgetSnapshotWriter.mainAppBundleIdentifier,
             fileURL: available ? fileURL : nil,
             scheduler: scheduler,
-            now: { clock.now }
+            now: { clock.now },
+            filesChanged: { reloads.count += 1 }
         )!
     }
 
@@ -392,6 +402,120 @@ struct WidgetSnapshotTests {
         backup.preferences.showGroupsInWidgets = false // set behind the initializer's back
         try backup.restore(to: groups, preferences: preferences)
         #expect(preferences.preferences.showGroupsInWidgets)
+    }
+
+    // MARK: Reloading the widgets
+
+    @Test func widgetsReloadAfterEachWriteOnly() throws {
+        let rig = try Rig()
+        defer { rig.directory.remove() }
+        let list = groups(2)
+        rig.writer.start(groups: list, isEnabled: true)
+        #expect(rig.reloads.count == 1, "the launch write")
+        rig.writer.update(groups: list, activeGroupID: nil)
+        rig.scheduler.fire(debounce)
+        #expect(rig.reloads.count == 1, "unchanged content: no write, no reload")
+        rig.writer.update(groups: list, activeGroupID: list[0].id)
+        #expect(rig.reloads.count == 1, "nothing before the debounce")
+        rig.scheduler.fire(debounce)
+        #expect(rig.reloads.count == 2)
+        rig.scheduler.fire(heartbeat)
+        #expect(rig.reloads.count == 3, "the six-hour refresh rewrites and reloads")
+        rig.writer.stop()
+        #expect(rig.reloads.count == 4, "quitting clears the current group")
+    }
+
+    @Test func widgetsReloadWhenTheFileIsRemovedOnly() throws {
+        let rig = try Rig()
+        defer { rig.directory.remove() }
+        rig.writer.start(groups: groups(1), isEnabled: true)
+        rig.writer.setEnabled(false)
+        #expect(!rig.fileExists)
+        #expect(rig.reloads.count == 2, "the widget stops showing the names at once")
+        rig.writer.stop()
+        #expect(rig.reloads.count == 2)
+
+        let off = try Rig()
+        defer { off.directory.remove() }
+        off.writer.start(groups: groups(1), isEnabled: false)
+        #expect(off.reloads.count == 0, "no file was there to remove")
+    }
+
+    @Test func noReloadWithoutAContainerOrAfterAFailedWrite() throws {
+        let unavailable = try Rig(available: false)
+        defer { unavailable.directory.remove() }
+        unavailable.writer.start(groups: groups(2), isEnabled: true)
+        unavailable.writer.setEnabled(false)
+        unavailable.writer.setEnabled(true)
+        #expect(unavailable.reloads.count == 0)
+
+        let blocked = try Rig()
+        defer { blocked.directory.remove() }
+        // A file where the container folder should be: the write fails.
+        try Data("x".utf8).write(to: blocked.fileURL.deletingLastPathComponent())
+        blocked.writer.start(groups: groups(1), isEnabled: true)
+        #expect(blocked.writer.lastProblem == .writeFailed)
+        #expect(blocked.reloads.count == 0)
+    }
+
+    // MARK: Location
+
+    @Test func onlyTheGroupsOwnTeamMayUseIt() {
+        let group = WidgetSnapshotLocation.appGroupIdentifier
+        #expect(WidgetSnapshotLocation.isSignedByTeam(of: group, teamIdentifier: "GJ3Y762WQ9"))
+        #expect(!WidgetSnapshotLocation.isSignedByTeam(of: group, teamIdentifier: nil), "ad hoc")
+        #expect(!WidgetSnapshotLocation.isSignedByTeam(of: group, teamIdentifier: ""))
+        #expect(!WidgetSnapshotLocation.isSignedByTeam(of: group, teamIdentifier: "ABCDE12345"))
+        #expect(!WidgetSnapshotLocation.isSignedByTeam(of: group, teamIdentifier: "GJ3Y762WQ"), "a prefix of the team isn't the team")
+        #expect(!WidgetSnapshotLocation.isSignedByTeam(of: "group.com.cybokron.dockgroups", teamIdentifier: "GJ3Y762WQ9"))
+    }
+
+    // MARK: What the widget shows
+
+    @Test func fallbacksShowOnlyOpenDockGroups() {
+        for result: WidgetSnapshotReader.Result in [.unavailable, .missing, .stale, .unusable] {
+            for size in WidgetDisplay.Size.allCases {
+                #expect(WidgetDisplay(result, size: size) == .openApp, "\(result) \(size)")
+            }
+        }
+        let empty = WidgetSnapshot(writtenAt: Date(), activeGroupID: nil, groups: [], totalGroups: 0)
+        #expect(WidgetDisplay(.usable(empty), size: .medium) == .noGroups)
+        let dropped = WidgetSnapshot(writtenAt: Date(), activeGroupID: nil, groups: [], totalGroups: 3)
+        #expect(WidgetDisplay(.usable(dropped), size: .large) == .openApp, "every row was unreadable")
+    }
+
+    @Test func smallShowsTheCurrentGroupOrTheFirst() {
+        let list = groups(3)
+        let none = WidgetSnapshot(groups: list, activeGroupID: nil, writtenAt: Date())
+        #expect(WidgetDisplay(.usable(none), size: .small)
+            == .groups([WidgetDisplay.Row(id: list[0].id, name: "Group 0", emoji: "🧪", isCurrent: false)], moreCount: 0))
+        let current = WidgetSnapshot(groups: list, activeGroupID: list[2].id, writtenAt: Date())
+        #expect(WidgetDisplay(.usable(current), size: .small)
+            == .groups([WidgetDisplay.Row(id: list[2].id, name: "Group 2", emoji: "🧪", isCurrent: true)], moreCount: 0))
+    }
+
+    @Test func mediumShowsFourAndLargeTenThenTheRest() {
+        let list = groups(30)
+        let snapshot = WidgetSnapshot(groups: list, activeGroupID: list[1].id, writtenAt: Date())
+        guard case .groups(let medium, let mediumMore) = WidgetDisplay(.usable(snapshot), size: .medium),
+              case .groups(let large, let largeMore) = WidgetDisplay(.usable(snapshot), size: .large)
+        else {
+            Issue.record("expected groups")
+            return
+        }
+        #expect(medium.map(\.id) == list.prefix(4).map(\.id))
+        #expect(medium.map(\.isCurrent) == [false, true, false, false])
+        #expect(mediumMore == 0, "only the large widget says how many more")
+        #expect(large.map(\.id) == list.prefix(10).map(\.id))
+        #expect(largeMore == 20, "counted from all groups, not only the 24 in the file")
+
+        let few = WidgetSnapshot(groups: groups(3), activeGroupID: nil, writtenAt: Date())
+        guard case .groups(let all, let none) = WidgetDisplay(.usable(few), size: .large) else {
+            Issue.record("expected groups")
+            return
+        }
+        #expect(all.count == 3 && none == 0)
+        #expect(WidgetDisplay.Size.allCases.map(\.limit) == [1, 4, 10])
     }
 
     // MARK: Diagnostics

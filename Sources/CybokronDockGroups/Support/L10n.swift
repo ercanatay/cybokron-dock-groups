@@ -745,6 +745,16 @@ enum L10n {
             }
         }
 
+        enum Widgets {
+            static var share: String { tr("settings.widgets.share", "Show Groups in Widgets") }
+            static var shareFooter: String {
+                tr(
+                    "settings.widgets.share.footer",
+                    "Widgets show your group names and emoji from a file on this Mac. Turn off to remove it."
+                )
+            }
+        }
+
         enum Shortcuts {
             static var enable: String { tr("settings.shortcuts.enable", "Open group popups with keyboard shortcuts") }
             static var modifierKeys: String { tr("settings.shortcuts.modifiers", "Modifier keys") }

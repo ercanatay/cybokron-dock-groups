@@ -421,7 +421,13 @@ struct AppIntentsPackagingTests {
             }
         }
 
-        func run(_ configuration: String = "release", mode: String = "supported", metadata: String = "present") async throws -> RepositoryScript.Result {
+        func run(
+            _ configuration: String = "release",
+            mode: String = "supported",
+            metadata: String = "present",
+            widget: String = "built",
+            environment extra: [String: String] = [:]
+        ) async throws -> RepositoryScript.Result {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/bin/bash")
             process.arguments = [root.appending(path: "scripts/build-app.sh").path, configuration]
@@ -431,7 +437,9 @@ struct AppIntentsPackagingTests {
                 "PATH": root.appending(path: "bin").path + ":/usr/bin:/bin",
                 "FIXTURE_ROOT": root.path, "FIXTURE_MODE": mode, "FIXTURE_METADATA": metadata,
                 "SWIFTPM_SCRATCH_PATH": root.appending(path: "scratch").path, "UNIVERSAL": "1",
+                "FIXTURE_WIDGET": widget,
             ]) { $1 }
+            environment.merge(extra) { $1 }
             if mode == "clt" { environment["SDKROOT"] = "/SDK/MacOSX26.sdk" }
             process.environment = environment
             process.standardInput = FileHandle.nullDevice
@@ -536,11 +544,38 @@ struct AppIntentsPackagingTests {
                         empty) touch "$output/Metadata.appintents/extract.actionsdata" ;;
                         missing) ;;
                     esac ;;
-                xcodebuild) echo 'Build version fixture' ;;
+                xcodebuild)
+                    if [[ "$1" == -version ]]; then
+                        echo 'Build version fixture'
+                        exit 0
+                    fi
+                    printf '%s\n' "$@" > "$FIXTURE_ROOT/xcodebuild-arguments"
+                    [[ "$FIXTURE_WIDGET" != fails ]] || { echo 'widget build failed' >&2; exit 65; }
+                    symroot=""
+                    configuration=""
+                    previous=""
+                    for argument in "$@"; do
+                        [[ "$argument" != SYMROOT=* ]] || symroot="${argument#SYMROOT=}"
+                        [[ "$previous" != -configuration ]] || configuration="$argument"
+                        previous="$argument"
+                    done
+                    appex="$symroot/$configuration/CybokronDockGroupsWidget.appex"
+                    mkdir -p "$appex/Contents/MacOS"
+                    printf 'widget' > "$appex/Contents/MacOS/CybokronDockGroupsWidget"
+                    printf '<plist version="1.0"><dict/></plist>' > "$appex/Contents/Info.plist"
+                    if [[ "$FIXTURE_WIDGET" == nested ]]; then
+                        mkdir -p "$appex/Contents/Frameworks/Extra.framework"
+                    fi ;;
                 iconutil) touch "$4" ;;
                 lipo) echo 'arm64 x86_64' ;;
                 codesign)
-                    [[ "$1" != --force ]] || printf '%s\n' "${@: -1}" >> "$FIXTURE_ROOT/signed-paths" ;;
+                    [[ "$1" != --force ]] || printf '%s\n' "${@: -1}" >> "$FIXTURE_ROOT/signed-paths"
+                    if [[ "$1" == --force && "${@: -1}" == *.appex ]]; then
+                        printf '%s\n' "$@" > "$FIXTURE_ROOT/widget-signing-arguments"
+                    fi
+                    if [[ "$1" == -d && "${@: -1}" == *.appex ]]; then
+                        echo '[Key] com.apple.security.app-sandbox'
+                    fi ;;
                 plutil) ;;
             esac
             """#
@@ -605,6 +640,57 @@ struct AppIntentsPackagingTests {
         #expect(FileManager.default.isExecutableFile(atPath: cli.path))
         #expect(try String(contentsOf: cli, encoding: .utf8) == "cli")
         #expect(try String(contentsOf: app.appending(path: "Contents/MacOS/Cybokron Dock Groups"), encoding: .utf8) == "binary")
-        #expect(try fixture.text("signed-paths") == "\(cli.path)\n\(app.path)\n")
+        let widget = app.appending(path: "Contents/PlugIns/CybokronDockGroupsWidget.appex")
+        #expect(try String(contentsOf: widget.appending(path: "Contents/MacOS/CybokronDockGroupsWidget"), encoding: .utf8) == "widget")
+        #expect(try fixture.text("signed-paths") == "\(cli.path)\n\(widget.path)\n\(app.path)\n", "inside-out")
+        let widgetSigning = try fixture.text("widget-signing-arguments")
+        #expect(widgetSigning.contains("--entitlements\n\(fixture.root.path)/Resources/CybokronDockGroupsWidget.entitlements\n"))
+        #expect(!widgetSigning.contains("--deep"))
+        let xcodebuild = try fixture.text("xcodebuild-arguments")
+        #expect(xcodebuild.contains("-target\nCybokronDockGroupsWidget\n"))
+        #expect(xcodebuild.contains("-configuration\n\(configuration == "release" ? "Release" : "Debug")\n"))
+        #expect(xcodebuild.contains("ARCHS=arm64 x86_64\n"))
+        #expect(xcodebuild.contains("CODE_SIGNING_ALLOWED=NO\n"))
+        #expect(result.output.contains("Widget extension:"))
+    }
+
+    @Test(arguments: ["debug", "release"])
+    func commandLineToolsBuildsLeaveTheWidgetOut(configuration: String) async throws {
+        let fixture = try Toolchain()
+        defer { fixture.temporary.remove() }
+        let result = try await fixture.run(configuration, mode: "clt")
+
+        #expect(result.status == 0, "\(result.errors)")
+        #expect(result.errors.contains("the widget extension needs Xcode; this build has no widgets"))
+        #expect(!FileManager.default.fileExists(atPath: fixture.root.appending(path: "xcodebuild-arguments").path))
+        let plugIns = fixture.root.appending(path: "build/\(configuration)/Cybokron Dock Groups.app/Contents/PlugIns")
+        #expect(!FileManager.default.fileExists(atPath: plugIns.path))
+        #expect(try !fixture.text("signed-paths").contains(".appex"))
+    }
+
+    @Test func aSignedReleaseNeedsTheWidget() async throws {
+        let fixture = try Toolchain()
+        defer { fixture.temporary.remove() }
+        let result = try await fixture.run(mode: "clt", environment: ["CODESIGN_IDENTITY": "FIXTURE"])
+
+        #expect(result.status != 0)
+        #expect(result.errors.contains("a signed release build needs Xcode for the widget extension"))
+        #expect(!FileManager.default.fileExists(atPath: fixture.root.appending(path: "signed-paths").path))
+    }
+
+    @Test(arguments: ["fails", "nested"])
+    func aWidgetThatCantBeBuiltOrSignedStopsTheBuild(widget: String) async throws {
+        let fixture = try Toolchain()
+        defer { fixture.temporary.remove() }
+        let result = try await fixture.run(widget: widget)
+
+        #expect(result.status != 0)
+        if widget == "fails" {
+            #expect(result.errors.contains("xcodebuild couldn't build the widget extension"))
+        } else {
+            #expect(result.errors.contains("unexpected nested code"))
+            #expect(result.errors.contains("in the widget extension"))
+        }
+        #expect(!FileManager.default.fileExists(atPath: fixture.root.appending(path: "signed-paths").path))
     }
 }

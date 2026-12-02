@@ -2,7 +2,7 @@ import DockGroupsCore
 import SwiftUI
 
 /// The app's language, then the app-wide popup settings: look of the panel, the layout defaults
-/// groups can override, and what opening a running app does.
+/// groups can override, and what opening a running app does; last, whether widgets show the groups.
 struct PopupSettingsView: View {
     @ObservedObject var preferences: PreferencesStore
 
@@ -104,6 +104,14 @@ struct PopupSettingsView: View {
                 }
             } header: {
                 Text(L10n.Settings.Popup.standaloneIconsHeader)
+            }
+
+            Section {
+                Toggle(L10n.Settings.Widgets.share, isOn: binding(\.showGroupsInWidgets))
+            } footer: {
+                Text(L10n.Settings.Widgets.shareFooter)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             if let problem = preferences.saveProblem {
