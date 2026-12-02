@@ -120,10 +120,10 @@ final class AutoUpdater: ObservableObject {
         // Development builds only; release builds ignore the variable.
         isDryRun = DevelopmentOverrides.value(UpdateInstaller.dryRunVariable) != nil
         if feed.url != UpdateLinks.latestReleaseAPI {
-            logger.notice("Update feed overridden: \(feed.url.absoluteString, privacy: .public)")
+            logger.notice("Update feed overridden: \(feed.url.absoluteString, privacy: .private)")
         }
         if feed.listURL != UpdateLinks.releasesAPI {
-            logger.notice("Release list overridden: \(feed.listURL.absoluteString, privacy: .public)")
+            logger.notice("Release list overridden: \(feed.listURL.absoluteString, privacy: .private)")
         }
     }
 
@@ -251,7 +251,7 @@ final class AutoUpdater: ObservableObject {
     }
 
     private func offer(_ release: ReleaseInfo, asset: ReleaseAsset?, userInitiated: Bool) {
-        logger.notice("Update available: \(release.version, privacy: .public), asset \(asset?.name ?? "none", privacy: .public)")
+        logger.notice("Update available: \(release.version, privacy: .public), asset \(asset?.name ?? "none", privacy: .private)")
         status = .available(release, asset: asset)
         // Automatic checks bring up the window, except for a version the user skipped.
         if !userInitiated && !state.isSkipped(release.version) {
@@ -399,7 +399,8 @@ final class AutoUpdater: ObservableObject {
             status = .installFailed(release, asset: asset, message: problem)
             return
         }
-        logger.notice("Downloading \(asset.downloadURL.absoluteString, privacy: .public)\(asset.apiURL == nil ? "" : " (API address as fallback)", privacy: .public)")
+        let fallbackNote = asset.apiURL == nil ? "" : " (API address as fallback)"
+        logger.notice("Downloading \(asset.downloadURL.absoluteString, privacy: .private)\(fallbackNote, privacy: .public)")
         statusBeforeInstall = status
         status = .downloading(release, fraction: 0)
         let progress: @Sendable (Double) -> Void = { [weak self] fraction in
@@ -441,7 +442,7 @@ final class AutoUpdater: ObservableObject {
                         over: self.currentVersion
                     )
                     for copy in copies {
-                        self.logger.notice("Copied \(copy.lastPathComponent, privacy: .public) before installing \(release.version, privacy: .public)")
+                        self.logger.notice("Copied \(copy.lastPathComponent, privacy: .private) before installing \(release.version, privacy: .public)")
                     }
                     // Any other way back: the settings alone, as a courtesy; a failure doesn't stop the install.
                     if let copy = DowngradeProtection.preserveSettings(
@@ -451,18 +452,18 @@ final class AutoUpdater: ObservableObject {
                         alreadyCopied: copies,
                         onFailure: { self.logger.error("Couldn't copy preferences.json before installing \(release.version, privacy: .public): \(String(describing: $0), privacy: .public); installing anyway") }
                     ) {
-                        self.logger.notice("Copied \(copy.lastPathComponent, privacy: .public) before installing \(release.version, privacy: .public)")
+                        self.logger.notice("Copied \(copy.lastPathComponent, privacy: .private) before installing \(release.version, privacy: .public)")
                     }
                 }
                 if isDryRun {
-                    self?.logger.notice("Dry run: staged \(staged.path, privacy: .public); nothing replaced")
+                    self?.logger.notice("Dry run: staged \(staged.path, privacy: .private); nothing replaced")
                     self?.status = .stagedForDryRun(release, path: staged.path)
                     return
                 }
                 let backup = try await Task.detached {
                     try installer.replace(installedApp: appURL, with: staged)
                 }.value
-                self?.logger.notice("Installed \(release.version, privacy: .public); previous version at \(backup.path, privacy: .public)")
+                self?.logger.notice("Installed \(release.version, privacy: .public); previous version at \(backup.path, privacy: .private)")
                 self?.updateSkippedVersions(afterInstalling: release)
                 self?.status = .restarting(release)
                 // Let the "restarting" text show before the app quits.

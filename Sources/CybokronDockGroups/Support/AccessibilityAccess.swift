@@ -50,7 +50,7 @@ enum AccessibilityAccess {
               !running.isHidden,
               !hasWindowOnScreen(processIdentifier: running.processIdentifier)
         else { return }
-        logger.notice("Asking for Accessibility access to restore the minimized windows of \(app.bundleIdentifier, privacy: .public)")
+        logger.notice("Asking for Accessibility access to restore the minimized windows of \(app.bundleIdentifier, privacy: .private)")
         promptOnce(rememberedBy: didPromptForWindowsKey, defaults: defaults)
     }
 

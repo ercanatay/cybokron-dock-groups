@@ -445,7 +445,7 @@ public final class SessionClock: ObservableObject {
             logger.error("Loading the session times failed: \(String(describing: error), privacy: .public)")
             do {
                 if let backupURL = try persistence.preserveUnreadableTimes() {
-                    logger.notice("Kept the unreadable session times at \(backupURL.path, privacy: .public)")
+                    logger.notice("Kept the unreadable session times at \(backupURL.path, privacy: .private)")
                 }
             } catch {
                 logger.error("Preserving the unreadable session times failed: \(String(describing: error), privacy: .public)")

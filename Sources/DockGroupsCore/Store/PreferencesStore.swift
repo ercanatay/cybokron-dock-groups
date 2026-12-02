@@ -82,7 +82,7 @@ public final class PreferencesStore: ObservableObject {
             logger.error("Loading preferences failed: \(String(describing: error), privacy: .public)")
             do {
                 if let backupURL = try persistence.preserveUnreadableData() {
-                    logger.notice("Kept the unreadable preferences at \(backupURL.path, privacy: .public)")
+                    logger.notice("Kept the unreadable preferences at \(backupURL.path, privacy: .private)")
                 }
             } catch {
                 logger.error("Preserving unreadable preferences failed: \(String(describing: error), privacy: .public)")

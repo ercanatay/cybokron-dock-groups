@@ -889,20 +889,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A link that comes with the launch: the app was opened for it, not for launch triggers.
         triggers.noteRequest()
         guard let link = LinkCommand(url: url) else {
-            urlLogger.error("Ignored unsupported URL \(url.absoluteString, privacy: .public)")
+            urlLogger.error("Ignored unsupported URL \(url.absoluteString, privacy: .private)")
             return
         }
         switch urlGate.accept(link) {
         case .accepted:
             break
         case .repeated:
-            urlLogger.notice("Ignored \(url.absoluteString, privacy: .public): repeated within the \(Int(CommandThrottle.urlCooldown))-second cooldown")
+            urlLogger.notice("Ignored \(url.absoluteString, privacy: .private): repeated within the \(Int(CommandThrottle.urlCooldown))-second cooldown")
             return
         case .groupActionLimited:
-            urlLogger.notice("Ignored \(url.absoluteString, privacy: .public): a link opened or hid a group's apps less than \(Int(CommandThrottle.urlCooldown)) seconds ago")
+            urlLogger.notice("Ignored \(url.absoluteString, privacy: .private): a link opened or hid a group's apps less than \(Int(CommandThrottle.urlCooldown)) seconds ago")
             return
         }
-        urlLogger.notice("Handling \(url.absoluteString, privacy: .public)")
+        urlLogger.notice("Handling \(url.absoluteString, privacy: .private)")
         // Run once the activation that comes with an opened URL has settled.
         Task { @MainActor [weak self] in
             switch link {
@@ -923,20 +923,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .finish: report = try await switcher.finish(group.id, trigger: .link)
             }
         } catch {
-            urlLogger.error("\(command.throttleKey, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+            urlLogger.error("\(command.throttleKey, privacy: .private) failed: \(String(describing: error), privacy: .public)")
             return
         }
         switch report.outcome {
         case .done, .repeated:
             LaunchReportPresenter.presentProblems(in: report)
         case .declined:
-            urlLogger.notice("\(command.throttleKey, privacy: .public) for group \(group.id, privacy: .public): cancelled")
+            urlLogger.notice("\(command.throttleKey, privacy: .private) for group \(group.id, privacy: .public): cancelled")
         case .dropped:
-            urlLogger.notice("Ignored \(command.throttleKey, privacy: .public) for group \(group.id, privacy: .public): another link's question is showing")
+            urlLogger.notice("Ignored \(command.throttleKey, privacy: .private) for group \(group.id, privacy: .public): another link's question is showing")
             return
         case .notAuthenticated(let failure):
             // A link can't ask for authentication: it would quit apps, so it did nothing.
-            urlLogger.notice("\(command.throttleKey, privacy: .public) for group \(group.id, privacy: .public): would quit apps, which needs authentication a link can't ask for; nothing done")
+            urlLogger.notice("\(command.throttleKey, privacy: .private) for group \(group.id, privacy: .public): would quit apps, which needs authentication a link can't ask for; nothing done")
             presentLinkRefusal(failure)
             urlGate.restartCooldown(for: command)
             return
@@ -986,7 +986,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             popupController.close()
             if case .unmatched = mainWindowController.showSettings(ofGroup: name) {
                 // The window still opens, on the group it showed before, and says why.
-                urlLogger.error("No group matches “\(name, privacy: .public)”\(self.archivedMatch(for: name), privacy: .public): showing the group window as it was")
+                // The name stays private; the archived match names groups by identifier only.
+                let archived = self.archivedMatch(for: name)
+                urlLogger.error("No group matches “\(name, privacy: .private)”\(archived, privacy: .public): showing the group window as it was")
                 GroupLinkProblemAlert.present(GroupLookup.resolve(name, in: store.groups))
             }
         case .manageGroups:
@@ -1009,9 +1011,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .found(let group):
             return group
         case .notFound:
-            urlLogger.error("No group matches “\(name, privacy: .public)”\(self.archivedMatch(for: name), privacy: .public)")
+            let archived = archivedMatch(for: name)
+            urlLogger.error("No group matches “\(name, privacy: .private)”\(archived, privacy: .public)")
         case .ambiguous(_, let matches):
-            urlLogger.error("\(matches.count) groups match “\(name, privacy: .public)”: opening none of them")
+            urlLogger.error("\(matches.count) groups match “\(name, privacy: .private)”: opening none of them")
         }
         GroupLinkProblemAlert.present(resolution)
         return nil

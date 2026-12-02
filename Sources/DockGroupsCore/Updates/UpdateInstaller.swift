@@ -221,7 +221,7 @@ public struct UpdateInstaller: Sendable {
             guard let apiURL = asset.apiURL, Self.isAllowedDownloadURL(apiURL) else {
                 throw primaryFailure.installError
             }
-            Self.logger.notice("Download address failed (\(primaryFailure.description, privacy: .public)); trying \(Self.logDescription(of: apiURL), privacy: .public)")
+            Self.logger.notice("Download address failed (\(primaryFailure.description, privacy: .public)); trying \(Self.logDescription(of: apiURL), privacy: .private)")
             do {
                 try await fetch(apiURL)
             } catch let error as CancellationError {
@@ -259,7 +259,7 @@ public struct UpdateInstaller: Sendable {
             } catch let transient as TransientDownloadFailure {
                 failure = transient
             }
-            logger.notice("Download attempt \(attempt) of \(retry.maximumAttempts) from \(logDescription(of: source), privacy: .public) failed: \(failure.description, privacy: .public)")
+            logger.notice("Download attempt \(attempt) of \(retry.maximumAttempts) from \(logDescription(of: source), privacy: .private) failed: \(failure.description, privacy: .public)")
             guard attempt < retry.maximumAttempts else { throw failure }
             try await retry.sleep(retry.delays[attempt - 1])
         }

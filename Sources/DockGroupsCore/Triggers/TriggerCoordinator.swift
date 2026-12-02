@@ -1352,7 +1352,8 @@ public final class TriggerCoordinator {
         var state = state
         if case .ran(let action) = outcome {
             state.recordRun(action, for: trigger.id, at: end, isCatchUp: firing.isCatchUp)
-            logger.notice("Trigger \(trigger.id, privacy: .public) (\(trigger.event.kindName, privacy: .public)) did \(action.rawValue, privacy: .public) for group \(group.id, privacy: .public)")
+            let kind = trigger.event.kindName  // a fixed event kind such as "schedule", never a name
+            logger.notice("Trigger \(trigger.id, privacy: .public) (\(kind, privacy: .public)) did \(action.rawValue, privacy: .public) for group \(group.id, privacy: .public)")
         } else {
             state.record(outcome, for: trigger.id, at: end, isCatchUp: firing.isCatchUp)
         }

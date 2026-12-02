@@ -381,7 +381,7 @@ public final class GroupLauncher {
     private func locateApplicationBundle(_ app: AppReference) -> URL? {
         guard let url = workspace.locateApplication(app) else { return nil }
         guard url.isFileURL, FileLocation.isAppBundlePath(url.path) else {
-            logger.error("Not an app bundle, not started: \(app.logIdentity, privacy: .public)")
+            logger.error("Not an app bundle, not started: \(app.logIdentity, privacy: .private)")
             return nil
         }
         return url
@@ -424,7 +424,7 @@ public final class GroupLauncher {
         let decision = ItemOpenerPolicy.decide(item.launch.opener, for: item, target: target, catalog: catalog)
         if case .refused = decision, let opener = item.launch.opener {
             // The app, not the user's data: the item by its kind only.
-            logger.error("Not opened with \(opener.bundleIdentifier, privacy: .public): \(item.logIdentity, privacy: .public)")
+            logger.error("Not opened with \(opener.bundleIdentifier, privacy: .private): \(item.logIdentity, privacy: .private)")
         }
         return decision
     }
@@ -495,6 +495,6 @@ public final class GroupLauncher {
         } else {
             description = String(describing: outcome)
         }
-        logger.error("\(context, privacy: .public): \(app.logIdentity, privacy: .public) -> \(description, privacy: .public)")
+        logger.error("\(context, privacy: .public): \(app.logIdentity, privacy: .private) -> \(description, privacy: .public)")
     }
 }

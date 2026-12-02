@@ -225,7 +225,7 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
                   let ownIdentifier = Bundle.main.bundleIdentifier,
                   let accepted = AgentNotification.acceptedBundleURL(fromPath: path, bundleIdentifier: ownIdentifier)
             else {
-                logger.error("Agent \(self.groupID, privacy: .public) ignored a configuration change naming another bundle: \(String(describing: value), privacy: .public)")
+                logger.error("Agent \(self.groupID, privacy: .public) ignored a configuration change naming another bundle: \(String(describing: value), privacy: .private)")
                 return
             }
             bundleURL = accepted
