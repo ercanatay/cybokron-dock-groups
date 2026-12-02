@@ -197,10 +197,9 @@ struct PowerSourceTriggerTests {
     @Test func aSummaryAndASymbolNameNothingPrivate() {
         let trigger = GroupTrigger(groupID: Self.group, event: Self.onBattery, action: .start)
         #expect(trigger.event.kindName == "powerSource")
-        // Its own words come with the editor (slice 2).
-        #expect(TriggerDescriptions.event(trigger.event, appName: "", calendar: TriggerTime.calendar(), locale: Locale(identifier: "en_US")) == "A trigger made by a newer version")
-        // The editor doesn't offer it yet.
-        #expect(TriggerDraft(editing: trigger, calendar: TriggerTime.calendar()) == nil)
+        #expect(TriggerDescriptions.event(trigger.event, appName: "", calendar: TriggerTime.calendar(), locale: Locale(identifier: "en_US")) == "When on battery power")
+        // The editor offers it (on a Mac with a battery).
+        #expect(TriggerDraft(editing: trigger, calendar: TriggerTime.calendar())?.when == .change(.onBattery))
     }
 
     // MARK: - Readings
