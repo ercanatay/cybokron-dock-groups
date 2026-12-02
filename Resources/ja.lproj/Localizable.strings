@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "%@ でグループを表示";
 "settings.switcher.footer" = "%1$@ を押したまま Tab を押すとグループを順に切り替え、⇧Tab で戻ります。離すとグループを開始します。⌘ を押したまま離すと、そのグループのすべての項目を開きます。アクセシビリティへのアクセスがなくても、すべてのAppで動作します。前面のAppには %2$@ は送られません。";
 "settings.switcher.status.on" = "Cybokron Dock Groups の実行中は、すべてのAppで動作します。";
+"settings.widgets.share" = "ウィジェットにグループを表示";
+"settings.widgets.share.footer" = "ウィジェットとコントロールセンターは、このMac上のファイルからグループ名と絵文字を表示します。オフにすると、そのファイルは削除されます。";

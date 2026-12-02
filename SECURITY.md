@@ -33,7 +33,7 @@ when GitHub keeps answering that with a server error, from the asset's `api.gith
 which, whichever address served it, is checked against its published size and SHA-256 and, on a Developer ID signed copy, against the team's Developer ID
 signature before it's mounted and again on the app inside, which Gatekeeper must also accept as
 notarized. Nothing about you or your groups is
-sent. Local Suggestions (off until you turn them on) are computed on this Mac only from the Most
+sent. The Dock Groups widget and the Control Center control read a small file with only your group names and emoji (and which group is current) from the app group container on this Mac (`~/Library/Group Containers/…`); it's never in a backup and is deleted when you turn off Settings → Popup → Show Groups in Widgets. The widget extension is sandboxed, its only entitlements are the sandbox and `application-groups`, and it has no network access; its buttons only open `cybokrondockgroups://` links, which follow the same rules as any link. Local Suggestions (off until you turn them on) are computed on this Mac only from the Most
 Used history — launch counts, which apps were opened in the same session, and
 `suggestions-state.json` (when they were turned on, days apps were opened, dismissed suggestions;
 never in a backup) — and make no network traffic at all. The session clock's optional time per group

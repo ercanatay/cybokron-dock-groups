@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Avvia un gruppo o mostra il suo popup.";
+"widget.current" = "Attuale";
+"widget.openApp" = "Apri Dock Groups";
+"widget.noGroups" = "Ancora nessun gruppo";
+"widget.start" = "Avvia";
+"widget.more" = "+%ld altri";
+"widget.control.chooseGroup" = "Scegli un gruppo";
+"widget.control.displayName" = "Avvia gruppo";
+"widget.control.description" = "Avvia il gruppo che scegli.";
+"widget.control.group" = "Gruppo";

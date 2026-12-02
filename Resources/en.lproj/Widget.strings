@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Start a group or show its popup.";
+"widget.current" = "Current";
+"widget.openApp" = "Open Dock Groups";
+"widget.noGroups" = "No groups yet";
+"widget.start" = "Start";
+"widget.more" = "+%ld more";
+"widget.control.chooseGroup" = "Choose a group";
+"widget.control.displayName" = "Start Group";
+"widget.control.description" = "Starts the group you choose.";
+"widget.control.group" = "Group";

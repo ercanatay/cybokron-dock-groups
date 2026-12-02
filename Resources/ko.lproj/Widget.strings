@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "그룹을 시작하거나 그룹의 팝업을 표시합니다.";
+"widget.current" = "현재";
+"widget.openApp" = "Dock Groups 열기";
+"widget.noGroups" = "아직 그룹이 없습니다";
+"widget.start" = "시작";
+"widget.more" = "+%ld개 더보기";
+"widget.control.chooseGroup" = "그룹 선택";
+"widget.control.displayName" = "그룹 시작";
+"widget.control.description" = "선택한 그룹을 시작합니다.";
+"widget.control.group" = "그룹";

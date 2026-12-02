@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "使用 %@ 显示分组";
 "settings.switcher.footer" = "按住 %1$@ 并按 Tab 依次切换分组，按 ⇧Tab 返回；松开即开始该分组，松开时按住 ⌘ 则全部打开其中的项目。无需辅助功能权限即可在所有 App 中使用。当前前台的 App 不会收到 %2$@。";
 "settings.switcher.status.on" = "在 Cybokron Dock Groups 运行期间，可在所有 App 中使用。";
+"settings.widgets.share" = "在小组件中显示分组";
+"settings.widgets.share.footer" = "小组件和控制中心会显示此 Mac 上某个文件中的分组名称和表情符号。关闭即可删除该文件。";

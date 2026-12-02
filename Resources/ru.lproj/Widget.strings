@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Запустите группу или откройте её всплывающее окно.";
+"widget.current" = "Текущая";
+"widget.openApp" = "Открыть Dock Groups";
+"widget.noGroups" = "Групп пока нет";
+"widget.start" = "Запустить";
+"widget.more" = "+%ld ещё";
+"widget.control.chooseGroup" = "Выберите группу";
+"widget.control.displayName" = "Запустить группу";
+"widget.control.description" = "Запускает выбранную группу.";
+"widget.control.group" = "Группа";

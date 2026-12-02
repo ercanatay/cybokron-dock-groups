@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Groepen tonen met %@";
 "settings.switcher.footer" = "Houd %1$@ ingedrukt en druk op Tab om door je groepen te gaan, ⇧Tab om terug te gaan; laat los om de groep te starten, of houd ⌘ ingedrukt terwijl je loslaat om alle items ervan te openen. Werkt in elke app zonder Toegankelijkheidstoegang. De app op de voorgrond ontvangt %2$@ niet.";
 "settings.switcher.status.on" = "Werkt in elke app zolang Cybokron Dock Groups actief is.";
+"settings.widgets.share" = "Groepen tonen in widgets";
+"settings.widgets.share.footer" = "Widgets en Bedieningscentrum tonen je groepsnamen en emoji's uit een bestand op deze Mac. Schakel dit uit om het bestand te verwijderen.";

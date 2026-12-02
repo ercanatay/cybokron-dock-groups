@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Widgets and Control Center.** A Dock Groups widget (small, medium, large) lists your groups: a row opens the group's popup and its **Start** button starts it. On macOS 26 a **Start Group** control for Control Center starts the group you choose. They show only group names and emoji, kept in a file in the app's app group; Settings → Popup → Show Groups in Widgets turns it off. Translated into all 26 languages.
+
 ## [0.23.0] - 2026-12-02
 
 ### Added

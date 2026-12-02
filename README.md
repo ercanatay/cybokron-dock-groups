@@ -38,6 +38,13 @@ group from the menu bar to see its apps in a popup over the Dock, or open them a
 - Menu bar item listing your groups with their tiles. Choosing a group shows its **popup**; holding
   ⌥ while choosing opens all of its apps right away, holding ⇧⌥ hides its running apps, and holding
   ⌃⌥ **starts** it (below). While a group is current, the menu begins with it and **Finish**.
+- **Widgets and Control Center.** The **Dock Groups** widget (small, medium or large) lists your
+  groups with their emoji: a row shows the group's popup and its **Start** button starts it
+  (a start that would quit apps asks first, like any start link). On macOS 26 or later, add the
+  **Start Group** control to Control Center and choose a group. Only group names and emoji are kept
+  for them, in a file in the app's app group container on this Mac (nothing else, no network);
+  Settings → Popup → Show Groups in Widgets turns it off and deletes the file. Needs the
+  Developer ID signed release: a copy built without that signature shows only **Open Dock Groups**.
 - **Group switcher** (**Show Groups** in the menu bar menu, or **⌃⌥Tab** anywhere): a list of your
   groups in the middle of the screen. Keep ⌃⌥ held and press Tab (⇧Tab goes back, 1–9 pick a row);
   letting go **starts** the selected group, and holding ⌘ as you let go **opens all** of its items;

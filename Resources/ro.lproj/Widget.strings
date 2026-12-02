@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Pornește un grup sau afișează fereastra sa pop-up.";
+"widget.current" = "Curentă";
+"widget.openApp" = "Deschide Dock Groups";
+"widget.noGroups" = "Niciun grup încă";
+"widget.start" = "Pornește";
+"widget.more" = "+%ld în plus";
+"widget.control.chooseGroup" = "Alege un grup";
+"widget.control.displayName" = "Pornește grupul";
+"widget.control.description" = "Pornește grupul pe care îl alegi.";
+"widget.control.group" = "Grup";

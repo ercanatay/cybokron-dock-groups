@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Tampilkan Grup dengan %@";
 "settings.switcher.footer" = "Tahan %1$@ dan tekan Tab untuk menelusuri grup Anda, ⇧Tab untuk kembali; lepaskan untuk memulai grup, atau tahan ⌘ saat melepaskan untuk membuka semua item di dalamnya. Berfungsi di setiap app tanpa akses Aksesibilitas. App yang berada di depan tidak menerima %2$@.";
 "settings.switcher.status.on" = "Berfungsi di setiap app selama Cybokron Dock Groups berjalan.";
+"settings.widgets.share" = "Tampilkan Grup di Widget";
+"settings.widgets.share.footer" = "Widget dan Control Center menampilkan nama grup dan emoji Anda dari sebuah file di Mac ini. Matikan untuk menghapusnya.";

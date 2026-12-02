@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "یک گروه را شروع کنید یا پنجره بازشوی آن را نشان دهید.";
+"widget.current" = "فعلی";
+"widget.openApp" = "باز کردن Dock Groups";
+"widget.noGroups" = "هنوز گروهی وجود ندارد";
+"widget.start" = "شروع";
+"widget.more" = "+%ld مورد دیگر";
+"widget.control.chooseGroup" = "یک گروه انتخاب کنید";
+"widget.control.displayName" = "شروع گروه";
+"widget.control.description" = "گروهی را که انتخاب می‌کنید شروع می‌کند.";
+"widget.control.group" = "گروه";

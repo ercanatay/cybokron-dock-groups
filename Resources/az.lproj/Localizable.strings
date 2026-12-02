@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "%@ ilə qrupları göstər";
 "settings.switcher.footer" = "Qruplarınızda keçmək üçün %1$@ düyməsini basılı saxlayıb Tab basın, geri qayıtmaq üçün ⇧Tab. Qrupu başlatmaq üçün buraxın, ya da bütün elementlərini açmaq üçün buraxarkən ⌘ düyməsini basılı saxlayın. Accessibility icazəsi olmadan bütün tətbiqlərdə işləyir. Önde olan tətbiq %2$@ qəbul etmir.";
 "settings.switcher.status.on" = "Cybokron Dock Groups işlədikdə bütün tətbiqlərdə işləyir.";
+"settings.widgets.share" = "Qrupları vidcetlərdə göstər";
+"settings.widgets.share.footer" = "Vidcetlər və Nəzarət Mərkəzi bu Mac-dəki fayldan qrup adlarınızı və emojilərinizi göstərir. Onu silmək üçün söndürün.";

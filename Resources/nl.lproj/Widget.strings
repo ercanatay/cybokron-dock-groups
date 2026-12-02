@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Start een groep of toon het pop-upvenster ervan.";
+"widget.current" = "Huidig";
+"widget.openApp" = "Open Dock Groups";
+"widget.noGroups" = "Nog geen groepen";
+"widget.start" = "Start";
+"widget.more" = "+%ld meer";
+"widget.control.chooseGroup" = "Kies een groep";
+"widget.control.displayName" = "Groep starten";
+"widget.control.description" = "Start de groep die je kiest.";
+"widget.control.group" = "Groep";

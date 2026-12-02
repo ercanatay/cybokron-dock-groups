@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Pokaż grupy za pomocą %@";
 "settings.switcher.footer" = "Przytrzymaj %1$@ i naciśnij Tab, aby przeglądać grupy, ⇧Tab, aby wrócić; zwolnij, aby rozpocząć grupę, lub przytrzymaj ⌘ podczas zwalniania, aby otworzyć wszystkie jej elementy. Działa we wszystkich aplikacjach bez dostępu do Ułatwień dostępu. Aplikacja na pierwszym planie nie otrzymuje %2$@.";
 "settings.switcher.status.on" = "Działa we wszystkich aplikacjach, gdy Cybokron Dock Groups jest uruchomiony.";
+"settings.widgets.share" = "Pokaż grupy w widżetach";
+"settings.widgets.share.footer" = "Widżety i Centrum sterowania pokazują nazwy grup i emoji z pliku na tym Macu. Wyłącz, aby go usunąć.";

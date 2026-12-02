@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Zobrazit skupiny klávesou %@";
 "settings.switcher.footer" = "Podržte %1$@ a stiskněte Tab pro procházení skupin, ⇧Tab pro návrat zpět; uvolněním spustíte skupinu, nebo při uvolňování podržte ⌘ a otevřete všechny její položky. Funguje ve všech aplikacích bez přístupu k zpřístupnění. Aktivní aplikace neobdrží %2$@.";
 "settings.switcher.status.on" = "Funguje ve všech aplikacích, dokud běží Cybokron Dock Groups.";
+"settings.widgets.share" = "Zobrazit skupiny ve widgetech";
+"settings.widgets.share.footer" = "Widgety a Ovládací centrum zobrazují názvy vašich skupin a emoji ze souboru v tomto Macu. Vypnutím ho odstraníte.";

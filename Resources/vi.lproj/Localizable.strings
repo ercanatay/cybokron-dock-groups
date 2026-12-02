@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Hiển thị nhóm với %@";
 "settings.switcher.footer" = "Giữ %1$@ và nhấn Tab để duyệt qua các nhóm, ⇧Tab để quay lại; thả phím để bắt đầu nhóm, hoặc giữ ⌘ khi thả phím để mở tất cả mục trong nhóm. Hoạt động trong mọi ứng dụng mà không cần quyền Trợ năng. Ứng dụng đang ở phía trước sẽ không nhận %2$@.";
 "settings.switcher.status.on" = "Hoạt động trong mọi ứng dụng khi Cybokron Dock Groups đang chạy.";
+"settings.widgets.share" = "Hiển thị nhóm trong Tiện ích";
+"settings.widgets.share.footer" = "Tiện ích và Trung tâm điều khiển hiển thị tên nhóm và emoji của bạn từ một tệp trên Mac này. Tắt để xóa tệp đó.";

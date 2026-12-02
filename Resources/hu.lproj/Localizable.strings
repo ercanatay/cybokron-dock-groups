@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Csoportok megjelenítése ezzel: %@";
 "settings.switcher.footer" = "Tartsd lenyomva a %1$@ billentyűt, és nyomj Tab-ot a csoportok közötti léptetéshez, ⇧Tab a visszalépéshez; engedd el a csoport kezdéséhez, vagy engedd el ⌘ lenyomva tartva, hogy a csoport összes eleme megnyíljon. Akadálymentesítési hozzáférés nélkül is működik minden appban. Az előtérben lévő app nem kapja meg a(z) %2$@ billentyűket.";
 "settings.switcher.status.on" = "Minden appban működik, amíg a Cybokron Dock Groups fut.";
+"settings.widgets.share" = "Csoportok megjelenítése a widgetekben";
+"settings.widgets.share.footer" = "A widgetek és a Vezérlőközpont a csoportjaid nevét és emodzsijait ezen a Macen lévő fájlból jeleníti meg. Kikapcsolással a fájl eltávolítható.";

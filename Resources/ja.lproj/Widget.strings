@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "グループを開始するか、そのポップアップを表示します。";
+"widget.current" = "現在";
+"widget.openApp" = "Dock Groupsを開く";
+"widget.noGroups" = "グループはまだありません";
+"widget.start" = "開始";
+"widget.more" = "さらに%ld件";
+"widget.control.chooseGroup" = "グループを選択";
+"widget.control.displayName" = "グループを開始";
+"widget.control.description" = "選択したグループを開始します。";
+"widget.control.group" = "グループ";

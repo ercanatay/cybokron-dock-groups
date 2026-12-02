@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Έναρξη ομάδας ή εμφάνιση του αναδυόμενου μενού της.";
+"widget.current" = "Τρέχουσα";
+"widget.openApp" = "Άνοιγμα Dock Groups";
+"widget.noGroups" = "Δεν υπάρχουν ομάδες ακόμα";
+"widget.start" = "Έναρξη";
+"widget.more" = "+%ld ακόμα";
+"widget.control.chooseGroup" = "Επιλογή ομάδας";
+"widget.control.displayName" = "Έναρξη ομάδας";
+"widget.control.description" = "Ξεκινά την ομάδα που επιλέγετε.";
+"widget.control.group" = "Ομάδα";

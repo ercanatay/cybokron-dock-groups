@@ -132,6 +132,11 @@ targets:
     platform: macOS
     sources:
       - path: Sources/CybokronDockGroupsWidget
+      # The `Widget` string table (WidgetText.swift, the control) resolves in this bundle: the
+      # extension needs every <language>.lproj/Widget.strings.
+      - path: Resources
+        includes:
+          - "*.lproj/Widget.strings"
       - path: Resources/CybokronDockGroupsWidget-Info.plist
         buildPhase: none
       - path: Resources/CybokronDockGroupsWidget.entitlements

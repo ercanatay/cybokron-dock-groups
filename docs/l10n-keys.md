@@ -1856,7 +1856,7 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `core.trigger.power.noBattery` | This Mac has no battery: this trigger doesn't run here. |
 | `core.trigger.power.unknown` | Waiting: the power source can't be read. |
 
-## Settings → Popup: Show Groups in Widgets (English only for now)
+## Settings → Popup: Show Groups in Widgets
 
 | Key | English |
 | --- | --- |

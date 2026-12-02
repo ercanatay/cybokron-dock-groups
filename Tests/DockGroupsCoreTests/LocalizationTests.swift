@@ -35,7 +35,7 @@ struct LocalizationTests {
     /// translations may lack these keys (the lookup then shows the English text) but not have others,
     /// and the keys they do have keep the English placeholders. Add a prefix here when new
     /// untranslated keys are added, and remove it once every language has its keys.
-    static let awaitingTranslation: [String] = ["settings.widgets."]
+    static let awaitingTranslation: [String] = []
 
     static func isAwaitingTranslation(_ key: String) -> Bool {
         awaitingTranslation.contains { key.hasPrefix($0) }
@@ -346,6 +346,40 @@ struct LocalizationTests {
                 #expect(missing.isEmpty, "\(language).lproj lacks \(missing.sorted()), and nothing awaits translation")
             }
         }
+    }
+
+    /// The widget extension's `Widget` table: every language has exactly the English keys with the
+    /// same placeholders, the keys are the ones the extension's sources look up, and project.yml
+    /// and build-app.sh put the tables into the `.appex`.
+    @Test func widgetTableIsCompleteInEveryLanguage() throws {
+        func widgetTable(_ language: String) throws -> [String: String] {
+            let url = Self.resources.appending(components: "\(language).lproj", "Widget.strings")
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            return try #require(plist as? [String: String], "\(language).lproj/Widget.strings isn't a strings table")
+        }
+        let english = try widgetTable("en")
+        let sources = try FileManager.default.contentsOfDirectory(
+            at: Self.root.appending(path: "Sources/CybokronDockGroupsWidget"), includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+            .map { try String(contentsOf: $0, encoding: .utf8) }.joined()
+        let used = Set(sources.matches(of: #/"(widget\.[A-Za-z.]+)"/#).map { String($0.1) })
+        #expect(used == Set(english.keys), "the widget sources and en.lproj/Widget.strings differ: \(used.symmetricDifference(Set(english.keys)).sorted())")
+        let languages = Self.languages.filter { $0 != "en" }
+        #expect(languages.count == 25)
+        for language in languages {
+            let table = try widgetTable(language)
+            #expect(Set(table.keys) == Set(english.keys), "\(language).lproj/Widget.strings has other keys than English")
+            for (key, text) in table {
+                #expect(!text.isEmpty, "\(language) \(key) is empty")
+                if let base = english[key] {
+                    #expect(Self.placeholders(text) == Self.placeholders(base), "\(language) \(key) has other placeholders")
+                }
+            }
+        }
+        let project = try String(contentsOf: Self.root.appending(path: "project.yml"), encoding: .utf8)
+        #expect(project.contains("\"*.lproj/Widget.strings\""))
+        let build = try String(contentsOf: Self.root.appending(path: "scripts/build-app.sh"), encoding: .utf8)
+        #expect(build.contains("Widget.strings"))
     }
 
     /// The link version note is in the English table and the README says the same about old versions.

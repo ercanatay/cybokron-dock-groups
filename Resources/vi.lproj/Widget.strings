@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Bắt đầu một nhóm hoặc hiển thị cửa sổ bật lên của nhóm.";
+"widget.current" = "Hiện tại";
+"widget.openApp" = "Mở Dock Groups";
+"widget.noGroups" = "Chưa có nhóm nào";
+"widget.start" = "Bắt đầu";
+"widget.more" = "+%ld nữa";
+"widget.control.chooseGroup" = "Chọn một nhóm";
+"widget.control.displayName" = "Bắt đầu nhóm";
+"widget.control.description" = "Bắt đầu nhóm bạn chọn.";
+"widget.control.group" = "Nhóm";
