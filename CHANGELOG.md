@@ -7,11 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-02
+
 ### Added
 
-- **Group switcher.** Press ⌃⌥Tab (or choose Show Groups in the menu bar menu) to see your groups in a list: keep ⌃⌥ held and press Tab to move, let go to start the group, or hold ⌘ as you let go to open all of its items. It needs no Accessibility access and can be turned off in Settings → Shortcuts & Siri.
-- **Power source triggers.** On a Mac with a battery, a group can start when the Mac goes on battery power or onto its power adapter (after 30 seconds, so a loose cable does nothing). No permission is needed and these triggers never quit an app.
-- Diagnostics now includes the power source reading, and the new texts are translated into all 25 languages.
+- **Group switcher.** Press ⌃⌥Tab (add ⇧ for the other way) to step through your groups in a panel above everything; release the keys to start the one you picked, or hold ⌘ as you release to open all of its items. When macOS or another app won't give up the keys, the menu's Show Groups does the same, and the setting says why.
+- **Power source triggers.** On a laptop, a trigger can run when the Mac switches to battery power or back to the adapter. It waits 30 seconds first, so plugging and unplugging doesn't fire it repeatedly. Like every trigger, it never quits anything.
 
 ## [0.22.0] - 2026-12-01
 
@@ -694,7 +695,8 @@ First public release.
 - Universal (Apple silicon and Intel) disk image built by `scripts/make-dmg.sh` and attached to a
   draft GitHub release for `v*` tags.
 
-[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.20.0...v0.21.0
