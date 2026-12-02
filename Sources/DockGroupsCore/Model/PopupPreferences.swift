@@ -88,6 +88,11 @@ public struct PopupPreferences: Hashable, Sendable {
     public var asksForAuthenticationBeforeQuitting: Bool
     /// The order and the window option of capturing the open apps, as last chosen.
     public var capture: CaptureSettings
+    /// "Show Groups in Widgets" (design widgets-and-controls.md W1): the main app keeps the group
+    /// names and emoji in `widget-snapshot.json` for the widgets. On by default; only an explicit
+    /// `false` in the file turns it off. A setting of this Mac: a backup doesn't carry it and
+    /// restoring one leaves it as it is; a standalone group's snapshot has the default.
+    public var showGroupsInWidgets: Bool
 
     public init(
         theme: PanelTheme = .dark,
@@ -113,7 +118,8 @@ public struct PopupPreferences: Hashable, Sendable {
         language: AppLanguage = .system,
         protectedApps: ProtectedApps = ProtectedApps(),
         asksForAuthenticationBeforeQuitting: Bool = false,
-        capture: CaptureSettings = CaptureSettings()
+        capture: CaptureSettings = CaptureSettings(),
+        showGroupsInWidgets: Bool = true
     ) {
         self.theme = theme
         self.usesFrostedGlass = usesFrostedGlass
@@ -139,6 +145,7 @@ public struct PopupPreferences: Hashable, Sendable {
         self.protectedApps = protectedApps
         self.asksForAuthenticationBeforeQuitting = asksForAuthenticationBeforeQuitting
         self.capture = capture
+        self.showGroupsInWidgets = showGroupsInWidgets
     }
 
     /// The settings a group's popup uses: the group's overrides where it has them, these defaults
@@ -217,6 +224,7 @@ extension PopupPreferences: Codable {
         case protectedApps
         case asksForAuthenticationBeforeQuitting = "authenticateBeforeQuitting"
         case capture
+        case showGroupsInWidgets
     }
 
     /// Every field is optional: a missing, unknown or out-of-range value falls back to its default,
@@ -261,10 +269,12 @@ extension PopupPreferences: Codable {
         asksForAuthenticationBeforeQuitting = container.decodeLeniently(Bool.self, forKey: .asksForAuthenticationBeforeQuitting)
             ?? defaults.asksForAuthenticationBeforeQuitting
         capture = container.decodeLeniently(CaptureSettings.self, forKey: .capture) ?? defaults.capture
+        // Only an explicit `false` turns widget data off; anything else is the default, on.
+        showGroupsInWidgets = container.decodeLeniently(Bool.self, forKey: .showGroupsInWidgets) != false
     }
 
     /// Every setting is written; the protected apps only once there are any, asking for
-    /// authentication, the Group Switcher turned off, Suggestions, time per group (and its explanation having been answered) and the menu bar time only while they're on, and the capture settings only when they aren't the
+    /// authentication, the Group Switcher and widget data turned off, Suggestions, time per group (and its explanation having been answered) and the menu bar time only while they're on, and the capture settings only when they aren't the
     /// defaults, so preferences that never had them are saved as before (byte for byte: a version
     /// without them reads and writes the same file).
     public func encode(to encoder: Encoder) throws {
@@ -308,6 +318,9 @@ extension PopupPreferences: Codable {
         }
         if !capture.isDefault {
             try container.encode(capture, forKey: .capture)
+        }
+        if !showGroupsInWidgets {
+            try container.encode(showGroupsInWidgets, forKey: .showGroupsInWidgets)
         }
     }
 }

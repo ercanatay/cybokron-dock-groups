@@ -32,6 +32,7 @@ final class DiagnosticsController: ObservableObject {
     private let usage: UsageStore?
     /// Time per group as the session clock holds it; only its day and group counts are read.
     private let sessionTimes: () -> SessionTimes
+    private let widgetGroupCount: () -> Int
     private let isStatusItemShown: () -> Bool
     private var feedbackReset: Task<Void, Never>?
     private let logger = Logger(subsystem: "com.cybokron.dockgroups", category: "Diagnostics")
@@ -45,6 +46,7 @@ final class DiagnosticsController: ObservableObject {
         triggers: TriggerController? = nil,
         usage: UsageStore? = nil,
         sessionTimes: @escaping () -> SessionTimes = { SessionTimes() },
+        widgetGroupCount: @escaping () -> Int = { 0 },
         isStatusItemShown: @escaping () -> Bool
     ) {
         self.preferences = preferences
@@ -55,6 +57,7 @@ final class DiagnosticsController: ObservableObject {
         self.triggers = triggers
         self.usage = usage
         self.sessionTimes = sessionTimes
+        self.widgetGroupCount = widgetGroupCount
         self.isStatusItemShown = isStatusItemShown
     }
 
@@ -159,6 +162,7 @@ final class DiagnosticsController: ObservableObject {
             dismissedSuggestionCount: usage?.suggestionState.dismissed.count ?? 0,
             sessionTimesDayCount: times.dayCount,
             sessionTimesGroupCount: times.groupCount,
+            widgetGroupCount: widgetGroupCount(),
             recentErrors: []
         )
     }
