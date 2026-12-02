@@ -119,6 +119,10 @@ public enum TriggerDescriptions {
             return starts
                 ? Localization.string("core.trigger.summary.vpn.connects", "When a VPN connects")
                 : Localization.string("core.trigger.summary.vpn.disconnects", "When a VPN disconnects")
+        case .powerSource:
+            // Its own words come with the editor (power source trigger, slice 2); until then this
+            // version doesn't run it (no source is started), as a newer version's trigger.
+            return Localization.string("core.trigger.summary.unsupported", "A trigger made by a newer version")
         }
     }
 

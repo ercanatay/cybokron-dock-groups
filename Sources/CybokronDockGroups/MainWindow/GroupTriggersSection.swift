@@ -216,6 +216,8 @@ struct TriggerRow: View {
         case .condition(.wifi, _): return "wifi"
         case .condition(.ethernet, _): return "cable.connector"
         case .condition(.vpn, _): return "lock.shield"
+        case .condition(.powerSource(.battery), _): return "battery.100"
+        case .condition(.powerSource(.adapter), _): return "powerplug"
         case .unsupported: return "questionmark.circle"
         case .applicationPresence: return "app"
         }

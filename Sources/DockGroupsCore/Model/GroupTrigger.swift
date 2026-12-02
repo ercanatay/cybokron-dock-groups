@@ -84,8 +84,16 @@ public enum TriggerEdge: String, Codable, CaseIterable, Sendable {
     case ends
 }
 
-/// Something that holds for a while: a display is connected, the Mac is on a network (spec §1.4,
-/// §1.5). Its trigger runs when it starts or ends.
+/// Which power source a power source condition waits for (`docs/design/power-source-trigger.md`).
+public enum PowerSourceKind: String, CaseIterable, Sendable {
+    /// The Mac runs on its built-in battery.
+    case battery
+    /// The Mac runs on a power adapter.
+    case adapter
+}
+
+/// Something that holds for a while: a display is connected, the Mac is on a network, the Mac runs
+/// on its battery or a power adapter (spec §1.4, §1.5). Its trigger runs when it starts or ends.
 public enum TriggerCondition: Hashable, Sendable {
     case display(DisplayMatch)
     case displays(DisplayArrangement)
@@ -94,14 +102,23 @@ public enum TriggerCondition: Hashable, Sendable {
     case ethernet
     /// Offered only if TS-8 shows macOS reports it reliably.
     case vpn
+    /// The settled power source is `kind` (`docs/design/power-source-trigger.md`). Only its start is
+    /// an event: the battery's end is the adapter's start (`TriggerEvent.isValid`).
+    case powerSource(PowerSourceKind)
 
     public var isValid: Bool {
         switch self {
         case .display(let match): return match.isValid
         case .displays(let arrangement): return arrangement.isValid
         case .wifi(let name): return name.isValid
-        case .ethernet, .vpn: return true
+        case .ethernet, .vpn, .powerSource: return true
         }
+    }
+
+    /// The edges an event on it can wait for: both, but only the start of a power source.
+    public func allows(_ edge: TriggerEdge) -> Bool {
+        if case .powerSource = self { return edge == .starts }
+        return true
     }
 
     /// Whether the signal is about this condition: displays for display conditions, the network
@@ -109,7 +126,7 @@ public enum TriggerCondition: Hashable, Sendable {
     var isAboutDisplays: Bool {
         switch self {
         case .display, .displays: return true
-        case .wifi, .ethernet, .vpn: return false
+        case .wifi, .ethernet, .vpn, .powerSource: return false
         }
     }
 }
@@ -149,7 +166,7 @@ public enum TriggerEvent: Hashable, Sendable {
     public var isValid: Bool {
         switch self {
         case .schedule(let schedule): return schedule.isValid
-        case .condition(let condition, _): return condition.isValid
+        case .condition(let condition, let edge): return condition.isValid && condition.allows(edge)
         case .login, .appOpens, .screensWake, .screensSleep, .screenLocks, .screenUnlocks: return true
         case .applicationPresence(let bundleIdentifier, _): return TriggerApplicationIdentifier(bundleIdentifier) != nil
         case .unsupported: return false
@@ -195,6 +212,7 @@ public enum TriggerEvent: Hashable, Sendable {
             case .wifi: return "wifi"
             case .ethernet: return "ethernet"
             case .vpn: return "vpn"
+            case .powerSource: return "powerSource"
             }
         case .applicationPresence: return "applicationPresence"
         case .unsupported: return "unsupported"
@@ -589,6 +607,11 @@ extension TriggerCondition {
             self = .wifi(WiFiNetworkName(stored: name))
         case "ethernet": self = .ethernet
         case "vpn": self = .vpn
+        case "powerSource":
+            // Any other source, a missing one or one that isn't a string: a newer version's, so
+            // the event stays as it was read (unsupported) and never runs.
+            guard let source = json["source"]?.stringValue.flatMap(PowerSourceKind.init(rawValue:)) else { return nil }
+            self = .powerSource(source)
         default: return nil
         }
     }
@@ -607,6 +630,8 @@ extension TriggerCondition {
             return .object(["kind": .string("ethernet")])
         case .vpn:
             return .object(["kind": .string("vpn")])
+        case .powerSource(let source):
+            return .object(["kind": .string("powerSource"), "source": .string(source.rawValue)])
         }
     }
 }
