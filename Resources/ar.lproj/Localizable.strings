@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "إلغاء";
 "core.update.install.invalidSignature" = "توقيع الشيفرة للتطبيق الذي تم تنزيله غير صالح، لذلك لم يتم تثبيته: %@";
 "core.update.install.wrongSigner" = "التطبيق الذي تم تنزيله موقّع من مطوّر آخر (الفريق %1$@ بدلًا من %2$@)، لذلك لم يتم تثبيته.";
+"core.update.install.notNotarized" = "التطبيق الذي تم تنزيله غير موثَّق من Apple، لذلك لم يتم تثبيته: %@";
 "settings.otherVersions.busy.title" = "التحديث قيد التنفيذ";
 "settings.otherVersions.busy.message" = "يتحقق %@ الآن من وجود تحديث أو يقوم بتثبيته. حاول مرة أخرى بعد الانتهاء.";
 

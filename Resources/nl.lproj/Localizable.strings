@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Annuleren";
 "core.update.install.invalidSignature" = "De codehandtekening van de gedownloade app is ongeldig, dus die is niet geïnstalleerd: %@";
 "core.update.install.wrongSigner" = "De gedownloade app is ondertekend door een andere ontwikkelaar (team %1$@ in plaats van %2$@), dus die is niet geïnstalleerd.";
+"core.update.install.notNotarized" = "De gedownloade app is niet genotariseerd door Apple, dus die is niet geïnstalleerd: %@";
 "settings.otherVersions.busy.title" = "Er is een update bezig";
 "settings.otherVersions.busy.message" = "%@ controleert of installeert nu een update. Probeer het opnieuw zodra dat klaar is.";
 

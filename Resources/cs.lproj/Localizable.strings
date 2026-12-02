@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Zrušit";
 "core.update.install.invalidSignature" = "Podpis kódu stažené aplikace není platný, proto nebyla nainstalována: %@";
 "core.update.install.wrongSigner" = "Stažená aplikace je podepsána jiným vývojářem (tým %1$@ místo %2$@), proto nebyla nainstalována.";
+"core.update.install.notNotarized" = "Stažená aplikace není notarizována společností Apple, proto nebyla nainstalována: %@";
 "settings.otherVersions.busy.title" = "Probíhá aktualizace";
 "settings.otherVersions.busy.message" = "%@ právě kontroluje nebo instaluje aktualizaci. Zkuste to znovu, až bude dokončena.";
 

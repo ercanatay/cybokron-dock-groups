@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "لغو";
 "core.update.install.invalidSignature" = "امضای کد برنامه‌ی دانلودشده معتبر نیست، بنابراین نصب نشد: %@";
 "core.update.install.wrongSigner" = "برنامه‌ی دانلودشده توسط توسعه‌دهنده‌ی دیگری امضا شده است (تیم %1$@ به‌جای %2$@)، بنابراین نصب نشد.";
+"core.update.install.notNotarized" = "برنامه‌ی دانلودشده توسط Apple تأیید (notarize) نشده است، بنابراین نصب نشد: %@";
 "settings.otherVersions.busy.title" = "یک به‌روزرسانی در حال انجام است";
 "settings.otherVersions.busy.message" = "%@ در حال حاضر در حال بررسی یا نصب یک به‌روزرسانی است. پس از پایان آن دوباره تلاش کنید.";
 

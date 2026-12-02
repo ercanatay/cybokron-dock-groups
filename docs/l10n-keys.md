@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1230 keys.
+1231 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -630,12 +630,13 @@ the app ("System (Türkçe)"); the other choices are language names in themselve
 | `core.quitConfirmation.forceQuit` | Force Quit Apps |
 | `core.quitConfirmation.cancel` | Cancel |
 
-## Update installation: the downloaded app's code signature (fully translated)
+## Update installation: the downloaded app's code signature and notarization (fully translated)
 
 | Key | English |
 | --- | --- |
 | `core.update.install.invalidSignature` | The downloaded app's code signature isn't valid, so it wasn't installed: %@ |
 | `core.update.install.wrongSigner` | The downloaded app is signed by another developer (team %1$@ instead of %2$@), so it wasn't installed. |
+| `core.update.install.notNotarized` | The downloaded app isn't notarized by Apple, so it wasn't installed: %@ |
 
 ## Settings → Updates → Other Versions…, while an update is under way (fully translated)
 

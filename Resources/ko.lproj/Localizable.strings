@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "취소";
 "core.update.install.invalidSignature" = "다운로드한 앱의 코드 서명이 유효하지 않아 설치되지 않았습니다: %@";
 "core.update.install.wrongSigner" = "다운로드한 앱은 다른 개발자가 서명했습니다(팀 %1$@, %2$@ 아님). 그래서 설치되지 않았습니다.";
+"core.update.install.notNotarized" = "다운로드한 앱이 Apple의 공증을 받지 않아 설치되지 않았습니다: %@";
 "settings.otherVersions.busy.title" = "업데이트가 진행 중입니다";
 "settings.otherVersions.busy.message" = "%@에서 지금 업데이트를 확인하거나 설치하고 있습니다. 완료된 후 다시 시도해 주십시오.";
 

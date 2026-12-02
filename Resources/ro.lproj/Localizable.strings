@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Anulează";
 "core.update.install.invalidSignature" = "Semnătura de cod a aplicației descărcate nu este validă, așa că nu a fost instalată: %@";
 "core.update.install.wrongSigner" = "Aplicația descărcată este semnată de alt dezvoltator (echipa %1$@ în loc de %2$@), așa că nu a fost instalată.";
+"core.update.install.notNotarized" = "Aplicația descărcată nu este notarizată de Apple, așa că nu a fost instalată: %@";
 "settings.otherVersions.busy.title" = "O actualizare este în curs";
 "settings.otherVersions.busy.message" = "%@ verifică sau instalează chiar acum o actualizare. Încearcă din nou după ce se termină.";
 

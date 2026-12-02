@@ -415,7 +415,8 @@ group from the menu bar to see its apps in a popup over the Dock, or open them a
   and 6 seconds, then the same file is fetched through GitHub's API address for it; Cancel stops the
   download), checks its size and SHA-256 checksum, copies the app out of
   the read-only mounted image, checks its code signature (`codesign --verify --strict`; a Developer
-  ID signed version must come from the running app's team), moves the running app to
+  ID signed version must come from the running app's team) and that Gatekeeper accepts it as
+  notarized (`spctl --assess`), moves the running app to
   `updates/backups/`, puts the new one in its place and relaunches — putting the previous one back if that fails. The update window shows its
   progress and tells you when the app restarts. **Other Versions…** in Settings → Updates lists the
   published releases and installs any of them the same way, older or newer (going back to a version without group items, Start and Finish or group shortcuts first copies `groups.json` and `preferences.json` next to themselves as `….pre-downgrade-<time>.json`, the last three kept, and the question warns when files, folders, Start/Finish settings, launch options, protected apps, group shortcuts or archived groups would be lost there; while **Ask for authentication before quitting apps** is on, it also says that a version older than 0.17.0 doesn't know that setting, quits apps without asking and drops the setting once it saves your settings); after going back,
@@ -511,7 +512,7 @@ A copy signed ad hoc (v0.6.2 and earlier) has no developer identity to hold upda
 installs any update whose signature is intact — that can't be changed after the fact. Update such a
 copy once to a Developer ID release (v0.6.3 or later): from then on the updater only installs disk
 images and apps signed with the same team's Developer ID, checking the disk image before mounting
-it. Versions before v0.6.5 lack this and the other security fixes listed in the
+it. Releases after v0.23.0 also install only an app Gatekeeper accepts as notarized. Versions before v0.6.5 lack this and the other security fixes listed in the
 [changelog](CHANGELOG.md); **Other Versions…** warns before installing one.
 
 Versions before v0.6.8 don't know files and folders in groups, or items' aliases, tags and task
@@ -643,7 +644,8 @@ signing failure path, start a debug build with `CYBOKRON_SIMULATE_SIGN_FAILURE=1
 To try the updater without GitHub, serve a release JSON (shaped like GitHub's
 `/releases/latest` answer) locally and point a **debug build** at it; `CYBOKRON_UPDATE_DRY_RUN=1`
 stops an installation once the new app is downloaded, checked and staged, without replacing
-anything:
+anything. The checks include notarization, so serve a published (notarized) release's DMG; an app
+you built and signed yourself is refused as not notarized:
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1 &   # serves ./latest.json and the DMG

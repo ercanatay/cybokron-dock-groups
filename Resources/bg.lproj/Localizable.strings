@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Отказ";
 "core.update.install.invalidSignature" = "Подписът на кода на изтегленото приложение не е валиден, затова не беше инсталирано: %@";
 "core.update.install.wrongSigner" = "Изтегленото приложение е подписано от друг разработчик (екип %1$@ вместо %2$@), затова не беше инсталирано.";
+"core.update.install.notNotarized" = "Изтегленото приложение не е нотаризирано от Apple, затова не беше инсталирано: %@";
 "settings.otherVersions.busy.title" = "Извършва се актуализация";
 "settings.otherVersions.busy.message" = "%@ в момента проверява за актуализация или я инсталира. Опитайте отново, когато приключи.";
 

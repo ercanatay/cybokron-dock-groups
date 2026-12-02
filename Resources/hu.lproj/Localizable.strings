@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Mégse";
 "core.update.install.invalidSignature" = "A letöltött alkalmazás kódaláírása nem érvényes, ezért nem lett telepítve: %@";
 "core.update.install.wrongSigner" = "A letöltött alkalmazást egy másik fejlesztő írta alá (%2$@ helyett %1$@ csapat), ezért nem lett telepítve.";
+"core.update.install.notNotarized" = "A letöltött alkalmazást az Apple nem hitelesítette (notarizálta), ezért nem lett telepítve: %@";
 "settings.otherVersions.busy.title" = "Frissítés folyamatban";
 "settings.otherVersions.busy.message" = "%@ épp frissítést keres vagy telepít. Próbálja újra, ha befejeződött.";
 

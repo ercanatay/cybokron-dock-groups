@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "取消";
 "core.update.install.invalidSignature" = "下载的应用代码签名无效，因此未安装：%@";
 "core.update.install.wrongSigner" = "下载的应用由其他开发者签名（团队 %1$@，而非 %2$@），因此未安装。";
+"core.update.install.notNotarized" = "下载的应用未经 Apple 公证，因此未安装：%@";
 "settings.otherVersions.busy.title" = "正在进行更新";
 "settings.otherVersions.busy.message" = "%@ 目前正在检查或安装更新。请在完成后重试。";
 
