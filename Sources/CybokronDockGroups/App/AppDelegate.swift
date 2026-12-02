@@ -250,6 +250,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         onShortcut: { [weak self] digit in self?.togglePopup(forShortcut: digit) },
         onGroupShortcut: { [weak self] id, action in self?.performGroupShortcut(id, action: action) }
     )
+    /// The group switcher (docs/design/group-switcher.md), opened from the menu bar menu: its Start
+    /// and Open All are the menu's, as the user's click.
+    private lazy var groupSwitcher: GroupSwitcherController = {
+        let panel = GroupSwitcherPanelController()
+        let controller = GroupSwitcherController(
+            actions: GroupSwitcherController.Actions(
+                groups: { [weak self] in self?.store.groups ?? [] },
+                currentGroupID: { [weak self] in self?.session.current },
+                start: { [weak self] group, trigger in self?.start(group, trigger: trigger) },
+                openAll: { [weak self] group, source in self?.openAll(group, source: source) },
+                willShow: { [weak self] in self?.popupController.close() }
+            ),
+            presenter: panel
+        )
+        panel.onInput = { [weak controller] input in controller?.handle(input) }
+        panel.onClick = { [weak controller] id, choice in controller?.click(id, choice: choice) }
+        panel.onCancel = { [weak controller] reason in controller?.cancel(reason: reason) }
+        return controller
+    }()
     private lazy var popupController: PopupPanelController = PopupPanelController(
         store: store,
         preferences: preferences,
@@ -311,6 +330,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.$groups
             .sink { [weak self] groups in self?.tiles.synchronize(with: groups) }
             .store(in: &subscriptions)
+        // A change to the list cancels an open group switcher.
+        store.$groups
+            .sink { [weak self] groups in self?.groupSwitcher.groupsChanged(groups) }
+            .store(in: &subscriptions)
         // Siri learns the group names from the app's shortcuts; tell it when they change.
         store.$groups
             .map { groups in groups.map { "\($0.id.uuidString) \($0.name)" } }
@@ -338,13 +361,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 customTimeLimit: { [weak self] token in self?.askCustomTimeLimit(token: token) },
                 showMainWindow: { [weak self] in self?.mainWindowController.show() },
                 captureNewGroup: { [weak self] in self?.beginCapture(.newGroup) },
+                showGroupSwitcher: { [weak self] in self?.groupSwitcher.show() },
                 triggerMenu: { [weak self] in self?.triggerMenu() },
                 pauseTriggers: { [weak self] length in self?.triggers.pause(length) },
                 resumeTriggers: { [weak self] in self?.triggers.resume() },
                 showSettings: { [weak self] in self?.showSettingsWindow(nil) },
                 showAbout: { [weak self] in self?.showAboutWindow(nil) },
                 checkForUpdates: { [weak self] in self?.checkForUpdates(nil) },
-                menuWillOpen: { [weak self] in self?.popupController.close() },
+                menuWillOpen: { [weak self] in
+                    self?.popupController.close()
+                    self?.groupSwitcher.cancel(reason: .menuOpened)
+                },
                 tileImage: { [weak self] group in
                     self?.tiles.image(for: group, pointSize: StatusBarController.menuTileSize) ?? NSImage()
                 },
@@ -631,12 +658,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Start from the popup, the menu bar menu or the group window: the user's click, which quits
-    /// what the group's settings say without asking (as Close All does).
-    private func start(_ group: DockGroup) {
+    /// Start from the popup, the menu bar menu, the group window or the group switcher: the user's
+    /// click, which quits what the group's settings say without asking (as Close All does).
+    private func start(_ group: DockGroup, trigger: TransitionTrigger = .userAction) {
         Task { @MainActor in
             do {
-                LaunchReportPresenter.presentProblems(in: try await switcher.start(group.id, trigger: .userAction))
+                LaunchReportPresenter.presentProblems(in: try await switcher.start(group.id, trigger: trigger))
             } catch {
                 logger.error("Starting group \(group.id, privacy: .public) failed: \(String(describing: error), privacy: .public)")
             }
