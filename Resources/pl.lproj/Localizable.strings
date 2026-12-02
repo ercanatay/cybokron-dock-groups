@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Czas dzisiaj";
 "sessionClock.totals.thisWeek" = "Czas w tym tygodniu";
 "sessionClock.totals.unknown" = "Części czasu nie udało się policzyć.";
+
+"core.trigger.summary.power.battery" = "Gdy zasilanie z baterii";
+"core.trigger.summary.power.adapter" = "Gdy zasilanie z zasilacza";
+"core.trigger.power.noBattery" = "Ten Mac nie ma baterii: ten wyzwalacz tutaj nie działa.";
+"core.trigger.power.unknown" = "Oczekiwanie: nie można odczytać źródła zasilania.";
+"triggers.editor.event.onBattery" = "Gdy na zasilaniu z baterii";
+"triggers.editor.event.onAdapter" = "Gdy na zasilaniu z zasilacza";
+"triggers.editor.power.hint" = "Uruchamia się, gdy Mac przełącza się między zasilaniem z baterii a zasilaczem i pozostaje w tym stanie przez 30 sekund. Nie wymaga uprawnień i nigdy nie zamyka aplikacji.";
+"switcher.menu.showGroups" = "Pokaż grupy";
+"settings.switcher.header" = "Przełącznik grup";
+"settings.switcher.toggle" = "Pokaż grupy za pomocą %@";
+"settings.switcher.footer" = "Przytrzymaj %1$@ i naciśnij Tab, aby przeglądać grupy, ⇧Tab, aby wrócić; zwolnij, aby rozpocząć grupę, lub przytrzymaj ⌘ podczas zwalniania, aby otworzyć wszystkie jej elementy. Działa we wszystkich aplikacjach bez dostępu do Ułatwień dostępu. Aplikacja na pierwszym planie nie otrzymuje %2$@.";
+"settings.switcher.status.on" = "Działa we wszystkich aplikacjach, gdy Cybokron Dock Groups jest uruchomiony.";

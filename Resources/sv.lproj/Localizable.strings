@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Tid idag";
 "sessionClock.totals.thisWeek" = "Tid den här veckan";
 "sessionClock.totals.unknown" = "En del av tiden kunde inte räknas.";
+
+"core.trigger.summary.power.battery" = "När datorn kör på batteri";
+"core.trigger.summary.power.adapter" = "När datorn är ansluten till nätadaptern";
+"core.trigger.power.noBattery" = "Den här Mac-datorn har inget batteri: den här utlösaren körs inte här.";
+"core.trigger.power.unknown" = "Väntar: strömkällan kan inte läsas.";
+"triggers.editor.event.onBattery" = "När datorn kör på batteri";
+"triggers.editor.event.onAdapter" = "När datorn är ansluten till nätadaptern";
+"triggers.editor.power.hint" = "Körs när Mac-datorn växlar mellan batteri och nätadapter och stannar kvar i det läget i 30 sekunder. Kräver ingen behörighet och avslutar aldrig appar.";
+"switcher.menu.showGroups" = "Visa grupper";
+"settings.switcher.header" = "Gruppväxlare";
+"settings.switcher.toggle" = "Visa grupper med %@";
+"settings.switcher.footer" = "Håll ned %1$@ och tryck på Tab för att gå igenom dina grupper, ⇧Tab för att gå tillbaka; släpp för att starta gruppen, eller håll ⌘ när du släpper för att öppna alla objekt i den. Fungerar i alla appar utan åtkomst till Tillgänglighet. Appen som är i förgrunden tar inte emot %2$@.";
+"settings.switcher.status.on" = "Fungerar i alla appar medan Cybokron Dock Groups körs.";

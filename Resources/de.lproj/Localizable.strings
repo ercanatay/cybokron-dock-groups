@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Zeit heute";
 "sessionClock.totals.thisWeek" = "Zeit diese Woche";
 "sessionClock.totals.unknown" = "Ein Teil der Zeit konnte nicht gezählt werden.";
+
+"core.trigger.summary.power.battery" = "Bei Akkubetrieb";
+"core.trigger.summary.power.adapter" = "Bei angeschlossenem Netzteil";
+"core.trigger.power.noBattery" = "Dieser Mac hat keinen Akku: Dieser Auslöser wird hier nicht ausgeführt.";
+"core.trigger.power.unknown" = "Wartet: Die Stromquelle kann nicht gelesen werden.";
+"triggers.editor.event.onBattery" = "Bei Akkubetrieb";
+"triggers.editor.event.onAdapter" = "Bei angeschlossenem Netzteil";
+"triggers.editor.power.hint" = "Wird ausgeführt, wenn der Mac zwischen Akku und Netzteil wechselt und 30 Sekunden lang in diesem Zustand bleibt. Es ist keine Berechtigung nötig, und Apps werden niemals beendet.";
+"switcher.menu.showGroups" = "Gruppen anzeigen";
+"settings.switcher.header" = "Gruppen-Umschalter";
+"settings.switcher.toggle" = "Gruppen anzeigen mit %@";
+"settings.switcher.footer" = "Halte %1$@ gedrückt und drücke Tab, um durch deine Gruppen zu wechseln, ⇧Tab für zurück; lass los, um die Gruppe zu starten, oder halte ⌘ beim Loslassen gedrückt, um alle Objekte zu öffnen. Funktioniert in jeder App ohne Bedienungshilfen-Zugriff. Die vorderste App erhält %2$@ nicht.";
+"settings.switcher.status.on" = "Funktioniert in jeder App, solange Cybokron Dock Groups läuft.";
