@@ -264,3 +264,87 @@ struct GroupSwitcherStateTests {
         #expect(outcome == .commit(.init(groupID: Self.quitting.id, choice: .openAll)))
     }
 }
+
+/// Chord mode (docs/design/group-switcher.md §4.2, §5.1): where ⌃⌥Tab and ⌃⌥⇧Tab put the selection,
+/// and releasing the keys — Start, Open All with ⌘ (S3), the quick-tap guard turning it into click
+/// mode, and no inactivity timeout.
+@Suite("Group switcher: chord mode")
+struct GroupSwitcherChordStateTests {
+    private static let opened = Date(timeIntervalSinceReferenceDate: 1_000)
+    private static let coding = DockGroup(name: "Coding")
+    private static let design = DockGroup(name: "Design")
+    private static let writing = DockGroup(name: "Writing")
+    private static let quitting = DockGroup(name: "Focus", switching: GroupSwitching(onStart: .quitPreviousGroup))
+    private static let groups = [coding, design, writing]
+
+    private func state(_ groups: [DockGroup] = groups, current: DockGroup.ID? = nil, _ opening: GroupSwitcherState.Opening) throws -> GroupSwitcherState {
+        try #require(GroupSwitcherState(groups: groups, current: current, openedAt: Self.opened, opening: opening))
+    }
+
+    private func at(_ seconds: TimeInterval) -> Date { Self.opened.addingTimeInterval(seconds) }
+
+    @Test func forwardStartsOnThePreviousGroup() throws {
+        let state = try state(current: Self.writing.id, .forward(previous: Self.coding.id))
+        #expect(state.selection.id == Self.coding.id)
+        #expect(state.mode == .chord)
+    }
+
+    @Test func forwardWithoutAListedPreviousGroupTakesTheNextRow() throws {
+        #expect(try state(current: Self.coding.id, .forward(previous: nil)).selection.id == Self.design.id)
+        #expect(try state(current: Self.writing.id, .forward(previous: nil)).selection.id == Self.coding.id, "wraps")
+        let gone = DockGroup(name: "Gone").id
+        #expect(try state(current: Self.design.id, .forward(previous: gone)).selection.id == Self.writing.id)
+        #expect(try state(current: Self.design.id, .forward(previous: Self.design.id)).selection.id == Self.writing.id)
+        #expect(try state(current: nil, .forward(previous: nil)).selection.id == Self.coding.id)
+        #expect(try state([Self.coding], current: Self.coding.id, .forward(previous: nil)).selection.id == Self.coding.id)
+    }
+
+    @Test func backwardTakesTheRowBeforeTheCurrentGroupOrTheLast() throws {
+        #expect(try state(current: Self.design.id, .backward).selection.id == Self.coding.id)
+        #expect(try state(current: Self.coding.id, .backward).selection.id == Self.writing.id)
+        #expect(try state(current: nil, .backward).selection.id == Self.writing.id)
+        #expect(try state(current: nil, .backward).mode == .chord)
+    }
+
+    @Test func clickModeIsUnchanged() throws {
+        let state = try state(current: Self.design.id, .click)
+        #expect(state.mode == .click)
+        #expect(state.selection.id == Self.design.id)
+    }
+
+    @Test func releaseStartsAndCommandReleaseOpensAll() throws {
+        var start = try state(current: Self.coding.id, .forward(previous: nil))
+        #expect(start.release(commandHeld: false, at: at(1)) == .commit(.init(groupID: Self.design.id, choice: .start)))
+        #expect(start.release(commandHeld: false, at: at(2)) == .none, "ended")
+
+        var openAll = try state(current: Self.coding.id, .forward(previous: nil))
+        #expect(openAll.release(commandHeld: true, at: at(1)) == .commit(.init(groupID: Self.design.id, choice: .openAll)))
+    }
+
+    @Test func releaseDoesNothingInClickMode() throws {
+        var state = try state(current: nil, .click)
+        #expect(state.release(commandHeld: false, at: at(1)) == .none)
+        #expect(!state.hasEnded)
+    }
+
+    @Test func aQuickReleaseOnAQuittingGroupTurnsIntoClickMode() throws {
+        var state = try state([Self.coding, Self.quitting], current: Self.coding.id, .forward(previous: nil))
+        #expect(state.selection.id == Self.quitting.id)
+        #expect(state.release(commandHeld: false, at: at(0.2)) == .guardQuit)
+        #expect(state.mode == .click)
+        #expect(state.isQuitGuardShown)
+        #expect(state.release(commandHeld: false, at: at(0.3)) == .none, "no key is held for it any more")
+        #expect(state.commit(.start, at: at(0.5)) == .commit(.init(groupID: Self.quitting.id, choice: .start)))
+    }
+
+    @Test func aQuickCommandReleaseOpensAllAtOnce() throws {
+        var state = try state([Self.coding, Self.quitting], current: Self.coding.id, .forward(previous: nil))
+        #expect(state.release(commandHeld: true, at: at(0.05)) == .commit(.init(groupID: Self.quitting.id, choice: .openAll)))
+    }
+
+    @Test func escapeWhileHeldCancels() throws {
+        var state = try state(current: Self.coding.id, .forward(previous: nil))
+        #expect(state.cancel() == .cancel)
+        #expect(state.release(commandHeld: false, at: at(1)) == .none)
+    }
+}
