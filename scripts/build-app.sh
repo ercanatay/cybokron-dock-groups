@@ -111,6 +111,11 @@ for lproj in Resources/*.lproj; do
     [[ -d "$lproj" ]] || continue
     cp -R "$lproj" "$APP/Contents/Resources/"
 done
+# The About panel's bundled book covers (Xcode's resources phase copies them flat as well).
+for cover in Resources/About/*.webp; do
+    [[ -f "$cover" ]] || continue
+    cp "$cover" "$APP/Contents/Resources/"
+done
 if [[ ! -f "$APP/Contents/Resources/en.lproj/Localizable.strings" ]]; then
     echo "error: Resources/en.lproj/Localizable.strings is missing" >&2
     exit 1

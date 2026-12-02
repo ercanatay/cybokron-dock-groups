@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import CybokronDockGroups
 
-@Test func everyBookHasAnHTTPSEditionAndCover() {
+@Test func everyBookHasAnHTTPSEdition() {
     for book in AboutData.books {
         #expect(!book.editions.isEmpty, "\(book.title) has no editions")
-        for url in book.editions.map(\.url) + [book.coverURL] {
+        for url in book.editions.map(\.url) {
             #expect(url.scheme == "https" && url.host != nil, "\(book.title): \(url)")
         }
         #expect(Set(book.editions.map(\.label)).count == book.editions.count, "\(book.title) repeats a label")
@@ -30,4 +30,15 @@ import Testing
     #expect(project.url.absoluteString == "https://github.com/ercanatay/cybokron-limit-guard")
     #expect(!project.subtitle.isEmpty && project.subtitle != "about.project.limitGuard")
     for link in AboutData.projects { #expect(link.url.scheme == "https") }
+}
+
+@Test func bundledCoversAreLocalFilesUnder60KB() throws {
+    let covers = AboutData.books.compactMap(\.coverResource)
+    #expect(covers.count <= 3)
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    for name in covers {
+        let file = root.appending(path: "Resources/About/\(name).webp")
+        let size = try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int ?? .max
+        #expect(size <= 60_000, "\(name) is \(size) bytes")
+    }
 }

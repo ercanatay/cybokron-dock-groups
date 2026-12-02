@@ -20,7 +20,8 @@ enum AboutData {
         let title: String
         let turkishTitle: String
         let editions: [Edition]
-        let coverURL: URL
+        /// Name of a cover bundled in the app (`Resources/About/<name>.webp`); `nil` shows an icon.
+        let coverResource: String?
         var id: String { title }
         var titleLine: String { "\(title) · \(turkishTitle)" }
     }
@@ -48,25 +49,25 @@ enum AboutData {
                  Edition(label: "English", url: url("https://www.ercanatay.com/en/hope/")),
                  Edition(label: "Türkçe", url: url("https://www.ercanatay.com/umut/")),
              ],
-             coverURL: url("https://www.ercanatay.com/wp-content/uploads/Cover1-LQ-scaled.jpeg")),
+             coverResource: "cover-hope"),
         Book(title: "YELLOW", turkishTitle: "SARI",
              editions: [
                  Edition(label: "English", url: url("https://www.ercanatay.com/en/yellow/")),
                  Edition(label: "Türkçe", url: url("https://www.ercanatay.com/sari/")),
              ],
-             coverURL: url("https://www.ercanatay.com/wp-content/uploads/Cover-scaled.jpg")),
+             coverResource: "cover-yellow"),
         Book(title: "Digital Marketing in Healthcare", turkishTitle: "Sağlık Sektöründe Dijital Pazarlama",
              editions: [
                  Edition(label: "English", url: url("https://www.ercanatay.com/en/digital-marketing-in-healthcare/")),
                  Edition(label: "Türkçe", url: url("https://www.ercanatay.com/saglik")),
              ],
-             coverURL: url("https://www.ercanatay.com/wp-content/uploads/English-Book-2.png")),
+             coverResource: nil),
         Book(title: "International SEO", turkishTitle: "Uluslararası SEO",
              editions: [
                  Edition(label: "English", url: url("https://www.ercanatay.com/en/international-seo/")),
                  Edition(label: "Türkçe", url: url("https://www.ercanatay.com/uluslararasi-seo/")),
              ],
-             coverURL: url("https://www.ercanatay.com/wp-content/uploads/Book-2-EN.png")),
+             coverResource: nil),
         Book(title: "Marketing in Health Tourism", turkishTitle: "Sağlık Turizminde Pazarlama",
              editions: [
                  Edition(label: "Türkçe", url: url("https://www.ercanatay.com/saglik-turizminde-pazarlama/")),
@@ -74,7 +75,7 @@ enum AboutData {
                  Edition(label: "Deutsch", url: url("https://www.ercanatay.com/de/marketing-im-gesundheitstourismus/")),
                  Edition(label: "العربية", url: url("https://www.ercanatay.com/ar/marketing-in-health-tourism/")),
              ],
-             coverURL: url("https://www.ercanatay.com/wp-content/uploads/saglik-turizminde-pazarlama-kapak.webp")),
+             coverResource: "cover-health-tourism"),
     ]
 
     static let projects = [

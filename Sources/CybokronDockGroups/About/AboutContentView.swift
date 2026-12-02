@@ -135,11 +135,14 @@ private struct BookCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: book.coverURL) { image in
-                image.resizable().aspectRatio(contentMode: .fit)
-            } placeholder: {
-                Image(systemName: "book.closed.fill")
-                    .foregroundStyle(palette.secondaryText)
+            // Covers ship inside the app: the panel makes no network request.
+            Group {
+                if let cover = bundledCover {
+                    Image(nsImage: cover).resizable().aspectRatio(contentMode: .fit)
+                } else {
+                    Image(systemName: "book.closed.fill")
+                        .foregroundStyle(palette.secondaryText)
+                }
             }
             .frame(width: 44, height: 62)
             .clipShape(RoundedRectangle(cornerRadius: 3))
@@ -158,6 +161,12 @@ private struct BookCard: View {
         .padding(8)
         .background(palette.hover.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(palette.hairline))
+    }
+
+    private var bundledCover: NSImage? {
+        guard let name = book.coverResource,
+              let url = Bundle.main.url(forResource: name, withExtension: "webp") else { return nil }
+        return NSImage(contentsOf: url)
     }
 
     private func languageButton(_ title: String, url: URL) -> some View {

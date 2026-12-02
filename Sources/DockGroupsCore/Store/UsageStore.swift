@@ -17,7 +17,8 @@ import OSLog
 /// It also keeps the Local Suggestions state (`SuggestionState`, `suggestions-state.json`): while
 /// Suggestions are on, a recorded launch counts its local calendar day as an active day, once per
 /// day. Clear History deletes that file too, and the session clock's time per group
-/// (`session-times.json`) when a `sessionClock` is given.
+/// (`session-times.json`) when a `sessionClock` is given, and the `*.unreadable-*.json` copies of
+/// the app's documents when an `unreadableCopiesDirectory` is given.
 @MainActor
 public final class UsageStore: ObservableObject {
     public nonisolated static let defaultSaveDelay: Duration = .seconds(3)
@@ -35,6 +36,7 @@ public final class UsageStore: ObservableObject {
     private let areSuggestionsEnabled: @MainActor () -> Bool
     private let calendar: Calendar
     private let sessionClock: SessionClock?
+    private let unreadableCopiesDirectory: URL?
     /// Set while `suggestionState` has a change that isn't written yet.
     private var suggestionStateNeedsSave = false
     private var pendingSave: Task<Void, Never>?
@@ -53,6 +55,8 @@ public final class UsageStore: ObservableObject {
     ///     asked at every recorded launch.
     ///   - calendar: The local calendar active days are counted in; tests pass their own.
     ///   - sessionClock: Its time per group is deleted by Clear History too.
+    ///   - unreadableCopiesDirectory: The data folder; Clear History deletes the
+    ///     `*.unreadable-*.json` copies of the app's documents in it. Without one, none are touched.
     public init(
         persistence: UsagePersisting,
         sessionLength: TimeInterval = UsageTracker.defaultSessionLength,
@@ -62,8 +66,10 @@ public final class UsageStore: ObservableObject {
         suggestionPersistence: SuggestionStatePersisting? = nil,
         areSuggestionsEnabled: @escaping @MainActor () -> Bool = { false },
         calendar: Calendar = .current,
-        sessionClock: SessionClock? = nil
+        sessionClock: SessionClock? = nil,
+        unreadableCopiesDirectory: URL? = nil
     ) {
+        self.unreadableCopiesDirectory = unreadableCopiesDirectory
         self.persistence = persistence
         self.saveDelay = saveDelay
         self.now = now
@@ -160,6 +166,13 @@ public final class UsageStore: ObservableObject {
         }
         restartSuggestionWindowIfNeeded()
         sessionClock?.clearTimes()
+        if let unreadableCopiesDirectory {
+            do {
+                try JSONFileSupport.removeUnreadableCopies(in: unreadableCopiesDirectory)
+            } catch {
+                logger.error("Deleting the unreadable copies failed: \(String(describing: error), privacy: .public)")
+            }
+        }
     }
 
     /// Writes a pending change right away and waits for it. Call before the app quits.
