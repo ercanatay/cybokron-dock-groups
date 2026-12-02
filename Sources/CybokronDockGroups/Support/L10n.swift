@@ -2431,6 +2431,25 @@ extension L10n {
             static var range: String { tr("sessionClock.custom.range", "From 5 to 480 minutes.") }
         }
     }
+
+    /// The group switcher (docs/design/group-switcher.md): the menu bar menu's Show Groups and
+    /// Settings → Shortcuts & Siri → Group Switcher. Its status lines come from DockGroupsCore
+    /// (`GroupSwitcherShortcutStatus.message`).
+    enum Switcher {
+        static var showGroups: String { tr("switcher.menu.showGroups", "Show Groups") }
+        static var header: String { tr("settings.switcher.header", "Group Switcher") }
+        /// "Show Groups with ⌃⌥⇥".
+        static func toggle(_ keys: String) -> String { tr("settings.switcher.toggle", "Show Groups with %@", keys) }
+        /// The modifiers ("⌃⌥") and the whole keys ("⌃⌥⇥").
+        static func footer(modifiers: String, keys: String) -> String {
+            tr(
+                "settings.switcher.footer",
+                "Hold %1$@ and press Tab to go through your groups, ⇧Tab to go back; release to start the group, or hold ⌘ as you release to open all of its items. Works in every app without Accessibility access. The app in front doesn't receive %2$@.",
+                modifiers,
+                keys
+            )
+        }
+    }
 }
 
 // MARK: - Lookup

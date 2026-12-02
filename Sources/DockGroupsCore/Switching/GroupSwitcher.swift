@@ -19,6 +19,25 @@ public struct GroupSwitcherState: Equatable, Sendable {
         public let digit: Int?
     }
 
+    /// How the switcher was opened, which decides where the selection starts (§4.2).
+    public enum Opening: Equatable, Sendable {
+        /// From the menu bar menu's Show Groups: on the current group, or the first.
+        case click
+        /// ⌃⌥Tab: on `previous` (the group started before the current one) when it's listed,
+        /// otherwise the row after the current group, otherwise the first — so a quick tap goes back.
+        case forward(previous: DockGroup.ID?)
+        /// ⌃⌥⇧Tab: the row before the current group, or the last.
+        case backward
+    }
+
+    /// Whether held keys end the switcher (§2).
+    public enum Mode: Equatable, Sendable {
+        /// Opened by ⌃⌥Tab: releasing ⌃ or ⌥ commits.
+        case chord
+        /// Opened from the menu (or kept open by the quick-tap guard): Return or a click commits.
+        case click
+    }
+
     /// What a commit runs on the selection.
     public enum Choice: Equatable, Sendable {
         /// Start (`ContextSwitcher.start`): Return, a click.
@@ -61,6 +80,8 @@ public struct GroupSwitcherState: Equatable, Sendable {
     public private(set) var selectedIndex: Int
     /// When the panel appeared.
     public let openedAt: Date
+    /// Chord or click mode; the quick-tap guard turns chord mode into click mode.
+    public private(set) var mode: Mode
     /// Set once the quick-tap guard held: the user has seen what Start does.
     public private(set) var isQuitGuardShown = false
     /// Set by a commit or cancel; afterwards nothing changes and every input yields `.none`.
@@ -73,8 +94,9 @@ public struct GroupSwitcherState: Equatable, Sendable {
     /// Groups listed in `archivedIDs` are left out even if passed. `nil` when no group is left: the
     /// panel doesn't open (§7).
     ///
-    /// The selection starts on the current group's row, or on the first row (click mode, §4.2).
-    public init?(groups: [DockGroup], archivedIDs: Set<DockGroup.ID> = [], current: DockGroup.ID?, openedAt: Date) {
+    /// The selection starts as `opening` says (§4.2); `.click` opens in click mode, the others in
+    /// chord mode.
+    public init?(groups: [DockGroup], archivedIDs: Set<DockGroup.ID> = [], current: DockGroup.ID?, openedAt: Date, opening: Opening = .click) {
         let active = groups.filter { !archivedIDs.contains($0.id) }
         guard !active.isEmpty else { return nil }
         let current = current.flatMap { id in active.contains { $0.id == id } ? id : nil }
@@ -90,7 +112,22 @@ public struct GroupSwitcherState: Equatable, Sendable {
         currentGroupID = current
         // Start quits apps only when a group is current and it isn't the one started.
         quittingGroupIDs = current == nil ? [] : Set(active.filter { $0.switching.onStart == .quitPreviousGroup && $0.id != current }.map(\.id))
-        selectedIndex = current.flatMap { id in active.firstIndex { $0.id == id } } ?? 0
+        let currentIndex = current.flatMap { id in active.firstIndex { $0.id == id } }
+        switch opening {
+        case .click:
+            selectedIndex = currentIndex ?? 0
+            mode = .click
+        case .forward(let previous):
+            if let previous, previous != current, let index = active.firstIndex(where: { $0.id == previous }) {
+                selectedIndex = index
+            } else {
+                selectedIndex = currentIndex.map { ($0 + 1) % active.count } ?? 0
+            }
+            mode = .chord
+        case .backward:
+            selectedIndex = currentIndex.map { ($0 - 1 + active.count) % active.count } ?? active.count - 1
+            mode = .chord
+        }
         self.openedAt = openedAt
     }
 
@@ -154,10 +191,19 @@ public struct GroupSwitcherState: Equatable, Sendable {
         guard !hasEnded else { return .none }
         if choice == .start, selectionStartQuitsApps, !isQuitGuardShown, Self.isQuickTap(date.timeIntervalSince(openedAt)) {
             isQuitGuardShown = true
+            // No key is held for it any more: Return or a click goes on.
+            mode = .click
             return .guardQuit
         }
         hasEnded = true
         return .commit(Commit(groupID: selection.id, choice: choice))
+    }
+
+    /// ⌃ or ⌥ was released in chord mode at `date`: commits Start, or Open All when ⌘ was held
+    /// (decision S3), through the quick-tap guard like `commit`. Does nothing in click mode.
+    public mutating func release(commandHeld: Bool, at date: Date) -> Outcome {
+        guard !hasEnded, mode == .chord else { return .none }
+        return commit(commandHeld ? .openAll : .start, at: date)
     }
 
     /// Whether `elapsed` is under `quickTapInterval`, in whole milliseconds, so adding 0.4 s to a

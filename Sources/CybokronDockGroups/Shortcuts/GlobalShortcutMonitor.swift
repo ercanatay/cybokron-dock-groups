@@ -26,6 +26,11 @@ import OSLog
 /// (`GroupShortcutPlanner`; archived groups are never in `store.groups`), and one macOS refuses is
 /// shown as off (`groupStatuses`). The plan is made again when a group's shortcut changes, when the
 /// number shortcuts change, and when macOS's own shortcuts are read again (`refreshSystemShortcuts`).
+/// The group switcher's keys (⌃⌥Tab, ⌃⌥⇧Tab, docs/design/group-switcher.md §3) are a third set in
+/// the same registrar, following `PopupPreferences.groupSwitcherEnabled` and macOS's own shortcuts
+/// (W1). They never fall back to event monitors (§3.4): a refusal is shown in `switcherStatus` and
+/// the menu bar menu's Show Groups stays.
+///
 /// While a shortcut is being recorded (`beginRecording`), every hot key and monitor is let go, so
 /// the recorder receives the keys; `endRecording` brings them back.
 @MainActor
@@ -36,6 +41,8 @@ final class GlobalShortcutMonitor: ObservableObject {
     @Published private(set) var isAccessibilityTrusted: Bool
     /// The status of every active group's shortcut.
     @Published private(set) var groupStatuses: [DockGroup.ID: GroupShortcutStatus] = [:]
+    /// Whether the group switcher's keys work.
+    @Published private(set) var switcherStatus: GroupSwitcherShortcutStatus = .off
     /// Whether a shortcut is being recorded, with every hot key let go.
     @Published private(set) var isRecording = false
 
@@ -64,6 +71,8 @@ final class GlobalShortcutMonitor: ObservableObject {
     ///   - hotKeySystem: registers the hot keys; `CarbonHotKeys.shared` when `nil`.
     ///   - systemShortcuts: macOS's own shortcuts; `SystemShortcuts` when `nil`.
     ///   - onGroupShortcut: called with the group and action of a pressed group shortcut.
+    ///   - switcher: the group switcher's key presses, and whether it's open (number shortcuts then
+    ///     select its rows, group shortcuts are ignored).
     init(
         preferences: PreferencesStore,
         store: GroupStore,
@@ -71,7 +80,8 @@ final class GlobalShortcutMonitor: ObservableObject {
         hotKeySystem: HotKeyRegistering? = nil,
         systemShortcuts: SystemShortcutListing? = nil,
         onShortcut: @escaping (Int) -> Void,
-        onGroupShortcut: @escaping (DockGroup.ID, GroupShortcutAction) -> Void
+        onGroupShortcut: @escaping (DockGroup.ID, GroupShortcutAction) -> Void,
+        switcher: SwitcherHooks? = nil
     ) {
         self.preferences = preferences
         self.store = store
@@ -86,6 +96,20 @@ final class GlobalShortcutMonitor: ObservableObject {
             self?.logger.debug("Group shortcut of \(id, privacy: .public): \(action.rawValue, privacy: .public)")
             onGroupShortcut(id, action)
         }
+        if let switcher {
+            hotKeys.onSwitcher = switcher.onKey
+            hotKeys.isSwitcherOpen = switcher.isOpen
+            hotKeys.onSwitcherDigit = switcher.onDigit
+        }
+    }
+
+    /// How the group switcher is reached from the hot keys.
+    struct SwitcherHooks {
+        /// ⌃⌥Tab or ⌃⌥⇧Tab was pressed.
+        let onKey: (GroupSwitcherKey) -> Void
+        let isOpen: () -> Bool
+        /// A number shortcut was pressed while the switcher is open.
+        let onDigit: (Int) -> Void
     }
 
     /// Starts following the shortcut preferences and the groups' shortcuts. Call once the app has
@@ -139,6 +163,7 @@ final class GlobalShortcutMonitor: ObservableObject {
         guard combinations != systemCombinations else { return }
         systemCombinations = combinations
         applyGroupShortcuts()
+        applySwitcher()
     }
 
     /// Lets go of every hot key and monitor, so a shortcut recorder receives the keys they take.
@@ -150,6 +175,7 @@ final class GlobalShortcutMonitor: ObservableObject {
         removeMonitors()
         hotKeys.suspend()
         groupStatuses = hotKeys.groupStatuses
+        switcherStatus = hotKeys.switcherStatus
         logger.notice("Recording a shortcut: the hot keys are let go")
     }
 
@@ -161,6 +187,8 @@ final class GlobalShortcutMonitor: ObservableObject {
         // The number shortcuts as the settings are now: they may have changed while recording.
         adopt(hotKeys.resume(), modifiers: installed?.modifiers ?? preferences.preferences.shortcutModifiers)
         applyGroupShortcuts()
+        switcherStatus = hotKeys.switcherStatus
+        applySwitcher()
         logger.notice("Recording ended: the hot keys are back")
     }
 
@@ -184,9 +212,28 @@ final class GlobalShortcutMonitor: ObservableObject {
         groupStatuses = hotKeys.groupStatuses
     }
 
+    // MARK: - Group switcher
+
+    /// Registers or lets go of the switcher's keys for the setting and macOS's shortcuts as last
+    /// read. The registrar tries keys macOS refused again only when one of those changed.
+    private func applySwitcher() {
+        let before = hotKeys.switcherStatus
+        let status = hotKeys.applySwitcher(enabled: preferences.preferences.groupSwitcherEnabled, system: systemCombinations)
+        switcherStatus = status
+        guard status != before else { return }
+        switch status {
+        case .off: logger.notice("Group switcher keys are off")
+        case .on: logger.notice("Group switcher keys registered: ⌃⌥Tab, ⌃⌥⇧Tab")
+        case .paused: logger.notice("Group switcher keys paused while recording")
+        case .system: logger.error("Group switcher keys not registered: macOS uses ⌃⌥Tab or ⌃⌥⇧Tab")
+        case .unavailable(let code): logger.error("Group switcher keys couldn't be registered (OSStatus \(code, privacy: .public)); Show Groups still works")
+        }
+    }
+
     // MARK: - Hot keys and monitors
 
     private func applyPreferences() {
+        applySwitcher()
         let settings = (enabled: preferences.preferences.shortcutsEnabled, modifiers: preferences.preferences.shortcutModifiers)
         if let installed, installed == settings { return }
         installed = settings

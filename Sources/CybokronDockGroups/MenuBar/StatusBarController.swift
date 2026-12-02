@@ -58,6 +58,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let captureNewGroup: () -> Void
         /// The group switcher, in click mode (docs/design/group-switcher.md §3.3).
         let showGroupSwitcher: () -> Void
+        /// Whether ⌃⌥Tab works, for Show Groups' tooltip.
+        let groupSwitcherStatus: () -> GroupSwitcherShortcutStatus
         /// The triggers' part of the menu; `nil` when there are no triggers.
         let triggerMenu: () -> TriggerMenu?
         let pauseTriggers: (TriggerPauseLength) -> Void
@@ -435,14 +437,21 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         return item
     }
 
-    /// Opens the group switcher; disabled without groups. Titled with the menu's existing "Groups"
-    /// until the switcher's own texts are translated (docs/design/group-switcher.md §8).
+    /// Show Groups: opens the group switcher in click mode; disabled without groups. Its tooltip is
+    /// the switcher's keys while they work, otherwise why they don't (docs/design/group-switcher.md
+    /// §3.3) — a tooltip, not a key equivalent, as for the group shortcuts.
     private func groupSwitcherItem() -> NSMenuItem {
-        let item = NSMenuItem(title: L10n.MenuBar.groupsHeader, action: #selector(showGroupSwitcher(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: L10n.Switcher.showGroups, action: #selector(showGroupSwitcher(_:)), keyEquivalent: "")
         item.target = self
         item.image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: nil)
         item.isEnabled = !store.groups.isEmpty
+        item.toolTip = Self.groupSwitcherToolTip(actions.groupSwitcherStatus())
         return item
+    }
+
+    /// "⌃⌥⇥" while the keys work; the reason they don't; nothing when the setting is off.
+    static func groupSwitcherToolTip(_ status: GroupSwitcherShortcutStatus) -> String? {
+        status.isOn ? KeyNames.title(for: GroupSwitcherKey.forward.keys) : status.message
     }
 
     @objc private func showGroupSwitcher(_ sender: NSMenuItem) {
