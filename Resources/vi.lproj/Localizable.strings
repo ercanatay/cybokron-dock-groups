@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Thời gian hôm nay";
 "sessionClock.totals.thisWeek" = "Thời gian tuần này";
 "sessionClock.totals.unknown" = "Một phần thời gian không thể được tính.";
+
+"core.trigger.summary.power.battery" = "Khi dùng pin";
+"core.trigger.summary.power.adapter" = "Khi dùng bộ đổi nguồn";
+"core.trigger.power.noBattery" = "Mac này không có pin: trigger này sẽ không chạy ở đây.";
+"core.trigger.power.unknown" = "Đang chờ: không đọc được nguồn điện.";
+"triggers.editor.event.onBattery" = "Khi dùng pin";
+"triggers.editor.event.onAdapter" = "Khi dùng bộ đổi nguồn";
+"triggers.editor.power.hint" = "Chạy khi Mac chuyển giữa pin và bộ đổi nguồn và giữ nguyên trạng thái đó trong 30 giây. Không cần quyền và không bao giờ thoát ứng dụng.";
+"switcher.menu.showGroups" = "Hiển thị nhóm";
+"settings.switcher.header" = "Bộ chuyển nhóm";
+"settings.switcher.toggle" = "Hiển thị nhóm với %@";
+"settings.switcher.footer" = "Giữ %1$@ và nhấn Tab để duyệt qua các nhóm, ⇧Tab để quay lại; thả phím để bắt đầu nhóm, hoặc giữ ⌘ khi thả phím để mở tất cả mục trong nhóm. Hoạt động trong mọi ứng dụng mà không cần quyền Trợ năng. Ứng dụng đang ở phía trước sẽ không nhận %2$@.";
+"settings.switcher.status.on" = "Hoạt động trong mọi ứng dụng khi Cybokron Dock Groups đang chạy.";

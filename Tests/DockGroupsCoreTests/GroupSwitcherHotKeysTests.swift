@@ -301,4 +301,28 @@ struct GroupSwitcherPreferenceTests {
         #expect(text(PopupPreferences(groupSwitcherEnabled: false), .off).contains("Group switcher: off, off"))
         #expect(text(PopupPreferences(), nil).contains("Group switcher: on, unknown"))
     }
+
+    @Test func powerSourceDiagnosticsLine() {
+        func text(_ status: PowerSourceStatus?) -> String {
+            DiagnosticsReport.text(
+                for: DiagnosticsInfo(
+                    app: .init(version: "0.23.0", build: "1", path: "/Applications/Cybokron Dock Groups.app"),
+                    system: .init(macOSVersion: "Version 26.0", hardwareModel: "Mac15,6", architecture: "arm64"),
+                    isAccessibilityTrusted: false,
+                    isStatusItemShown: true,
+                    preferences: PopupPreferences(),
+                    updates: .init(lastCheckDate: nil, lastResult: "", offeredVersion: nil, skippedVersions: []),
+                    groups: [],
+                    powerSourceStatus: status,
+                    recentErrors: []
+                ),
+                homeDirectory: "/Users/jane"
+            )
+        }
+        #expect(text(.settled(.battery)).contains("Power source: battery"))
+        #expect(text(.settled(.adapter)).contains("Power source: adapter"))
+        #expect(text(.settled(.unknown)).contains("Power source: unknown"))
+        #expect(text(.noBattery).contains("Power source: no internal battery"))
+        #expect(text(nil).contains("Power source: unknown"))
+    }
 }

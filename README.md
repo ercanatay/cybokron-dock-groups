@@ -38,6 +38,13 @@ group from the menu bar to see its apps in a popup over the Dock, or open them a
 - Menu bar item listing your groups with their tiles. Choosing a group shows its **popup**; holding
   ⌥ while choosing opens all of its apps right away, holding ⇧⌥ hides its running apps, and holding
   ⌃⌥ **starts** it (below). While a group is current, the menu begins with it and **Finish**.
+- **Group switcher** (**Show Groups** in the menu bar menu, or **⌃⌥Tab** anywhere): a list of your
+  groups in the middle of the screen. Keep ⌃⌥ held and press Tab (⇧Tab goes back, 1–9 pick a row);
+  letting go **starts** the selected group, and holding ⌘ as you let go **opens all** of its items;
+  Esc cancels. A quick tap goes back to the previous group; if starting would quit apps, the panel
+  stays open with a warning until you press Return or click. It needs no Accessibility access, and
+  Settings → Shortcuts & Siri can turn it off. If macOS or another app already uses ⌃⌥Tab, Settings
+  says so and **Show Groups** in the menu is the way in.
 - Group popup: a floating panel over the Dock (it doesn't take focus from the app you're using)
   with the group's app icons in a grid and a running indicator per app. Click an app to open it or
   bring it to the front; **Open All** opens every app; **Hide All** hides the group's running apps
@@ -151,6 +158,11 @@ group from the menu bar to see its apps in a popup over the Dock, or open them a
   it a Wi-Fi trigger waits: the network is *unknown*, never "not connected", so a Leaves trigger
   can't run just because the app lost sight of the network. VPNs aren't watched — macOS doesn't say
   reliably when one connects.
+- **Power triggers** (Macs with a battery): **When on Battery Power** or **When on Power Adapter** run
+  when the Mac switches between its battery and a power adapter and stays that way for 30 seconds
+  (plugging back in within that time does nothing; after sleep it looks again 30 seconds after the
+  wake). They need no permission, never quit an app, and aren't offered on a Mac without a battery. A
+  power source macOS can't classify (a UPS, for example) is *unknown*, never "battery".
 - **While the app is quit**, a Shortcuts automation can start a group (macOS 26 and later): in the
   Shortcuts app, **Automation → New Automation → Time of Day** (or Wi-Fi, or Display), choose
   *Run Immediately*, then add the **Start Group** action (or Launch Group, Show Group) with your

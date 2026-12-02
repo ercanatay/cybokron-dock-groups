@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Време днес";
 "sessionClock.totals.thisWeek" = "Време тази седмица";
 "sessionClock.totals.unknown" = "Част от времето не можа да се преброи.";
+
+"core.trigger.summary.power.battery" = "Когато работи на батерия";
+"core.trigger.summary.power.adapter" = "Когато е включен към захранващ адаптер";
+"core.trigger.power.noBattery" = "Този Mac няма батерия: този тригер не се изпълнява тук.";
+"core.trigger.power.unknown" = "Изчакване: източникът на захранване не може да бъде прочетен.";
+"triggers.editor.event.onBattery" = "Когато работи на батерия";
+"triggers.editor.event.onAdapter" = "Когато е включен захранващ адаптер";
+"triggers.editor.power.hint" = "Изпълнява се, когато Mac превключи между батерия и захранващ адаптер и остане в това състояние 30 секунди. Не изисква разрешение и никога не затваря приложения.";
+"switcher.menu.showGroups" = "Показване на групите";
+"settings.switcher.header" = "Превключвател на групи";
+"settings.switcher.toggle" = "Показване на групите с %@";
+"settings.switcher.footer" = "Задръжте %1$@ и натиснете Tab, за да преминете през групите си, ⇧Tab за връщане назад; отпуснете, за да стартирате групата, или задръжте ⌘ при отпускане, за да отворите всички нейни елементи. Работи във всяко приложение без достъп за Accessibility. Приложението на преден план не получава %2$@.";
+"settings.switcher.status.on" = "Работи във всяко приложение, докато Cybokron Dock Groups е стартирано.";

@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Temps aujourd'hui";
 "sessionClock.totals.thisWeek" = "Temps cette semaine";
 "sessionClock.totals.unknown" = "Une partie du temps n'a pas pu être comptée.";
+
+"core.trigger.summary.power.battery" = "Quand l'alimentation provient de la batterie";
+"core.trigger.summary.power.adapter" = "Quand le Mac est branché sur l'adaptateur secteur";
+"core.trigger.power.noBattery" = "Ce Mac n'a pas de batterie : ce déclencheur ne s'exécute pas ici.";
+"core.trigger.power.unknown" = "En attente : la source d'alimentation ne peut pas être lue.";
+"triggers.editor.event.onBattery" = "Sur batterie";
+"triggers.editor.event.onAdapter" = "Sur adaptateur secteur";
+"triggers.editor.power.hint" = "S'exécute lorsque le Mac passe de la batterie à un adaptateur secteur (ou inversement) et reste dans cet état pendant 30 secondes. Aucune autorisation n'est requise et les apps ne sont jamais quittées.";
+"switcher.menu.showGroups" = "Afficher les groupes";
+"settings.switcher.header" = "Sélecteur de groupes";
+"settings.switcher.toggle" = "Afficher les groupes avec %@";
+"settings.switcher.footer" = "Maintenez %1$@ enfoncé et appuyez sur Tab pour parcourir vos groupes, ⇧Tab pour revenir en arrière ; relâchez pour démarrer le groupe, ou maintenez ⌘ en relâchant pour tout ouvrir dans ce groupe. Fonctionne dans toutes les apps sans accès à l'Accessibilité. L'app au premier plan ne reçoit pas %2$@.";
+"settings.switcher.status.on" = "Fonctionne dans toutes les apps tant que Cybokron Dock Groups est lancé.";

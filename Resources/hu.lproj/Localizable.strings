@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Mai idő";
 "sessionClock.totals.thisWeek" = "Heti idő";
 "sessionClock.totals.unknown" = "Egy részidőt nem lehetett megszámolni.";
+
+"core.trigger.summary.power.battery" = "Akkumulátorról működéskor";
+"core.trigger.summary.power.adapter" = "Hálózati adapterről működéskor";
+"core.trigger.power.noBattery" = "Ezen a Mac-en nincs akkumulátor: ez az eseményindító itt nem fut.";
+"core.trigger.power.unknown" = "Várakozás: az áramforrás nem olvasható.";
+"triggers.editor.event.onBattery" = "Akkumulátorról működéskor";
+"triggers.editor.event.onAdapter" = "Hálózati adapterről működéskor";
+"triggers.editor.power.hint" = "Akkor fut, amikor a Mac az akkumulátor és a hálózati adapter között vált, és ebben az állapotban marad 30 másodpercig. Nincs szükség engedélyre, és soha nem zár be appokat.";
+"switcher.menu.showGroups" = "Csoportok megjelenítése";
+"settings.switcher.header" = "Csoportváltó";
+"settings.switcher.toggle" = "Csoportok megjelenítése ezzel: %@";
+"settings.switcher.footer" = "Tartsd lenyomva a %1$@ billentyűt, és nyomj Tab-ot a csoportok közötti léptetéshez, ⇧Tab a visszalépéshez; engedd el a csoport kezdéséhez, vagy engedd el ⌘ lenyomva tartva, hogy a csoport összes eleme megnyíljon. Akadálymentesítési hozzáférés nélkül is működik minden appban. Az előtérben lévő app nem kapja meg a(z) %2$@ billentyűket.";
+"settings.switcher.status.on" = "Minden appban működik, amíg a Cybokron Dock Groups fut.";

@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Tempo hoje";
 "sessionClock.totals.thisWeek" = "Tempo nesta semana";
 "sessionClock.totals.unknown" = "Parte do tempo não pôde ser contabilizada.";
+
+"core.trigger.summary.power.battery" = "Quando em bateria";
+"core.trigger.summary.power.adapter" = "Quando conectado ao adaptador de energia";
+"core.trigger.power.noBattery" = "Este Mac não tem bateria: este gatilho não é executado aqui.";
+"core.trigger.power.unknown" = "Aguardando: não foi possível ler a fonte de energia.";
+"triggers.editor.event.onBattery" = "Quando na bateria";
+"triggers.editor.event.onAdapter" = "Quando no adaptador de energia";
+"triggers.editor.power.hint" = "Executa quando o Mac alterna entre a bateria e um adaptador de energia e permanece nesse estado por 30 segundos. Não precisa de permissão e nunca encerra apps.";
+"switcher.menu.showGroups" = "Mostrar Grupos";
+"settings.switcher.header" = "Alternador de Grupos";
+"settings.switcher.toggle" = "Mostrar Grupos com %@";
+"settings.switcher.footer" = "Mantenha %1$@ pressionado e tecle Tab para percorrer seus grupos, ⇧Tab para voltar; solte para iniciar o grupo, ou mantenha ⌘ ao soltar para abrir todos os seus itens. Funciona em todos os apps sem acesso de Acessibilidade. O app em primeiro plano não recebe %2$@.";
+"settings.switcher.status.on" = "Funciona em todos os apps enquanto Cybokron Dock Groups estiver em execução.";

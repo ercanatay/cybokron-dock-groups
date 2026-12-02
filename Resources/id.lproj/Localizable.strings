@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Waktu Hari Ini";
 "sessionClock.totals.thisWeek" = "Waktu Minggu Ini";
 "sessionClock.totals.unknown" = "Sebagian waktu tidak bisa dihitung.";
+
+"core.trigger.summary.power.battery" = "Saat menggunakan daya baterai";
+"core.trigger.summary.power.adapter" = "Saat tersambung ke adaptor daya";
+"core.trigger.power.noBattery" = "Mac ini tidak memiliki baterai: pemicu ini tidak berjalan di sini.";
+"core.trigger.power.unknown" = "Menunggu: sumber daya tidak dapat dibaca.";
+"triggers.editor.event.onBattery" = "Saat Menggunakan Daya Baterai";
+"triggers.editor.event.onAdapter" = "Saat Tersambung ke Adaptor Daya";
+"triggers.editor.power.hint" = "Berjalan saat Mac beralih antara baterai dan adaptor daya, dan tetap dalam kondisi itu selama 30 detik. Tidak memerlukan izin dan tidak pernah menutup app.";
+"switcher.menu.showGroups" = "Tampilkan Grup";
+"settings.switcher.header" = "Pengalih Grup";
+"settings.switcher.toggle" = "Tampilkan Grup dengan %@";
+"settings.switcher.footer" = "Tahan %1$@ dan tekan Tab untuk menelusuri grup Anda, ⇧Tab untuk kembali; lepaskan untuk memulai grup, atau tahan ⌘ saat melepaskan untuk membuka semua item di dalamnya. Berfungsi di setiap app tanpa akses Aksesibilitas. App yang berada di depan tidak menerima %2$@.";
+"settings.switcher.status.on" = "Berfungsi di setiap app selama Cybokron Dock Groups berjalan.";

@@ -96,6 +96,8 @@ public struct DiagnosticsInfo: Sendable {
     public var groupShortcutStatuses: [DockGroup.ID: GroupShortcutStatus]
     /// Whether the group switcher's keys are registered (SW-5); `nil` when unknown.
     public var groupSwitcherStatus: GroupSwitcherShortcutStatus?
+    /// What the power source watcher says (battery, adapter, no battery…); `nil` when unknown.
+    public var powerSourceStatus: PowerSourceStatus?
     /// How many groups are archived, and how many templates are kept: counts only, no names.
     public var archivedGroupCount: Int
     public var templateCount: Int
@@ -128,6 +130,7 @@ public struct DiagnosticsInfo: Sendable {
         groups: [DockGroup],
         groupShortcutStatuses: [DockGroup.ID: GroupShortcutStatus] = [:],
         groupSwitcherStatus: GroupSwitcherShortcutStatus? = nil,
+        powerSourceStatus: PowerSourceStatus? = nil,
         archivedGroupCount: Int = 0,
         templateCount: Int = 0,
         triggers: [GroupTrigger] = [],
@@ -149,6 +152,7 @@ public struct DiagnosticsInfo: Sendable {
         self.groups = groups
         self.groupShortcutStatuses = groupShortcutStatuses
         self.groupSwitcherStatus = groupSwitcherStatus
+        self.powerSourceStatus = powerSourceStatus
         self.archivedGroupCount = archivedGroupCount
         self.templateCount = templateCount
         self.triggers = triggers
@@ -214,6 +218,8 @@ public enum DiagnosticsReport {
         lines.append("Global shortcuts: \(onOff(preferences.shortcutsEnabled))")
         lines.append("Group shortcuts: \(describeGroupShortcuts(in: info))")
         lines.append("Group switcher: \(onOff(preferences.groupSwitcherEnabled)), \(info.groupSwitcherStatus?.diagnosticsDescription ?? "unknown")")
+        // The reading only: never a time, a percentage or anything about the battery.
+        lines.append("Power source: \(info.powerSourceStatus?.diagnosticsDescription ?? "unknown")")
         lines.append("Standalone Dock menus: \(onOff(preferences.showsStandaloneDockMenus))")
         lines.append("Restore windows of running apps: \(onOff(preferences.restoresWindowsOfRunningApps))")
         // The setting only: never how the user authenticated or what was refused.

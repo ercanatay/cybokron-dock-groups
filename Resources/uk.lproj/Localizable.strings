@@ -1306,3 +1306,16 @@
 "sessionClock.totals.today" = "Час сьогодні";
 "sessionClock.totals.thisWeek" = "Час за цей тиждень";
 "sessionClock.totals.unknown" = "Частину часу не вдалося підрахувати.";
+
+"core.trigger.summary.power.battery" = "Коли працює від батареї";
+"core.trigger.summary.power.adapter" = "Коли живлення від адаптера";
+"core.trigger.power.noBattery" = "У цього Mac немає батареї: цей тригер тут не запускається.";
+"core.trigger.power.unknown" = "Очікування: не вдається прочитати джерело живлення.";
+"triggers.editor.event.onBattery" = "Коли від батареї";
+"triggers.editor.event.onAdapter" = "Коли від адаптера живлення";
+"triggers.editor.power.hint" = "Запускається, коли Mac перемикається між батареєю та адаптером живлення і залишається в такому стані 30 секунд. Не потребує дозволів і ніколи не завершує програми.";
+"switcher.menu.showGroups" = "Показати групи";
+"settings.switcher.header" = "Перемикач груп";
+"settings.switcher.toggle" = "Показувати групи за допомогою %@";
+"settings.switcher.footer" = "Утримуйте %1$@ і натискайте Tab, щоб переглянути групи, ⇧Tab — щоб повернутися назад; відпустіть, щоб почати групу, або утримуйте ⌘ під час відпускання, щоб відкрити всі її елементи. Працює в кожній програмі без доступу до Універсального доступу. Програма на передньому плані не отримує %2$@.";
+"settings.switcher.status.on" = "Працює в кожній програмі, поки запущено Cybokron Dock Groups.";

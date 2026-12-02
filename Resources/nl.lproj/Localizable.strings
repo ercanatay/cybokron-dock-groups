@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Tijd vandaag";
 "sessionClock.totals.thisWeek" = "Tijd deze week";
 "sessionClock.totals.unknown" = "Een deel van de tijd kon niet worden geteld.";
+
+"core.trigger.summary.power.battery" = "Wanneer op batterijvoeding";
+"core.trigger.summary.power.adapter" = "Wanneer op de stroomadapter";
+"core.trigger.power.noBattery" = "Deze Mac heeft geen batterij: deze trigger wordt hier niet uitgevoerd.";
+"core.trigger.power.unknown" = "Wachten: de stroombron kan niet worden gelezen.";
+"triggers.editor.event.onBattery" = "Wanneer op batterijvoeding";
+"triggers.editor.event.onAdapter" = "Wanneer op stroomadapter";
+"triggers.editor.power.hint" = "Wordt uitgevoerd wanneer de Mac overschakelt tussen batterij en een stroomadapter en 30 seconden in die stand blijft. Er is geen toestemming nodig en apps worden nooit beëindigd.";
+"switcher.menu.showGroups" = "Groepen tonen";
+"settings.switcher.header" = "Groepswisselaar";
+"settings.switcher.toggle" = "Groepen tonen met %@";
+"settings.switcher.footer" = "Houd %1$@ ingedrukt en druk op Tab om door je groepen te gaan, ⇧Tab om terug te gaan; laat los om de groep te starten, of houd ⌘ ingedrukt terwijl je loslaat om alle items ervan te openen. Werkt in elke app zonder Toegankelijkheidstoegang. De app op de voorgrond ontvangt %2$@ niet.";
+"settings.switcher.status.on" = "Werkt in elke app zolang Cybokron Dock Groups actief is.";

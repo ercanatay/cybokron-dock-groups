@@ -1305,3 +1305,16 @@
 "sessionClock.totals.today" = "Bugünkü Süre";
 "sessionClock.totals.thisWeek" = "Bu Haftaki Süre";
 "sessionClock.totals.unknown" = "Bazı süreler hesaplanamadı.";
+
+"core.trigger.summary.power.battery" = "Pil gücündeyken";
+"core.trigger.summary.power.adapter" = "Güç adaptöründeyken";
+"core.trigger.power.noBattery" = "Bu Mac'in pili yok: bu tetikleyici burada çalışmaz.";
+"core.trigger.power.unknown" = "Bekleniyor: güç kaynağı okunamıyor.";
+"triggers.editor.event.onBattery" = "Pil Gücündeyken";
+"triggers.editor.event.onAdapter" = "Güç Adaptöründeyken";
+"triggers.editor.power.hint" = "Mac pil ile güç adaptörü arasında geçiş yaptığında ve bu durum 30 saniye sürdüğünde çalışır. İzin gerektirmez ve uygulamaları asla kapatmaz.";
+"switcher.menu.showGroups" = "Grupları Göster";
+"settings.switcher.header" = "Grup Değiştirici";
+"settings.switcher.toggle" = "%@ ile Grupları Göster";
+"settings.switcher.footer" = "Gruplarınızda gezinmek için %1$@ tuşunu basılı tutup Tab'a basın, geri dönmek için ⇧Tab; grubu başlatmak için bırakın ya da bırakırken ⌘ tuşunu basılı tutarak grubun tüm öğelerini açın. Erişilebilirlik izni olmadan her uygulamada çalışır. Önde olan uygulama %2$@ tuşlarını almaz.";
+"settings.switcher.status.on" = "Cybokron Dock Groups çalışırken her uygulamada çalışır.";

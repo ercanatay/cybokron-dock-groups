@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Bugünkü vaxt";
 "sessionClock.totals.thisWeek" = "Bu həftənin vaxtı";
 "sessionClock.totals.unknown" = "Bəzi vaxt hesablana bilmədi.";
+
+"core.trigger.summary.power.battery" = "Batareya gücündə olduqda";
+"core.trigger.summary.power.adapter" = "Güc adapterinə qoşulduqda";
+"core.trigger.power.noBattery" = "Bu Mac-in batareyası yoxdur: bu tetikleyici burada işləmir.";
+"core.trigger.power.unknown" = "Gözləmə: güc mənbəyi oxuna bilmir.";
+"triggers.editor.event.onBattery" = "Batareya gücündə olduqda";
+"triggers.editor.event.onAdapter" = "Güc adapterinə qoşulduqda";
+"triggers.editor.power.hint" = "Mac batareya ilə güc adapteri arasında keçid edib 30 saniyə həmin vəziyyətdə qaldıqda işləyir. İcazə tələb etmir və tətbiqləri heç vaxt çıxarmır.";
+"switcher.menu.showGroups" = "Qrupları göstər";
+"settings.switcher.header" = "Qrup Dəyişdirici";
+"settings.switcher.toggle" = "%@ ilə qrupları göstər";
+"settings.switcher.footer" = "Qruplarınızda keçmək üçün %1$@ düyməsini basılı saxlayıb Tab basın, geri qayıtmaq üçün ⇧Tab. Qrupu başlatmaq üçün buraxın, ya da bütün elementlərini açmaq üçün buraxarkən ⌘ düyməsini basılı saxlayın. Accessibility icazəsi olmadan bütün tətbiqlərdə işləyir. Önde olan tətbiq %2$@ qəbul etmir.";
+"settings.switcher.status.on" = "Cybokron Dock Groups işlədikdə bütün tətbiqlərdə işləyir.";
