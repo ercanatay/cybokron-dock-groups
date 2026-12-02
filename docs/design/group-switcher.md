@@ -1,7 +1,7 @@
 # Design: Group switcher overlay (0.23.0)
 
-- **Status:** draft for review. Nothing here is built. The DECISIONS in §11 are proposed defaults,
-  not yet decided by the user.
+- **Status:** implemented in slices 1–3 (0.23.0). Where this text and the code differ, the code and
+  its tests win; the differences found at the end of slice 3 are noted inline.
 - **Baseline:** `main` at `f6d8ca5` (version 0.22.0, `project.yml` `MARKETING_VERSION: "0.22.0"`),
   2756 `@Test` occurrences under `Tests/`, 1218 `en.lproj` keys, 26 `*.lproj` folders,
   `LocalizationTests.awaitingTranslation` empty.
@@ -169,8 +169,8 @@ registration is shown (§3.3) and the menu item remains. This keeps the switcher
 ### 4.3 Click mode
 
 Opened by Show Groups (§3.3) or by the quit guard (§4.4). No keys are held, so nothing commits on
-release: **Return** or a **click** on a row commits Start; **⌥Return** or **⌥-click** commits Open
-All (the menu's ⌥ alternate, `StatusBarController.swift:391-404`); **Esc**, a click outside the
+release: **Return** or a **click** on a row commits Start; **⌥Return**, **⌘Return** (⌘ or ⌥ held)
+or **⌥-click** commits Open All (the menu's ⌥ alternate, `StatusBarController.swift:391-404`); **Esc**, a click outside the
 panel, or the panel losing key status cancels. ↑/↓/Tab/⇧Tab and 1–9 move the selection; a digit
 selects and does **not** commit (one Return confirms).
 
@@ -180,6 +180,9 @@ A quick ⌃⌥Tab tap commits before anyone could read the panel. Start from the
 user's click (`TransitionTrigger.userAction`, §5), which applies "Quit the previous group's apps"
 without asking (`TransitionPlanner.swift:26-28`). So:
 
+- *As built:* the guard is a **highlight, not a confirmation dialog**: the panel stays open (click
+  mode), the detail line turns into a warning (triangle icon, semibold, warning colour) and the next
+  Return or click commits at once. It holds once per opening.
 - If the commit happens **less than 0.4 s after the panel appeared** and the selection's Start
   **would quit apps** (`group.switching` says "Quit the previous group's apps" and a group is
   current, i.e. `SwitchingOffer.start(...).switching` quits), the switcher **does not start**: it

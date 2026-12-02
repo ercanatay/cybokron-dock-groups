@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Group switcher.** Press ⌃⌥Tab (or choose Show Groups in the menu bar menu) to see your groups in a list: keep ⌃⌥ held and press Tab to move, let go to start the group, or hold ⌘ as you let go to open all of its items. It needs no Accessibility access and can be turned off in Settings → Shortcuts & Siri.
+- **Power source triggers.** On a Mac with a battery, a group can start when the Mac goes on battery power or onto its power adapter (after 30 seconds, so a loose cable does nothing). No permission is needed and these triggers never quit an app.
+- Diagnostics now includes the power source reading, and the new texts are translated into all 25 languages.
+
 ## [0.22.0] - 2026-12-01
 
 ### Added

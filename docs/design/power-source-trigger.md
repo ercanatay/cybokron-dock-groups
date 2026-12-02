@@ -1,7 +1,8 @@
 # Design: Power source trigger (0.23.0)
 
-- **Status:** draft for review. Nothing here is built. The DECISIONS in §10 are proposed defaults,
-  not yet decided by the user.
+- **Status:** implemented in slices 1–3 (0.23.0). Where this text and the code differ, the code and
+  its tests win; Diagnostics says `Power source: battery|adapter|unknown|no internal battery|not
+  watched (status N)|waiting|not needed`.
 - **Baseline:** `main` at `f6d8ca5` (version 0.22.0), 2756 `@Test` occurrences under `Tests/`, 1218
   `en.lproj` keys, 26 `*.lproj` folders, `LocalizationTests.awaitingTranslation` empty.
 - **Roadmap item:** `docs/design/feature-ideas-2026-12.md` §2 item 5a ("Power source (on battery /
@@ -290,7 +291,7 @@ from 'AC Power'"), which can only run the "no battery" gates.
 ## 9. Slices
 
 One PR per slice, Conventional Commits, `scripts/test.sh` green, `xcodegen generate` when files are
-added. Slices 1–2 merge behind `awaitingTranslation`, released only with slice 3.
+added. Slices 1–2 merged behind `awaitingTranslation`; slice 3 translated it (`awaitingTranslation` is `[]` again).
 
 | # | Slice | Size | Content | Visible |
 | --- | --- | --- | --- | --- |
