@@ -1774,6 +1774,8 @@ extension L10n {
             static var whenWiFiLeaves: String { tr("triggers.editor.event.wifiLeaves", "When the Mac Leaves a Wi-Fi Network") }
             static var whenEthernetConnects: String { tr("triggers.editor.event.ethernetConnects", "When Ethernet Connects") }
             static var whenEthernetDisconnects: String { tr("triggers.editor.event.ethernetDisconnects", "When Ethernet Disconnects") }
+            static var whenOnBattery: String { tr("triggers.editor.event.onBattery", "When on Battery Power") }
+            static var whenOnAdapter: String { tr("triggers.editor.event.onAdapter", "When on Power Adapter") }
             static var display: String { tr("triggers.editor.display", "Display") }
             static var anyExternalDisplay: String { tr("triggers.editor.display.anyExternal", "Any External Display") }
             /// A saved display that isn't connected now: "LG UltraFine (not connected)".
@@ -1838,6 +1840,12 @@ extension L10n {
                 tr(
                     "triggers.editor.ethernet.hint",
                     "Ethernet counts as connected while a wired connection — built in, an adapter or a dock — has a network, even when Wi-Fi is used first. It needs no permission."
+                )
+            }
+            static var powerHint: String {
+                tr(
+                    "triggers.editor.power.hint",
+                    "Runs when the Mac switches between its battery and a power adapter and stays that way for 30 seconds. It needs no permission and never quits apps."
                 )
             }
             static var finishWhenEnds: String { tr("triggers.editor.finishWhenEnds", "Finish when it ends") }

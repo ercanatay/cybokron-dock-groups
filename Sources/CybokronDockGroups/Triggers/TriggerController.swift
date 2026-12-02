@@ -18,8 +18,10 @@ import OSLog
 ///   a Siri or Shortcuts request meanwhile makes it quiet, and so does the marker an update's or a
 ///   language change's relaunch leaves (`markQuietRelaunch`).
 /// - The display source runs only while a display trigger can run, the network source only while
-///   an Ethernet or Wi-Fi trigger can — its Wi-Fi part only with Location access — and the lock
-///   source only while a lock or unlock trigger can (`TriggerSourceNeeds`).
+///   an Ethernet or Wi-Fi trigger can — its Wi-Fi part only with Location access —, the lock
+///   source only while a lock or unlock trigger can, and the power source only while a power source
+///   trigger can on a Mac with a built-in battery (`TriggerSourceNeeds`). Without a battery, a
+///   runnable power source trigger only listens for one being found (`BatteryAttachWatching`).
 /// - Location access (`LocationAccess`) is looked at only once a Wi-Fi trigger exists, and asked for
 ///   only by the editor's Allow…: no other trigger ever needs or asks for a permission.
 /// - Only the main app creates one (`AppDelegate`): a standalone group's agent never evaluates,
@@ -50,6 +52,13 @@ final class TriggerController: ObservableObject {
     private var networkSource: NetworkSource?
     private var screenLockSource: ScreenLockSource?
     private var applicationPresenceSource: ApplicationPresenceSource?
+    private var powerSource: PowerSource?
+    private let powerMonitor: any PowerSourceMonitoring
+    private let powerSleeper: (any Sleeping)?
+    private let batteryAttach: any BatteryAttachWatching
+    /// Whether this Mac has a built-in battery, as last read (at start, when the triggers or groups
+    /// change while a power source trigger exists, when the editor opens, when a battery is found).
+    @Published private(set) var hasInternalBattery: Bool
     private(set) var applicationObservationGeneration: UInt64 = 0
     /// In-memory; resets on app restart.
     @Published private(set) var monitorIdentifiedAppsOnlyForSession = false
@@ -68,14 +77,18 @@ final class TriggerController: ObservableObject {
 
     /// - Parameters: `store`, `stateStore`, `loginItem` and `locationAccess` default to the app's own
     ///   files, login item and Location access. `noticeSlot` is the app's one notice at a time,
-    ///   shared with the session clock's limit notice.
+    ///   shared with the session clock's limit notice. `powerMonitor`, `powerSleeper` and
+    ///   `batteryAttach` default to IOKit and `Task.sleep` (tests put in their own).
     init(
         groups: GroupStore,
         noticeSlot: NoticeSlot? = nil,
         store: TriggerStore? = nil,
         stateStore: TriggerStateStore? = nil,
         loginItem: LoginItem? = nil,
-        locationAccess: LocationAccess? = nil
+        locationAccess: LocationAccess? = nil,
+        powerMonitor: (any PowerSourceMonitoring)? = nil,
+        powerSleeper: (any Sleeping)? = nil,
+        batteryAttach: (any BatteryAttachWatching)? = nil
     ) {
         let store = store ?? TriggerStore(persistence: JSONFileTriggerPersistence())
         let stateStore = stateStore ?? TriggerStateStore()
@@ -85,6 +98,11 @@ final class TriggerController: ObservableObject {
         self.stateStore = stateStore
         self.loginItem = loginItem ?? LoginItem()
         self.locationAccess = locationAccess ?? LocationAccess()
+        let powerMonitor = powerMonitor ?? IOKitPowerSourceMonitor()
+        self.powerMonitor = powerMonitor
+        self.powerSleeper = powerSleeper
+        self.batteryAttach = batteryAttach ?? IOKitBatteryAttachWatch()
+        hasInternalBattery = powerMonitor.hasInternalBattery
         rules = store.triggers
         state = stateStore.state
         // Archived and deleted groups aren't in `groups.groups`: their triggers never run.
@@ -175,6 +193,12 @@ final class TriggerController: ObservableObject {
             send: { [weak self] signal in self?.coordinator.receive(signal) },
             authorization: { [weak self] in self?.locationAccess.status ?? .notDetermined }
         )
+        let powerSource = PowerSource(monitor: powerMonitor, sleeper: powerSleeper) { [weak self] signal in
+            self?.coordinator.receive(signal)
+        }
+        // The rows say when the power source can't be read (or can again).
+        powerSource.watcher.onStatusChange = { [weak self] in self?.objectWillChange.send() }
+        self.powerSource = powerSource
         let presenceSource = ApplicationPresenceSource { [weak self] generation, sequence, counts in
             self?.handleApplicationSnapshot(generation: generation, sequence: sequence, counts: counts)
         }
@@ -314,6 +338,10 @@ final class TriggerController: ObservableObject {
         if case .condition(.vpn, _) = trigger.event {
             return L10n.Triggers.GroupWindow.vpnNotWatched
         }
+        if case .condition(.powerSource, _) = trigger.event,
+           let line = TriggerDescriptions.powerSourceStatus(hasInternalBattery: hasInternalBattery, status: powerSourceStatus) {
+            return line
+        }
         if trigger.event.needsLocation, !locationAccess.status.allowsNetworkNames {
             return L10n.Triggers.GroupWindow.waitingForLocation
         }
@@ -378,9 +406,15 @@ final class TriggerController: ObservableObject {
     }
 
     /// Starts the sources the triggers that can run need, and stops the others. Location access is
-    /// looked at — never asked for — once a Wi-Fi trigger exists.
+    /// looked at — never asked for — once a Wi-Fi trigger exists; the battery is read again once a
+    /// power source trigger can run.
     private func updateSources() {
-        let needs = TriggerSourceNeeds.of(rules: store.triggers, activeGroups: Set(groups.groups.map(\.id)))
+        let activeGroups = Set(groups.groups.map(\.id))
+        let wantsPower = TriggerSourceNeeds.of(rules: store.triggers, activeGroups: activeGroups, hasInternalBattery: true).contains(.power)
+        if wantsPower {
+            readInternalBattery()
+        }
+        let needs = TriggerSourceNeeds.of(rules: store.triggers, activeGroups: activeGroups, hasInternalBattery: hasInternalBattery)
         if let displaySource {
             if needs.contains(.displays) { displaySource.start() } else { displaySource.stop() }
         }
@@ -394,6 +428,50 @@ final class TriggerController: ObservableObject {
             ethernet: needs.contains(.ethernet),
             wifi: needs.contains(.wifi) && locationAccess.status.allowsNetworkNames
         ))
+        if let powerSource {
+            if needs.contains(.power) { powerSource.start() } else { powerSource.stop() }
+            // No battery found yet (IOKit can take seconds at boot): wait for one, nothing polled.
+            if wantsPower, !hasInternalBattery {
+                isListeningForBattery = batteryAttach.start { [weak self] in self?.batteryAttached() }
+            } else {
+                batteryAttach.stop()
+                isListeningForBattery = false
+            }
+        }
+    }
+
+    /// Whether it waits for IOKit to find a battery (a power source trigger on a Mac without one).
+    private(set) var isListeningForBattery = false
+
+    /// Whether the power source is watched now.
+    var isWatchingPowerSource: Bool { powerSource?.isWatching ?? false }
+
+    /// What the power source watcher says about itself (`.idle` before the start).
+    var powerSourceStatus: PowerSourceStatus { powerSource?.status ?? .idle }
+
+    /// Reads whether this Mac has a built-in battery now (the editor, when it opens); the sources
+    /// follow when it changed.
+    @discardableResult
+    func refreshInternalBattery() -> Bool {
+        if readInternalBattery() {
+            updateSources()
+        }
+        return hasInternalBattery
+    }
+
+    /// Reads the battery; whether the answer changed.
+    @discardableResult
+    private func readInternalBattery() -> Bool {
+        let found = powerMonitor.hasInternalBattery
+        guard found != hasInternalBattery else { return false }
+        hasInternalBattery = found
+        return true
+    }
+
+    /// IOKit's batteries changed: a battery found late starts the power source.
+    private func batteryAttached() {
+        refreshInternalBattery()
+        objectWillChange.send()
     }
 
     private func locationAccessChanged() {

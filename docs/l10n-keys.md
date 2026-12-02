@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1223 keys.
+1230 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1842,3 +1842,15 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `settings.switcher.toggle` | Show Groups with %@ |
 | `settings.switcher.footer` | Hold %1$@ and press Tab to go through your groups, ⇧Tab to go back; release to start the group, or hold ⌘ as you release to open all of its items. Works in every app without Accessibility access. The app in front doesn't receive %2$@. |
 | `settings.switcher.status.on` | Works in every app while Cybokron Dock Groups is running. |
+
+## Power source trigger: the editor's events and hint, the rows' summaries and statuses (English only for now)
+
+| Key | English |
+| --- | --- |
+| `triggers.editor.event.onBattery` | When on Battery Power |
+| `triggers.editor.event.onAdapter` | When on Power Adapter |
+| `triggers.editor.power.hint` | Runs when the Mac switches between its battery and a power adapter and stays that way for 30 seconds. It needs no permission and never quits apps. |
+| `core.trigger.summary.power.battery` | When on battery power |
+| `core.trigger.summary.power.adapter` | When on the power adapter |
+| `core.trigger.power.noBattery` | This Mac has no battery: this trigger doesn't run here. |
+| `core.trigger.power.unknown` | Waiting: the power source can't be read. |

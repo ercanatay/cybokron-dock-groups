@@ -1000,6 +1000,10 @@
 "core.trigger.summary.wifi.leaves" = "When the Mac leaves “%@”";
 "core.trigger.summary.ethernet.connects" = "When Ethernet connects";
 "core.trigger.summary.ethernet.disconnects" = "When Ethernet disconnects";
+"core.trigger.summary.power.battery" = "When on battery power";
+"core.trigger.summary.power.adapter" = "When on the power adapter";
+"core.trigger.power.noBattery" = "This Mac has no battery: this trigger doesn't run here.";
+"core.trigger.power.unknown" = "Waiting: the power source can't be read.";
 "core.trigger.summary.vpn.connects" = "When a VPN connects";
 "core.trigger.summary.vpn.disconnects" = "When a VPN disconnects";
 "core.trigger.summary.action.showPopup" = "show the popup";
@@ -1066,6 +1070,8 @@
 "triggers.editor.event.wifiLeaves" = "When the Mac Leaves a Wi-Fi Network";
 "triggers.editor.event.ethernetConnects" = "When Ethernet Connects";
 "triggers.editor.event.ethernetDisconnects" = "When Ethernet Disconnects";
+"triggers.editor.event.onBattery" = "When on Battery Power";
+"triggers.editor.event.onAdapter" = "When on Power Adapter";
 "triggers.editor.display" = "Display";
 "triggers.editor.display.anyExternal" = "Any External Display";
 "triggers.editor.display.notConnected" = "%@ (not connected)";
@@ -1088,6 +1094,7 @@
 "triggers.editor.wifi.servicesOff" = "Location Services is off on this Mac: turn it on in System Settings → Privacy & Security → Location Services.";
 "triggers.editor.wifi.restricted" = "Location access isn't available on this Mac: it's restricted by a profile or Screen Time.";
 "triggers.editor.ethernet.hint" = "Ethernet counts as connected while a wired connection — built in, an adapter or a dock — has a network, even when Wi-Fi is used first. It needs no permission.";
+"triggers.editor.power.hint" = "Runs when the Mac switches between its battery and a power adapter and stays that way for 30 seconds. It needs no permission and never quits apps.";
 "triggers.editor.finishWhenEnds" = "Finish when it ends";
 "triggers.editor.finishWhenEnds.hint" = "When it ends, “%@” is finished — its apps hidden — if it's still the current group and this trigger started it.";
 "triggers.notice.starting" = "Starting “%@”";

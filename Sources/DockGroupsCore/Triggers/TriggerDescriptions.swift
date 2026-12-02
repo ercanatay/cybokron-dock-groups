@@ -119,11 +119,22 @@ public enum TriggerDescriptions {
             return starts
                 ? Localization.string("core.trigger.summary.vpn.connects", "When a VPN connects")
                 : Localization.string("core.trigger.summary.vpn.disconnects", "When a VPN disconnects")
-        case .powerSource:
-            // Its own words come with the editor (power source trigger, slice 2); until then this
-            // version doesn't run it (no source is started), as a newer version's trigger.
-            return Localization.string("core.trigger.summary.unsupported", "A trigger made by a newer version")
+        case .powerSource(.battery):
+            // Only its start is an event; a file's end can't run and says so on its row.
+            return Localization.string("core.trigger.summary.power.battery", "When on battery power")
+        case .powerSource(.adapter):
+            return Localization.string("core.trigger.summary.power.adapter", "When on the power adapter")
         }
+    }
+
+    /// Why a power source trigger waits, for its row (`docs/design/power-source-trigger.md` §3.3,
+    /// §6): this Mac has no battery, or the power source can't be read; `nil` otherwise.
+    public static func powerSourceStatus(hasInternalBattery: Bool, status: PowerSourceStatus) -> String? {
+        if !hasInternalBattery || status == .noBattery {
+            return Localization.string("core.trigger.power.noBattery", "This Mac has no battery: this trigger doesn't run here.")
+        }
+        guard status.isUnreadable else { return nil }
+        return Localization.string("core.trigger.power.unknown", "Waiting: the power source can't be read.")
     }
 
     /// The action as it completes a rule: "start", "open all", "show the popup", "finish".

@@ -66,19 +66,32 @@ final class IOKitPowerSourceMonitor: PowerSourceMonitoring {
     }
 }
 
-/// `PowerSourceWatcher` with IOKit and the Mac's sleep and wake. Not started by the trigger
-/// controller yet: power source triggers are wired in with their editor (slice 2).
+/// `PowerSourceWatcher` with IOKit and the Mac's sleep and wake. `TriggerController` starts it only
+/// while a power source trigger can run on a Mac with a built-in battery
+/// (`TriggerSourceNeeds.power`) and stops it otherwise.
 @MainActor
 final class PowerSource {
     let watcher: PowerSourceWatcher
+    private let monitor: any PowerSourceMonitoring
     private var observers: [NSObjectProtocol] = []
 
-    /// - Parameter monitor: IOKit unless told otherwise.
-    init(monitor: (any PowerSourceMonitoring)? = nil, send: @escaping (TriggerSignal) -> Void) {
-        watcher = PowerSourceWatcher(monitor: monitor ?? IOKitPowerSourceMonitor(), send: send)
+    /// - Parameters:
+    ///   - monitor: IOKit unless told otherwise.
+    ///   - sleeper: The settle wait (`TaskSleeping` unless told otherwise).
+    init(monitor: (any PowerSourceMonitoring)? = nil, sleeper: (any Sleeping)? = nil, send: @escaping (TriggerSignal) -> Void) {
+        let monitor = monitor ?? IOKitPowerSourceMonitor()
+        self.monitor = monitor
+        watcher = PowerSourceWatcher(monitor: monitor, sleeper: sleeper, send: send)
     }
 
     var status: PowerSourceStatus { watcher.status }
+
+    /// Whether this Mac has a built-in battery, read now (no caching: a battery IOKit found late
+    /// at boot counts as soon as it's there).
+    var hasInternalBattery: Bool { monitor.hasInternalBattery }
+
+    /// Whether the power source is watched now.
+    var isWatching: Bool { watcher.isWatching }
 
     func start() {
         guard observers.isEmpty else { return }
@@ -97,5 +110,37 @@ final class PowerSource {
         observers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         observers = []
         watcher.stop()
+    }
+}
+
+/// Tells when IOKit's batteries change (notify(3) `kIOPSNotifyAttach`), for a power source trigger on
+/// a Mac where no battery was found yet: IOKit "may take many seconds to discover a built-in battery
+/// at boot time" (`IOPowerSources.h`). Only the battery is read again then; nothing is polled.
+@MainActor
+protocol BatteryAttachWatching: AnyObject {
+    /// Starts telling `onAttach` (once started, again does nothing). Whether it listens.
+    func start(onAttach: @escaping @MainActor () -> Void) -> Bool
+    /// Stops telling; nothing is told after it returns.
+    func stop()
+}
+
+@MainActor
+final class IOKitBatteryAttachWatch: BatteryAttachWatching {
+    private var token: Int32?
+
+    func start(onAttach: @escaping @MainActor () -> Void) -> Bool {
+        guard token == nil else { return true }
+        var registered: Int32 = NOTIFY_TOKEN_INVALID
+        let status = notify_register_dispatch(kIOPSNotifyAttach, &registered, DispatchQueue.main) { _ in
+            MainActor.assumeIsolated { onAttach() }
+        }
+        guard status == UInt32(NOTIFY_STATUS_OK) else { return false }
+        token = registered
+        return true
+    }
+
+    func stop() {
+        if let token { notify_cancel(token) }
+        token = nil
     }
 }

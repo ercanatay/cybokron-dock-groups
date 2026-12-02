@@ -39,6 +39,12 @@ struct LocalizationTests {
         // The group switcher (docs/design/group-switcher.md §8): translated in its slice 3.
         "switcher.",
         "settings.switcher.",
+        // Power source trigger (docs/design/power-source-trigger.md): translated in its slice 3.
+        "triggers.editor.event.onBattery",
+        "triggers.editor.event.onAdapter",
+        "triggers.editor.power.",
+        "core.trigger.summary.power.",
+        "core.trigger.power.",
     ]
 
     static func isAwaitingTranslation(_ key: String) -> Bool {
