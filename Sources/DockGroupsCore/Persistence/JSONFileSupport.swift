@@ -27,6 +27,29 @@ enum JSONFileSupport {
         return backupURL
     }
 
+    /// The documents `moveAside` can leave a `<stem>.unreadable-<timestamp>[-<n>].json` copy of.
+    static let unreadableCopyStems = [
+        "usage-stats", "usage-cooccurrence", "groups", "preferences", "suggestions-state", "session-times",
+    ]
+
+    /// Deletes the `*.unreadable-*.json` copies of the documents in `unreadableCopyStems` from
+    /// `directory`. Nothing else in the folder is touched (not other documents, `dock-backups/`
+    /// or `updates/`). Returns how many were deleted.
+    @discardableResult
+    static func removeUnreadableCopies(in directory: URL) throws -> Int {
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        var removed = 0
+        for name in names where name.hasSuffix(".json")
+            && unreadableCopyStems.contains(where: { name.hasPrefix("\($0).unreadable-") }) {
+            let url = directory.appending(path: name, directoryHint: .notDirectory)
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else { continue }
+            try FileManager.default.removeItem(at: url)
+            removed += 1
+        }
+        return removed
+    }
+
     /// How many copies `copyAside` keeps per file and label, the new one included.
     static let keptCopies = 3
 

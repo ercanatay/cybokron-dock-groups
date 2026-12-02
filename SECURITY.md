@@ -26,7 +26,7 @@ the advisory will be published and you'll be credited unless you prefer otherwis
 ## Scope
 
 The app runs locally and stores its data in `~/Library/Application Support/Cybokron/DockGroups/`.
-Its only network traffic is over HTTPS to GitHub: unauthenticated GET requests to
+Its only network traffic is over HTTPS to GitHub (the About panel's book covers are bundled in the app and load nothing from the web): unauthenticated GET requests to
 `api.github.com` (update checks, Other Versions…, Settings → Changelog; answers redirected
 elsewhere are refused) and the download of a release's disk image — from its download address or,
 when GitHub keeps answering that with a server error, from the asset's `api.github.com` address —

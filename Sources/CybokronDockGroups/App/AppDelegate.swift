@@ -117,7 +117,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isRecordingEnabled: { [weak self] in self?.preferences.preferences.showsMostUsed ?? false },
         suggestionPersistence: JSONFileSuggestionStatePersistence(),
         areSuggestionsEnabled: { [weak self] in self?.preferences.preferences.showsSuggestions ?? false },
-        sessionClock: sessionClock
+        sessionClock: sessionClock,
+        unreadableCopiesDirectory: JSONFileUsagePersistence.defaultLaunchesFileURL.deletingLastPathComponent()
     )
     /// The session clock's core; time per group is off by default (`keepsSessionTimes`), and then
     /// `session-times.json` is never read or written. Clear History deletes it.

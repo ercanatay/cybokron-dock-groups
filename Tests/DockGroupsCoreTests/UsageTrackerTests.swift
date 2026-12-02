@@ -516,3 +516,44 @@ struct UsageRecordingSwitchTests {
         #expect(store.recordLaunch(of: app("com.example.mail", "Mail")))
     }
 }
+
+@MainActor
+struct ClearHistoryUnreadableCopiesTests {
+    @Test func clearHistoryDeletesOnlyTheUnreadableCopies() throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let fm = FileManager.default
+        let copies = ["usage-stats", "usage-cooccurrence", "groups", "preferences", "suggestions-state", "session-times"]
+            .map { "\($0).unreadable-20261201-120000.json" }
+        for name in copies { try Data("x".utf8).write(to: directory.url.appending(path: name)) }
+        // The second copy of a file within a second carries a counter.
+        let counted = "groups.unreadable-20261201-120000-2.json"
+        try Data("x".utf8).write(to: directory.url.appending(path: counted))
+        let keep = ["groups.json", "notes.json", "groups.corrupt-20261201-120000.json"]
+        for name in keep { try Data("x".utf8).write(to: directory.url.appending(path: name)) }
+        for folder in ["dock-backups", "updates"] {
+            let url = directory.url.appending(path: folder, directoryHint: .isDirectory)
+            try fm.createDirectory(at: url, withIntermediateDirectories: true)
+            try Data("x".utf8).write(to: url.appending(path: "groups.unreadable-20261201-120000.json"))
+            try Data("x".utf8).write(to: url.appending(path: "keep.dmg"))
+        }
+
+        let store = UsageStore(
+            persistence: JSONFileUsagePersistence(directory: directory.url),
+            saveDelay: .zero,
+            unreadableCopiesDirectory: directory.url
+        )
+        store.clearHistory()
+
+        for name in copies + [counted] {
+            #expect(!fm.fileExists(atPath: directory.url.appending(path: name).path), "\(name) is still there")
+        }
+        for name in keep {
+            #expect(fm.fileExists(atPath: directory.url.appending(path: name).path), "\(name) was deleted")
+        }
+        for folder in ["dock-backups", "updates"] {
+            #expect(fm.fileExists(atPath: directory.url.appending(path: "\(folder)/keep.dmg").path))
+            #expect(fm.fileExists(atPath: directory.url.appending(path: "\(folder)/groups.unreadable-20261201-120000.json").path))
+        }
+    }
+}
