@@ -149,6 +149,7 @@ final class DiagnosticsController: ObservableObject {
             ),
             groups: store.groups,
             groupShortcutStatuses: shortcuts.groupStatuses,
+            groupSwitcherStatus: shortcuts.switcherStatus,
             archivedGroupCount: store.archivedGroups.count,
             templateCount: templates.templates.count,
             triggers: triggers?.store.triggers ?? [],

@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1218 keys.
+1223 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1832,3 +1832,13 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `sessionClock.totals.today` | Time Today |
 | `sessionClock.totals.thisWeek` | Time This Week |
 | `sessionClock.totals.unknown` | Some time couldn't be counted. |
+
+## Group switcher: the menu bar menu's Show Groups, Settings → Shortcuts & Siri → Group Switcher and its status line (English only for now)
+
+| Key | English |
+| --- | --- |
+| `switcher.menu.showGroups` | Show Groups |
+| `settings.switcher.header` | Group Switcher |
+| `settings.switcher.toggle` | Show Groups with %@ |
+| `settings.switcher.footer` | Hold %1$@ and press Tab to go through your groups, ⇧Tab to go back; release to start the group, or hold ⌘ as you release to open all of its items. Works in every app without Accessibility access. The app in front doesn't receive %2$@. |
+| `settings.switcher.status.on` | Works in every app while Cybokron Dock Groups is running. |

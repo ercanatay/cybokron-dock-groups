@@ -1356,3 +1356,8 @@
 "sessionClock.totals.today" = "Time Today";
 "sessionClock.totals.thisWeek" = "Time This Week";
 "sessionClock.totals.unknown" = "Some time couldn't be counted.";
+"switcher.menu.showGroups" = "Show Groups";
+"settings.switcher.header" = "Group Switcher";
+"settings.switcher.toggle" = "Show Groups with %@";
+"settings.switcher.footer" = "Hold %1$@ and press Tab to go through your groups, ⇧Tab to go back; release to start the group, or hold ⌘ as you release to open all of its items. Works in every app without Accessibility access. The app in front doesn't receive %2$@.";
+"settings.switcher.status.on" = "Works in every app while Cybokron Dock Groups is running.";
