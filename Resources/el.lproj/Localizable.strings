@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Χρόνος σήμερα";
 "sessionClock.totals.thisWeek" = "Χρόνος αυτή την εβδομάδα";
 "sessionClock.totals.unknown" = "Κάποιος χρόνος δεν μπόρεσε να υπολογιστεί.";
+
+"core.trigger.summary.power.battery" = "Όταν λειτουργεί με μπαταρία";
+"core.trigger.summary.power.adapter" = "Όταν είναι συνδεδεμένο στο τροφοδοτικό";
+"core.trigger.power.noBattery" = "Αυτό το Mac δεν έχει μπαταρία: αυτή η ενεργοποίηση δεν εκτελείται εδώ.";
+"core.trigger.power.unknown" = "Αναμονή: η πηγή ενέργειας δεν μπορεί να διαβαστεί.";
+"triggers.editor.event.onBattery" = "Όταν λειτουργεί με μπαταρία";
+"triggers.editor.event.onAdapter" = "Όταν είναι συνδεδεμένο στο τροφοδοτικό";
+"triggers.editor.power.hint" = "Εκτελείται όταν το Mac αλλάζει μεταξύ μπαταρίας και τροφοδοτικού και παραμένει σε αυτή την κατάσταση για 30 δευτερόλεπτα. Δεν χρειάζεται άδεια και δεν κλείνει ποτέ εφαρμογές.";
+"switcher.menu.showGroups" = "Εμφάνιση ομάδων";
+"settings.switcher.header" = "Εναλλαγή ομάδων";
+"settings.switcher.toggle" = "Εμφάνιση ομάδων με %@";
+"settings.switcher.footer" = "Κρατήστε πατημένο το %1$@ και πατήστε Tab για να περάσετε από τις ομάδες σας, ⇧Tab για επιστροφή· αφήστε για έναρξη της ομάδας, ή κρατήστε πατημένο το ⌘ καθώς αφήνετε για άνοιγμα όλων των στοιχείων της. Λειτουργεί σε όλες τις εφαρμογές χωρίς πρόσβαση Accessibility. Η εφαρμογή που βρίσκεται μπροστά δεν λαμβάνει το %2$@.";
+"settings.switcher.status.on" = "Λειτουργεί σε όλες τις εφαρμογές όσο το Cybokron Dock Groups είναι σε εκτέλεση.";

@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Timpul de azi";
 "sessionClock.totals.thisWeek" = "Timpul din această săptămână";
 "sessionClock.totals.unknown" = "Nu s-a putut număra o parte din timp.";
+
+"core.trigger.summary.power.battery" = "Când funcționează pe baterie";
+"core.trigger.summary.power.adapter" = "Când este conectat adaptorul de alimentare";
+"core.trigger.power.noBattery" = "Acest Mac nu are baterie: declanșatorul nu rulează aici.";
+"core.trigger.power.unknown" = "În așteptare: sursa de alimentare nu poate fi citită.";
+"triggers.editor.event.onBattery" = "Când funcționează pe baterie";
+"triggers.editor.event.onAdapter" = "Când este conectat adaptorul de alimentare";
+"triggers.editor.power.hint" = "Rulează când Mac-ul trece între baterie și adaptorul de alimentare și rămâne în acea stare timp de 30 de secunde. Nu necesită permisiuni și nu închide niciodată aplicații.";
+"switcher.menu.showGroups" = "Arată grupurile";
+"settings.switcher.header" = "Comutator de grupuri";
+"settings.switcher.toggle" = "Arată grupurile cu %@";
+"settings.switcher.footer" = "Ține apăsat %1$@ și apasă Tab ca să parcurgi grupurile, ⇧Tab ca să te întorci; eliberează pentru a porni grupul sau ține ⌘ în timp ce eliberezi ca să deschizi toate elementele lui. Funcționează în orice aplicație, fără acces la Accesibilitate. Aplicația din față nu primește %2$@.";
+"settings.switcher.status.on" = "Funcționează în orice aplicație cât timp Cybokron Dock Groups rulează.";
