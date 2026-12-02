@@ -248,10 +248,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences: preferences,
         store: store,
         onShortcut: { [weak self] digit in self?.togglePopup(forShortcut: digit) },
-        onGroupShortcut: { [weak self] id, action in self?.performGroupShortcut(id, action: action) }
+        onGroupShortcut: { [weak self] id, action in self?.performGroupShortcut(id, action: action) },
+        switcher: GlobalShortcutMonitor.SwitcherHooks(
+            onKey: { [weak self] key in self?.groupSwitcherKeyPressed(key) },
+            isOpen: { [weak self] in self?.groupSwitcher.isShown ?? false },
+            onDigit: { [weak self] digit in self?.groupSwitcher.handle(.digit(digit)) }
+        )
     )
-    /// The group switcher (docs/design/group-switcher.md), opened from the menu bar menu: its Start
-    /// and Open All are the menu's, as the user's click.
+    /// The group switcher (docs/design/group-switcher.md), opened by ⌃⌥Tab / ⌃⌥⇧Tab or from the menu
+    /// bar menu's Show Groups: its Start and Open All are the menu's, as the user's click.
     private lazy var groupSwitcher: GroupSwitcherController = {
         let panel = GroupSwitcherPanelController()
         let controller = GroupSwitcherController(
@@ -330,6 +335,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.$groups
             .sink { [weak self] groups in self?.tiles.synchronize(with: groups) }
             .store(in: &subscriptions)
+        // Recording a shortcut lets go of the hot keys: an open switcher is cancelled.
+        shortcutMonitor.$isRecording
+            .filter { $0 }
+            .sink { [weak self] _ in self?.groupSwitcher.cancel(reason: .recording) }
+            .store(in: &subscriptions)
         // A change to the list cancels an open group switcher.
         store.$groups
             .sink { [weak self] groups in self?.groupSwitcher.groupsChanged(groups) }
@@ -362,6 +372,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 showMainWindow: { [weak self] in self?.mainWindowController.show() },
                 captureNewGroup: { [weak self] in self?.beginCapture(.newGroup) },
                 showGroupSwitcher: { [weak self] in self?.groupSwitcher.show() },
+                groupSwitcherStatus: { [weak self] in self?.shortcutMonitor.switcherStatus ?? .off },
                 triggerMenu: { [weak self] in self?.triggerMenu() },
                 pauseTriggers: { [weak self] length in self?.triggers.pause(length) },
                 resumeTriggers: { [weak self] in self?.triggers.resume() },
@@ -740,11 +751,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Shortcut *n* shows or hides the *n*-th group's popup.
     private func togglePopup(forShortcut digit: Int) {
+        // Watched number shortcuts (event monitors) while the switcher is open select its row.
+        if groupSwitcher.isShown {
+            groupSwitcher.handle(.digit(digit))
+            return
+        }
         guard let group = GroupShortcuts.group(forDigit: digit, in: store.groups) else {
             logger.debug("Shortcut \(digit) has no group")
             return
         }
         popupController.toggle(groupID: group.id)
+    }
+
+    /// ⌃⌥Tab or ⌃⌥⇧Tab: opens the group switcher in chord mode, or moves its selection. Without an
+    /// active group nothing opens (§7).
+    private func groupSwitcherKeyPressed(_ key: GroupSwitcherKey) {
+        guard groupSwitcher.hotKeyPressed(key, previousGroupID: session.previous) else {
+            logger.debug("Group switcher key: no active group")
+            return
+        }
     }
 
     /// A group's own shortcut (spec §1.4): shows or hides its popup, opens its items, or starts it —

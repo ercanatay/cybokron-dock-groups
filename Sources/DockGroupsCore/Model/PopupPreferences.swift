@@ -35,6 +35,10 @@ public struct PopupPreferences: Hashable, Sendable {
     public var shortcutsEnabled: Bool
     /// Modifier keys of the global shortcuts.
     public var shortcutModifiers: ShortcutModifiers
+    /// Group Switcher: ⌃⌥Tab (and ⌃⌥⇧Tab) shows the groups and starts the one chosen when the keys
+    /// are released (docs/design/group-switcher.md, decision S1). On by default; only an explicit
+    /// `false` in the file turns it off. A keyboard setting: a backup brings it as it is (SW-6).
+    public var groupSwitcherEnabled: Bool
     /// Whether the menu bar shows the Most Used list. Launches are counted either way.
     public var showsMostUsed: Bool
     /// How many apps the Most Used list shows; one of `MostUsedRanking.allowedLimits`.
@@ -95,6 +99,7 @@ public struct PopupPreferences: Hashable, Sendable {
         usesFreeLayout: Bool = false,
         shortcutsEnabled: Bool = true,
         shortcutModifiers: ShortcutModifiers = .controlOption,
+        groupSwitcherEnabled: Bool = true,
         showsMostUsed: Bool = true,
         mostUsedLimit: Int = MostUsedRanking.defaultLimit,
         showsSuggestions: Bool = false,
@@ -119,6 +124,7 @@ public struct PopupPreferences: Hashable, Sendable {
         self.usesFreeLayout = usesFreeLayout
         self.shortcutsEnabled = shortcutsEnabled
         self.shortcutModifiers = shortcutModifiers
+        self.groupSwitcherEnabled = groupSwitcherEnabled
         self.showsMostUsed = showsMostUsed
         self.mostUsedLimit = mostUsedLimit
         self.showsSuggestions = showsSuggestions
@@ -196,6 +202,7 @@ extension PopupPreferences: Codable {
         case usesFreeLayout = "freeLayout"
         case shortcutsEnabled = "globalShortcutsEnabled"
         case shortcutModifiers = "globalShortcutModifiers"
+        case groupSwitcherEnabled = "groupSwitcher"
         case showsMostUsed = "popupShowsMostUsed"
         case mostUsedLimit
         case showsSuggestions
@@ -229,6 +236,8 @@ extension PopupPreferences: Codable {
         shortcutsEnabled = container.decodeLeniently(Bool.self, forKey: .shortcutsEnabled) ?? defaults.shortcutsEnabled
         shortcutModifiers = container.decodeLeniently(ShortcutModifiers.self, forKey: .shortcutModifiers)
             ?? defaults.shortcutModifiers
+        // Security rule 5: only a boolean counts; anything else is the default, on.
+        groupSwitcherEnabled = container.decodeLeniently(Bool.self, forKey: .groupSwitcherEnabled) ?? defaults.groupSwitcherEnabled
         showsMostUsed = container.decodeLeniently(Bool.self, forKey: .showsMostUsed) ?? defaults.showsMostUsed
         mostUsedLimit = container.decodeLeniently(Int.self, forKey: .mostUsedLimit)
             .flatMap { MostUsedRanking.allowedLimits.contains($0) ? $0 : nil }
@@ -255,7 +264,7 @@ extension PopupPreferences: Codable {
     }
 
     /// Every setting is written; the protected apps only once there are any, asking for
-    /// authentication, Suggestions, time per group (and its explanation having been answered) and the menu bar time only while they're on, and the capture settings only when they aren't the
+    /// authentication, the Group Switcher turned off, Suggestions, time per group (and its explanation having been answered) and the menu bar time only while they're on, and the capture settings only when they aren't the
     /// defaults, so preferences that never had them are saved as before (byte for byte: a version
     /// without them reads and writes the same file).
     public func encode(to encoder: Encoder) throws {
@@ -278,6 +287,9 @@ extension PopupPreferences: Codable {
         try container.encode(language, forKey: .language)
         if !protectedApps.isEmpty {
             try container.encode(protectedApps, forKey: .protectedApps)
+        }
+        if !groupSwitcherEnabled {
+            try container.encode(groupSwitcherEnabled, forKey: .groupSwitcherEnabled)
         }
         if asksForAuthenticationBeforeQuitting {
             try container.encode(asksForAuthenticationBeforeQuitting, forKey: .asksForAuthenticationBeforeQuitting)

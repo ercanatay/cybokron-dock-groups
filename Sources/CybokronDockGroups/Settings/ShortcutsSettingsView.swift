@@ -28,6 +28,7 @@ struct ShortcutsSettingsView: View {
     var body: some View {
         Form {
             keyboardSection
+            groupSwitcherSection
             if settings.shortcutsEnabled {
                 assignedGroupsSection
             }
@@ -98,6 +99,26 @@ struct ShortcutsSettingsView: View {
                     Text(AccessibilityAccess.staleEntryHint)
                 }
             }
+        }
+    }
+
+    /// Group Switcher: one toggle for ⌃⌥Tab / ⌃⌥⇧Tab (docs/design/group-switcher.md §3, S1, S6)
+    /// and, while it's on, whether the keys work or why not. The menu bar menu's Show Groups opens
+    /// the switcher either way.
+    private var groupSwitcherSection: some View {
+        let keys = KeyNames.title(for: GroupSwitcherKey.forward.keys)
+        return Section {
+            Toggle(L10n.Switcher.toggle(keys), isOn: binding(\.groupSwitcherEnabled))
+            if settings.groupSwitcherEnabled, let message = shortcuts.switcherStatus.message {
+                Label(message, systemImage: shortcuts.switcherStatus.isOn ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(shortcuts.switcherStatus.isOn ? Color.green : Color.orange)
+            }
+        } header: {
+            Text(L10n.Switcher.header)
+        } footer: {
+            Text(L10n.Switcher.footer(modifiers: GroupSwitcherKey.forward.keys.modifiers.symbols, keys: keys))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
