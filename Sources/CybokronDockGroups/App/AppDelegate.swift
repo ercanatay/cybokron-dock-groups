@@ -102,6 +102,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         questions: quitRequests,
         authentication: quitAuthentication
     )
+    /// The widgets' snapshot (`widget-snapshot.json`); `nil` unless this is the main app. Without
+    /// the app group in the signature it never writes.
+    private lazy var widgetSnapshots = WidgetSnapshotWriter(
+        bundleIdentifier: Bundle.main.bundleIdentifier,
+        fileURL: WidgetSnapshotLocation.current()
+    )
     private let icons = WorkspaceAppIconProvider()
     private let runningApps = RunningAppsMonitor()
     /// Records launches only while Most Used is on (asked at every launch and activation).
@@ -233,6 +239,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         triggers: triggers,
         quitAuthentication: quitAuthentication,
         sessionClock: sessionClock,
+        widgetGroupCount: { [weak self] in
+            if case .on(let count)? = self?.widgetSnapshots?.status { return count }
+            return 0
+        },
         isStatusItemShown: { [weak self] in self?.statusBarController?.itemFrame != nil },
         // Standalone groups from a backup get their Dock tiles instead of being turned off.
         groupsRestored: { [weak self] groups in self?.standalone.adoptRestoredGroups(groups) },
@@ -399,6 +409,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
         )
         startSessionClock()
+        startWidgetSnapshots()
         shortcutMonitor.start()
         // Removes stranded agents, then keeps the standalone groups' agents up to date.
         standalone.start()
@@ -479,6 +490,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The clock session ends with the app (session-clock.md D6); so do its limit and notice.
         sessionNoticeAvailability.stop()
         sessionClockDriver.stop()
+        // Nothing is current once the app is gone.
+        widgetSnapshots?.stop()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -505,6 +518,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.sessionClockDriver.groupsChanged() }
+            .store(in: &subscriptions)
+    }
+
+    /// The widgets' snapshot follows the groups, the current group and "Show Groups in Widgets"
+    /// (widgets-and-controls.md §2.3). Stores publish before they change, so changes are read on
+    /// the next main-queue turn.
+    private func startWidgetSnapshots() {
+        guard let writer = widgetSnapshots else { return }
+        writer.start(groups: store.groups, isEnabled: preferences.preferences.showGroupsInWidgets)
+        let changes: [AnyPublisher<Void, Never>] = [
+            store.$groups.dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            session.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+        ]
+        Publishers.MergeMany(changes)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.widgetSnapshots?.update(groups: self.store.groups, activeGroupID: self.session.current)
+            }
+            .store(in: &subscriptions)
+        preferences.$preferences
+            .map(\.showGroupsInWidgets)
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isOn in self?.widgetSnapshots?.setEnabled(isOn) }
             .store(in: &subscriptions)
     }
 

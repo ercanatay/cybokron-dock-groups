@@ -47,6 +47,8 @@ public struct AgentConfiguration: Equatable, Sendable {
         snapshot.keepsSessionTimes = false
         snapshot.hasExplainedSessionTimes = false
         snapshot.showsSessionTimeInMenuBar = false
+        // Agents never write widget data; their snapshot carries the default, not this Mac's.
+        snapshot.showGroupsInWidgets = PopupPreferences().showGroupsInWidgets
         self.preferences = snapshot
     }
 

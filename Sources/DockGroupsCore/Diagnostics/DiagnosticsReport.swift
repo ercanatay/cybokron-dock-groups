@@ -116,6 +116,9 @@ public struct DiagnosticsInfo: Sendable {
     /// which groups, how long or on which days.
     public var sessionTimesDayCount: Int
     public var sessionTimesGroupCount: Int
+    /// How many groups the widget snapshot last written lists (`WidgetSnapshotWriter.Status`): a
+    /// count only, never which groups.
+    public var widgetGroupCount: Int
     /// The latest error messages the app logged, oldest first.
     public var recentErrors: [String]
     public var generatedAt: Date
@@ -140,6 +143,7 @@ public struct DiagnosticsInfo: Sendable {
         dismissedSuggestionCount: Int = 0,
         sessionTimesDayCount: Int = 0,
         sessionTimesGroupCount: Int = 0,
+        widgetGroupCount: Int = 0,
         recentErrors: [String],
         generatedAt: Date = Date()
     ) {
@@ -162,6 +166,7 @@ public struct DiagnosticsInfo: Sendable {
         self.dismissedSuggestionCount = dismissedSuggestionCount
         self.sessionTimesDayCount = sessionTimesDayCount
         self.sessionTimesGroupCount = sessionTimesGroupCount
+        self.widgetGroupCount = widgetGroupCount
         self.recentErrors = recentErrors
         self.generatedAt = generatedAt
     }
@@ -214,6 +219,7 @@ public enum DiagnosticsReport {
         // The setting and a count only: never which apps were suggested or turned down.
         lines.append("Suggestions: \(onOff(preferences.showsSuggestions)) (\(max(info.dismissedSuggestionCount, 0)) dismissed)")
         lines.append(describeSessionTimes(in: info))
+        lines.append(describeWidgetData(in: info))
         lines.append("Theme: \(preferences.theme.rawValue), frosted glass \(onOff(preferences.usesFrostedGlass))")
         lines.append("Global shortcuts: \(onOff(preferences.shortcutsEnabled))")
         lines.append("Group shortcuts: \(describeGroupShortcuts(in: info))")
@@ -281,6 +287,14 @@ public enum DiagnosticsReport {
         let groups = max(info.sessionTimesGroupCount, 0)
         let label = preferences.showsSessionTimeInMenuBar ? "emoji+time" : "emoji"
         return "Session times: \(onOff(preferences.keepsSessionTimes)), \(days) \(days == 1 ? "day" : "days"), \(groups) \(groups == 1 ? "group" : "groups"), label \(label)"
+    }
+
+    /// "Widget data: on (7 groups)" (widgets-and-controls.md §3): the setting and the count of
+    /// groups written only — never names, identifiers, dates or emoji.
+    static func describeWidgetData(in info: DiagnosticsInfo) -> String {
+        let isOn = info.preferences.showGroupsInWidgets
+        let groups = isOn ? max(info.widgetGroupCount, 0) : 0
+        return "Widget data: \(onOff(isOn)) (\(groups) \(groups == 1 ? "group" : "groups"))"
     }
 
     public static func redactingHome(in text: String, homeDirectory: String) -> String {

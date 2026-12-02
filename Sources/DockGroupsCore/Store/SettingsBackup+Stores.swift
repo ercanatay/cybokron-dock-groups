@@ -58,6 +58,8 @@ extension SettingsBackup {
         importedPreferences.keepsSessionTimes = false
         importedPreferences.hasExplainedSessionTimes = false
         importedPreferences.showsSessionTimeInMenuBar = false
+        // Widget data (W1) is a setting of this Mac: restoring a backup leaves it as it is.
+        importedPreferences.showGroupsInWidgets = previousPreferences.showGroupsInWidgets
         if let copy = try preferences.replacePreferences(with: importedPreferences) {
             copies.append(copy)
         }

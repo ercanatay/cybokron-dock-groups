@@ -34,6 +34,7 @@ final class SettingsWindowController: NSWindowController {
         triggers: TriggerController,
         quitAuthentication: QuitAuthentication,
         sessionClock: SessionClock,
+        widgetGroupCount: @escaping () -> Int = { 0 },
         isStatusItemShown: @escaping () -> Bool,
         groupsRestored: @escaping ([DockGroup]) -> Void,
         showGroupSettings: @escaping (DockGroup.ID) -> Void
@@ -48,6 +49,7 @@ final class SettingsWindowController: NSWindowController {
             triggers: triggers,
             usage: usage,
             sessionTimes: { [weak sessionClock] in sessionClock?.times ?? SessionTimes() },
+            widgetGroupCount: widgetGroupCount,
             isStatusItemShown: isStatusItemShown
         )
         // Reads the saved release list now, so the Changelog pane shows it at once.

@@ -88,6 +88,8 @@ public struct SettingsBackup: Equatable, Sendable {
         preferences.keepsSessionTimes = false
         preferences.hasExplainedSessionTimes = false
         preferences.showsSessionTimeInMenuBar = false
+        // A setting of this Mac (widgets W1): not carried by backups.
+        preferences.showGroupsInWidgets = PopupPreferences().showGroupsInWidgets
         self.preferences = preferences
     }
 
@@ -177,6 +179,8 @@ public struct SettingsBackup: Equatable, Sendable {
         importedPreferences.keepsSessionTimes = false
         importedPreferences.hasExplainedSessionTimes = false
         importedPreferences.showsSessionTimeInMenuBar = false
+        // Widget data is a setting of this Mac; restoring keeps the Mac's own (`restore`).
+        importedPreferences.showGroupsInWidgets = PopupPreferences().showGroupsInWidgets
         preferences = importedPreferences
     }
 
