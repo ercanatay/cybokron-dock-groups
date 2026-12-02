@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "Čas dnes";
 "sessionClock.totals.thisWeek" = "Čas za tento týden";
 "sessionClock.totals.unknown" = "Část času nebylo možné započítat.";
+
+"core.trigger.summary.power.battery" = "Při napájení z baterie";
+"core.trigger.summary.power.adapter" = "Při připojení k napájecímu adaptéru";
+"core.trigger.power.noBattery" = "Tento Mac nemá baterii: tato spoušť zde neběží.";
+"core.trigger.power.unknown" = "Čeká se: zdroj napájení nelze přečíst.";
+"triggers.editor.event.onBattery" = "Při napájení z baterie";
+"triggers.editor.event.onAdapter" = "Při připojení napájecího adaptéru";
+"triggers.editor.power.hint" = "Spustí se, když Mac přepne mezi baterií a napájecím adaptérem a zůstane v tomto stavu 30 sekund. Nevyžaduje žádné oprávnění a nikdy neukončuje aplikace.";
+"switcher.menu.showGroups" = "Zobrazit skupiny";
+"settings.switcher.header" = "Přepínač skupin";
+"settings.switcher.toggle" = "Zobrazit skupiny klávesou %@";
+"settings.switcher.footer" = "Podržte %1$@ a stiskněte Tab pro procházení skupin, ⇧Tab pro návrat zpět; uvolněním spustíte skupinu, nebo při uvolňování podržte ⌘ a otevřete všechny její položky. Funguje ve všech aplikacích bez přístupu k zpřístupnění. Aktivní aplikace neobdrží %2$@.";
+"settings.switcher.status.on" = "Funguje ve všech aplikacích, dokud běží Cybokron Dock Groups.";
