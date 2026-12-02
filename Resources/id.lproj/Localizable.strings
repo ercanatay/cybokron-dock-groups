@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Batal";
 "core.update.install.invalidSignature" = "Tanda tangan kode app yang diunduh tidak valid, sehingga tidak dipasang: %@";
 "core.update.install.wrongSigner" = "App yang diunduh ditandatangani oleh pengembang lain (tim %1$@, bukan %2$@), sehingga tidak dipasang.";
+"core.update.install.notNotarized" = "App yang diunduh belum dinotarisasi oleh Apple, sehingga tidak dipasang: %@";
 "settings.otherVersions.busy.title" = "Pembaruan sedang berlangsung";
 "settings.otherVersions.busy.message" = "%@ sedang memeriksa atau memasang pembaruan. Coba lagi setelah selesai.";
 

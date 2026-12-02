@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "キャンセル";
 "core.update.install.invalidSignature" = "ダウンロードしたアプリのコード署名が無効なため、インストールされませんでした：%@";
 "core.update.install.wrongSigner" = "ダウンロードしたアプリは別の開発者が署名しています（チーム %1$@。%2$@ ではありません）。そのためインストールされませんでした。";
+"core.update.install.notNotarized" = "ダウンロードしたアプリはAppleの公証を受けていないため、インストールされませんでした：%@";
 "settings.otherVersions.busy.title" = "アップデートを実行中です";
 "settings.otherVersions.busy.message" = "%@ は現在アップデートを確認またはインストールしています。完了後にもう一度お試しください。";
 

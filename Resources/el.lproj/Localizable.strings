@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Ακύρωση";
 "core.update.install.invalidSignature" = "Η υπογραφή κώδικα της ληφθείσας εφαρμογής δεν είναι έγκυρη, γι' αυτό δεν εγκαταστάθηκε: %@";
 "core.update.install.wrongSigner" = "Η ληφθείσα εφαρμογή είναι υπογεγραμμένη από άλλον προγραμματιστή (ομάδα %1$@ αντί για %2$@), γι' αυτό δεν εγκαταστάθηκε.";
+"core.update.install.notNotarized" = "Η ληφθείσα εφαρμογή δεν έχει επικυρωθεί (notarized) από την Apple, γι' αυτό δεν εγκαταστάθηκε: %@";
 "settings.otherVersions.busy.title" = "Μια ενημέρωση βρίσκεται σε εξέλιξη";
 "settings.otherVersions.busy.message" = "Το %@ ελέγχει ή εγκαθιστά αυτή τη στιγμή μια ενημέρωση. Δοκιμάστε ξανά όταν ολοκληρωθεί.";
 

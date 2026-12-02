@@ -536,6 +536,7 @@
 "core.quitConfirmation.cancel" = "Отмена";
 "core.update.install.invalidSignature" = "Подпись кода загруженного приложения недействительна, поэтому оно не установлено: %@";
 "core.update.install.wrongSigner" = "Загруженное приложение подписано другим разработчиком (команда %1$@ вместо %2$@), поэтому оно не установлено.";
+"core.update.install.notNotarized" = "Загруженное приложение не нотариально заверено Apple, поэтому оно не установлено: %@";
 "settings.otherVersions.busy.title" = "Выполняется обновление";
 "settings.otherVersions.busy.message" = "%@ сейчас проверяет наличие обновления или устанавливает его. Повторите попытку после завершения.";
 

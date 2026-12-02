@@ -221,7 +221,10 @@ CI additions (`.github/workflows/swift.yml`): after "Build universal release app
 - `Package.swift`: `DockGroupsWidgetModel` target (so Core and tests build without Xcode); the
   extension itself is not a SwiftPM product.
 - `UpdateInstaller`: verifies the staged app with `codesign --verify --strict` and the Developer ID
-  requirement on the outer bundle; nested code is covered by the outer seal. An update from 0.23.x
+  requirement on the outer bundle; nested code is covered by the outer seal. Gatekeeper must then
+  accept the staged copy as notarized (`spctl --assess --type execute`, `source=Notarized Developer
+  ID`), so the stapled app ticket also vouches for the extension; a `codesign -R` answer other than
+  0 or 3 refuses the update (no fallback). An update from 0.23.x
   (no PlugIns) to 0.24.0 and back (downgrade safety) is a manual gate; whether pluginkit drops the
   extension after a downgrade is **to verify**.
 - Several app copies (build folders, DMG mount, `/Applications`) each register the extension;

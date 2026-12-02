@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Avbryt";
 "core.update.install.invalidSignature" = "Den nedladdade appens kodsignatur är ogiltig, så den installerades inte: %@";
 "core.update.install.wrongSigner" = "Den nedladdade appen är signerad av en annan utvecklare (team %1$@ i stället för %2$@), så den installerades inte.";
+"core.update.install.notNotarized" = "Den nedladdade appen är inte notariserad av Apple, så den installerades inte: %@";
 "settings.otherVersions.busy.title" = "En uppdatering pågår";
 "settings.otherVersions.busy.message" = "%@ söker efter eller installerar en uppdatering just nu. Försök igen när den är klar.";
 

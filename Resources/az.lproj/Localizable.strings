@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Ləğv et";
 "core.update.install.invalidSignature" = "Yüklənmiş tətbiqin kod imzası etibarlı deyil, ona görə quraşdırılmadı: %@";
 "core.update.install.wrongSigner" = "Yüklənmiş tətbiq başqa tərtibatçı tərəfindən imzalanıb (%2$@ əvəzinə komanda %1$@), ona görə quraşdırılmadı.";
+"core.update.install.notNotarized" = "Yüklənmiş tətbiq Apple tərəfindən notarizasiya olunmayıb, ona görə quraşdırılmadı: %@";
 "settings.otherVersions.busy.title" = "Yenilənmə davam edir";
 "settings.otherVersions.busy.message" = "%@ hal-hazırda yeniləmə yoxlayır və ya quraşdırır. Bitdikdən sonra yenidən cəhd edin.";
 

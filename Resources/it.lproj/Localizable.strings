@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Annulla";
 "core.update.install.invalidSignature" = "La firma del codice dell'app scaricata non è valida, quindi non è stata installata: %@";
 "core.update.install.wrongSigner" = "L'app scaricata è firmata da un altro sviluppatore (team %1$@ invece di %2$@), quindi non è stata installata.";
+"core.update.install.notNotarized" = "L'app scaricata non è notarizzata da Apple, quindi non è stata installata: %@";
 "settings.otherVersions.busy.title" = "È in corso un aggiornamento";
 "settings.otherVersions.busy.message" = "%@ sta verificando o installando un aggiornamento in questo momento. Riprova al termine.";
 

@@ -537,6 +537,7 @@
 "core.quitConfirmation.cancel" = "Hủy";
 "core.update.install.invalidSignature" = "Chữ ký mã của ứng dụng đã tải xuống không hợp lệ nên chưa được cài đặt: %@";
 "core.update.install.wrongSigner" = "Ứng dụng đã tải xuống được ký bởi nhà phát triển khác (nhóm %1$@ thay vì %2$@), nên chưa được cài đặt.";
+"core.update.install.notNotarized" = "Ứng dụng đã tải xuống chưa được Apple công chứng (notarize) nên chưa được cài đặt: %@";
 "settings.otherVersions.busy.title" = "Đang có bản cập nhật";
 "settings.otherVersions.busy.message" = "%@ đang kiểm tra hoặc cài đặt bản cập nhật. Vui lòng thử lại sau khi hoàn tất.";
 

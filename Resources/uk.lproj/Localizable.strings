@@ -536,6 +536,7 @@
 "core.quitConfirmation.cancel" = "Скасувати";
 "core.update.install.invalidSignature" = "Підпис коду завантаженого застосунку недійсний, тому його не встановлено: %@";
 "core.update.install.wrongSigner" = "Завантажений застосунок підписано іншим розробником (команда %1$@ замість %2$@), тому його не встановлено.";
+"core.update.install.notNotarized" = "Завантажений застосунок не нотаризовано Apple, тому його не встановлено: %@";
 "settings.otherVersions.busy.title" = "Триває оновлення";
 "settings.otherVersions.busy.message" = "%@ зараз перевіряє наявність оновлення або встановлює його. Спробуйте знову, коли це завершиться.";
 

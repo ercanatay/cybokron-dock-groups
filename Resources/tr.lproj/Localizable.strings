@@ -535,6 +535,7 @@
 "core.quitConfirmation.cancel" = "İptal";
 "core.update.install.invalidSignature" = "İndirilen uygulamanın kod imzası geçerli değil, bu yüzden yüklenmedi: %@";
 "core.update.install.wrongSigner" = "İndirilen uygulama başka bir geliştirici tarafından imzalanmış (%2$@ yerine ekip %1$@), bu yüzden yüklenmedi.";
+"core.update.install.notNotarized" = "İndirilen uygulama Apple tarafından noter onayından geçirilmemiş, bu yüzden yüklenmedi: %@";
 "settings.otherVersions.busy.title" = "Bir güncelleme devam ediyor";
 "settings.otherVersions.busy.message" = "%@ şu anda bir güncelleme arıyor veya yüklüyor. Tamamlandıktan sonra tekrar deneyin.";
 

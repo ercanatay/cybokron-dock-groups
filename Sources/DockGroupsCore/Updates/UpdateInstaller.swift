@@ -25,6 +25,9 @@ public enum UpdateInstallError: LocalizedError, Equatable, Sendable {
     case invalidSignature(String)
     /// The staged app is signed with a Developer ID of another team than the running app.
     case wrongSigner(found: String, expected: String)
+    /// Gatekeeper doesn't accept the staged app as notarized Developer ID code (`spctl --assess`);
+    /// the reason is what spctl reported, such as its `source=` line.
+    case notNotarized(String)
     /// The running app can't be replaced where it is.
     case locationNotWritable(String)
     /// Putting the new app in place failed; the previous app was put back.
@@ -57,6 +60,8 @@ public enum UpdateInstallError: LocalizedError, Equatable, Sendable {
             return Localization.format("core.update.install.invalidSignature", "The downloaded app's code signature isn't valid, so it wasn't installed: %@", reason)
         case .wrongSigner(let found, let expected):
             return Localization.format("core.update.install.wrongSigner", "The downloaded app is signed by another developer (team %1$@ instead of %2$@), so it wasn't installed.", found, expected)
+        case .notNotarized(let reason):
+            return Localization.format("core.update.install.notNotarized", "The downloaded app isn't notarized by Apple, so it wasn't installed: %@", reason)
         case .locationNotWritable(let reason):
             return reason
         case .replaceFailed(let reason):
@@ -102,21 +107,25 @@ public struct UpdateDirectories: Sendable {
 ///    (`hdiutil attach -readonly -nobrowse`), copies the app to `staging/` with `ditto`, and
 ///    detaches it again.
 /// 3. `validateStagedApp` checks that the copy is this app, in the release's version.
-/// 4. `verifySignature` checks that the copy's code signature is intact and — when the running app
-///    is Developer ID signed — that it's a Developer ID signature of the running app's team.
+/// 4. `verifySignature` checks that the copy's code signature is intact, that — when the running app
+///    is Developer ID signed — it's a Developer ID signature of the running app's team, and that
+///    Gatekeeper accepts it as notarized Developer ID code (`spctl --assess`). A copy that fails
+///    any of these is deleted from `staging/`.
 /// 5. `replace` moves the running app to `backups/` and the new one into its place; if that fails,
 ///    the previous app is moved back.
 /// 6. `relaunchArguments` starts the new version once this process has quit, and rolls back to the
 ///    backup if it can't be opened.
 ///
-/// Gatekeeper doesn't check the new version: nothing marks the downloaded disk image or the copied
-/// app as quarantined, so macOS opens it without assessing it. The SHA-256 checksum GitHub
-/// publishes for the disk image and the checks above are what keep a damaged or swapped download
-/// out.
+/// Nothing marks the downloaded disk image or the copied app as quarantined, so macOS wouldn't
+/// assess the new version when it's opened; step 4 asks Gatekeeper for that assessment instead,
+/// before anything is replaced. Together with the SHA-256 checksum GitHub publishes for the disk
+/// image, these checks keep a damaged, swapped or unnotarized download out. Every check fails
+/// closed: when a tool can't give a clear answer, nothing is installed.
 public struct UpdateInstaller: Sendable {
     public static let hdiutil = URL(fileURLWithPath: "/usr/bin/hdiutil")
     public static let ditto = URL(fileURLWithPath: "/usr/bin/ditto")
     public static let shell = URL(fileURLWithPath: "/bin/sh")
+    public static let spctl = URL(fileURLWithPath: "/usr/sbin/spctl")
 
     /// Set to stop an installation after the new app is staged and checked, without replacing or
     /// relaunching anything (to try the download path). Development builds only
@@ -491,14 +500,64 @@ public struct UpdateInstaller: Sendable {
     /// `developerIDRequirement` for that team and `bundleIdentifier` (`codesign --verify --strict
     /// -R`): an ad hoc signature, or a Developer ID one of another team, is refused, so a Developer
     /// ID signed copy never updates to code anyone else signed. A running copy signed ad hoc (up to
-    /// 0.6.2) has no team to hold the update to, so it accepts any intact signature, as before.
+    /// 0.6.2, or a local build) has no team to hold the update to.
+    ///
+    /// Either way, Gatekeeper must then accept the app as notarized Developer ID code
+    /// (`verifyNotarization`). When any check fails, a copy in `staging/` is deleted.
     public func verifySignature(ofStagedApp appURL: URL, bundleIdentifier: String, expectedTeamIdentifier: String?) async throws {
-        try await verifyIntactSignature(of: appURL)
-        guard let expectedTeamIdentifier else { return }
-        guard Self.isWellFormedBundleIdentifier(bundleIdentifier) else {
-            throw UpdateInstallError.invalidSignature("unexpected bundle identifier “\(bundleIdentifier)”")
+        do {
+            try await verifyIntactSignature(of: appURL)
+            if let expectedTeamIdentifier {
+                guard Self.isWellFormedBundleIdentifier(bundleIdentifier) else {
+                    throw UpdateInstallError.invalidSignature("unexpected bundle identifier “\(bundleIdentifier)”")
+                }
+                try await verifyDeveloperIDSignature(of: appURL, identifier: bundleIdentifier, expectedTeamIdentifier: expectedTeamIdentifier)
+            }
+            try await verifyNotarization(of: appURL)
+        } catch {
+            discardStagedApp(appURL)
+            throw error
         }
-        try await verifyDeveloperIDSignature(of: appURL, identifier: bundleIdentifier, expectedTeamIdentifier: expectedTeamIdentifier)
+    }
+
+    /// What `spctl` reports as the source of an accepted notarized Developer ID app.
+    static let notarizedSource = "Notarized Developer ID"
+
+    /// `spctl --assess --type execute -vv`: Gatekeeper's own assessment, as when a downloaded app is
+    /// first opened. Only an accepted assessment (exit status 0) whose source is
+    /// `notarizedSource` passes — a stapled ticket or one Apple's servers know. Any other answer is
+    /// `notNotarized`: a rejection, an assessment without notarization (`source=Developer ID`,
+    /// or with Gatekeeper's assessments turned off) and spctl failing alike.
+    private func verifyNotarization(of url: URL) async throws {
+        let assessment = try await tools.run(Self.spctl, arguments: ["--assess", "--type", "execute", "-vv", url.path])
+        let source = Self.assessmentSource(assessment.output)
+        guard assessment.succeeded, source == Self.notarizedSource else {
+            throw UpdateInstallError.notNotarized(source ?? Self.lastLine(of: assessment) ?? "spctl exited with \(assessment.status)")
+        }
+    }
+
+    /// The value of spctl's `source=` line.
+    static func assessmentSource(_ output: String) -> String? {
+        output.components(separatedBy: .newlines)
+            .first { $0.hasPrefix("source=") }
+            .map { String($0.dropFirst("source=".count)).trimmingCharacters(in: .whitespaces) }
+    }
+
+    private static func lastLine(of result: ToolResult) -> String? {
+        result.output.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .last { !$0.isEmpty }
+    }
+
+    /// Deletes `staging/` when `appURL` is a copy in it, so a refused app isn't left behind.
+    private func discardStagedApp(_ appURL: URL) {
+        let staging = directories.staging.standardizedFileURL.path
+        guard appURL.standardizedFileURL.path.hasPrefix(staging.hasSuffix("/") ? staging : staging + "/") else { return }
+        do {
+            try FileManager.default.removeItem(at: directories.staging)
+        } catch {
+            Self.logger.error("Couldn't remove the refused update from staging: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// Checks a downloaded disk image's signature before it's mounted: it must be intact and a
@@ -519,9 +578,8 @@ public struct UpdateInstaller: Sendable {
 
     /// `codesign --verify --strict -R=<developerIDRequirement>`. When the requirement isn't met
     /// (exit status 3), the signature's description says which error fits: an ad hoc signature
-    /// or another team is `wrongSigner`. When codesign can't evaluate the requirement at all (any
-    /// other failure), the described signature decides instead: it must be anchored at Apple and
-    /// name the expected team.
+    /// or another team is `wrongSigner`. Any other failure — codesign couldn't evaluate the
+    /// requirement — is `invalidSignature`: there's no weaker check to fall back on.
     private func verifyDeveloperIDSignature(of url: URL, identifier: String?, expectedTeamIdentifier: String) async throws {
         guard Self.isWellFormedTeamIdentifier(expectedTeamIdentifier) else {
             throw UpdateInstallError.invalidSignature("unexpected team identifier “\(expectedTeamIdentifier)”")
@@ -529,22 +587,16 @@ public struct UpdateInstaller: Sendable {
         let requirement = Self.developerIDRequirement(teamIdentifier: expectedTeamIdentifier, identifier: identifier)
         let check = try await tools.run(SystemTools.codesign, arguments: ["--verify", "--strict", "-R", "=\(requirement)", url.path])
         if check.succeeded { return }
-        let signature = await signature(ofAppAt: url)
-        if check.status == Self.requirementUnsatisfiedStatus {
-            if let team = signature?.signingTeam, team == expectedTeamIdentifier {
-                // Right team, but not a Developer ID Application certificate or another identifier.
-                throw UpdateInstallError.invalidSignature(Self.describe(check))
-            }
-            throw UpdateInstallError.wrongSigner(found: signature?.teamIdentifier ?? "none", expected: expectedTeamIdentifier)
-        }
-        // Fallback: the requirement couldn't be evaluated; the designated requirement must be
-        // anchored at Apple and the signature name the expected team.
-        guard let signature else {
+        guard check.status == Self.requirementUnsatisfiedStatus else {
             throw UpdateInstallError.invalidSignature(Self.describe(check))
         }
-        guard signature.isAppleAnchored, signature.teamIdentifier == expectedTeamIdentifier else {
-            throw UpdateInstallError.wrongSigner(found: signature.teamIdentifier ?? "none", expected: expectedTeamIdentifier)
+        // Refused either way; the description only picks the message.
+        let signature = await signature(ofAppAt: url)
+        if let team = signature?.signingTeam, team == expectedTeamIdentifier {
+            // Right team, but not a Developer ID Application certificate or another identifier.
+            throw UpdateInstallError.invalidSignature(Self.describe(check))
         }
+        throw UpdateInstallError.wrongSigner(found: signature?.teamIdentifier ?? "none", expected: expectedTeamIdentifier)
     }
 
     private static func describe(_ result: ToolResult) -> String {

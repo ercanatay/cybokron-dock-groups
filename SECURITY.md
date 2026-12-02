@@ -6,7 +6,11 @@ Cybokron Dock Groups is in early development. Security fixes are made on the `ma
 included in the next release; only the latest release is supported. Releases from v0.6.3 on are
 Developer ID signed and notarized. Copies signed ad hoc (v0.6.2 and earlier) can't tell who signed
 an update, so they accept any update with an intact signature; once a Developer ID release is
-installed, updates must be signed with the same team's Developer ID.
+installed, updates must be signed with the same team's Developer ID. Releases after v0.23.0 also
+require every update, whoever signed the running copy, to pass Gatekeeper's own assessment as
+notarized Developer ID code (`spctl --assess --type execute`, `source=Notarized Developer ID`)
+before it replaces the running app; a signature check that can't give a clear answer refuses the
+update instead of falling back to a weaker one, and a refused copy is deleted from `staging/`.
 
 ## Reporting a vulnerability
 
@@ -27,7 +31,8 @@ Its only network traffic is over HTTPS to GitHub: unauthenticated GET requests t
 elsewhere are refused) and the download of a release's disk image — from its download address or,
 when GitHub keeps answering that with a server error, from the asset's `api.github.com` address —
 which, whichever address served it, is checked against its published size and SHA-256 and, on a Developer ID signed copy, against the team's Developer ID
-signature before it's mounted and again on the app inside. Nothing about you or your groups is
+signature before it's mounted and again on the app inside, which Gatekeeper must also accept as
+notarized. Nothing about you or your groups is
 sent. Local Suggestions (off until you turn them on) are computed on this Mac only from the Most
 Used history — launch counts, which apps were opened in the same session, and
 `suggestions-state.json` (when they were turned on, days apps were opened, dismissed suggestions;
