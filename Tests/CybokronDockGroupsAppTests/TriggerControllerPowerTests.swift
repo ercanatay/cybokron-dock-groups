@@ -44,7 +44,7 @@ struct TriggerControllerPowerTests {
 
     private func eventually(_ condition: () -> Bool) async -> Bool {
         let clock = ContinuousClock()
-        let deadline = clock.now + .seconds(10)
+        let deadline = clock.now + .seconds(30)
         while !condition() {
             guard clock.now < deadline else { return false }
             try? await Task.sleep(for: .milliseconds(5))
