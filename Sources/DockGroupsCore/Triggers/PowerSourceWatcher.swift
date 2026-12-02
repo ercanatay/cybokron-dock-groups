@@ -69,7 +69,11 @@ public final class PowerSourceWatcher {
     /// How long the power source must stay unchanged before it's read (DECISION P1).
     public static let settle: Duration = .seconds(30)
 
-    public private(set) var status: PowerSourceStatus = .idle
+    public private(set) var status: PowerSourceStatus = .idle {
+        didSet { if status != oldValue { onStatusChange?() } }
+    }
+    /// Told when `status` changes (the trigger rows say when the power source can't be read).
+    public var onStatusChange: (() -> Void)?
 
     private let monitor: any PowerSourceMonitoring
     private let sleeper: any Sleeping

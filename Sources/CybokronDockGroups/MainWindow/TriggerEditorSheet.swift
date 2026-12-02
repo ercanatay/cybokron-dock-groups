@@ -6,7 +6,8 @@ import SwiftUI
 /// the app opens, when the screens wake or sleep, when the screen locks or unlocks (best effort:
 /// macOS doesn't document its lock signal, TS-11), when a display (any external one, or a chosen
 /// one) connects or disconnects, when these displays are connected or no longer, when the Mac joins
-/// or leaves a Wi-Fi network, when Ethernet connects or disconnects —, what to do — only the
+/// or leaves a Wi-Fi network, when Ethernet connects or disconnects, when on battery power or on the
+/// power adapter (offered only on a Mac with a built-in battery) —, what to do — only the
 /// actions that event allows, with Finish when it ends for a Start on a change's start —, how — a
 /// notice, Ask First, Run Right Away; Show the Popup runs right away —, At most once a day and how
 /// long it waits before the action (Delay: 0 to 3600 seconds, after the notice) and, for an
@@ -45,6 +46,9 @@ struct TriggerEditorSheet: View {
     /// The Wi-Fi network the Mac is on, when macOS shows its name
     /// (`TriggerController.currentWiFiNetworkName`).
     let readNetworkName: () -> String?
+    /// Whether this Mac has a built-in battery, read when the editor opens
+    /// (`TriggerController.refreshInternalBattery`): without one, no power source event is offered.
+    let hasInternalBattery: Bool
     /// Approves a saved application trigger's app (`TriggerController.approveApplication`).
     /// An ad-hoc signed app is approved only when the second confirmation it is given answers `true`.
     let approveApplication: @MainActor (GroupTrigger.ID, @escaping TriggerApplicationApprover.AdHocConfirmation) async -> TriggerApplicationApprovalOutcome
@@ -74,6 +78,7 @@ struct TriggerEditorSheet: View {
         locationAccess: LocationAccess,
         readDisplays: @escaping () -> [DisplayIdentity],
         readNetworkName: @escaping () -> String?,
+        hasInternalBattery: Bool,
         approveApplication: @escaping @MainActor (GroupTrigger.ID, @escaping TriggerApplicationApprover.AdHocConfirmation) async -> TriggerApplicationApprovalOutcome,
         dismiss: @escaping () -> Void
     ) {
@@ -84,6 +89,7 @@ struct TriggerEditorSheet: View {
         self.locationAccess = locationAccess
         self.readDisplays = readDisplays
         self.readNetworkName = readNetworkName
+        self.hasInternalBattery = hasInternalBattery
         self.approveApplication = approveApplication
         self.dismiss = dismiss
         _current = State(initialValue: existing)
@@ -154,6 +160,11 @@ struct TriggerEditorSheet: View {
                 whenOptions(Self.displayChanges)
                 Divider()
                 whenOptions(Self.networkChanges)
+                let power = Self.powerChanges(hasInternalBattery: hasInternalBattery)
+                if !power.isEmpty {
+                    Divider()
+                    whenOptions(power)
+                }
             }
             .labelsHidden()
             .fixedSize()
@@ -165,7 +176,7 @@ struct TriggerEditorSheet: View {
             displaysRow
         case .wifiJoins?, .wifiLeaves?:
             wifiRow
-        case .ethernetConnects?, .ethernetDisconnects?, nil:
+        case .ethernetConnects?, .ethernetDisconnects?, .onBattery?, .onAdapter?, nil:
             EmptyView()
         }
         if case .application = draft.when {
@@ -189,10 +200,23 @@ struct TriggerEditorSheet: View {
         }
     }
 
-    /// The When pop-up's three parts, in `TriggerDraft.When.offered`'s order.
+    /// The When pop-up's parts, in `TriggerDraft.When.offered`'s order; the power source's only on a
+    /// Mac with a built-in battery.
     private static let moments = TriggerDraft.When.offered.filter { $0.change == nil }
     private static let displayChanges = TriggerDraft.When.offered.filter { $0.change?.isAboutDisplays == true }
-    private static let networkChanges = TriggerDraft.When.offered.filter { $0.change?.isAboutDisplays == false }
+    private static let networkChanges = TriggerDraft.When.offered.filter {
+        guard let change = $0.change else { return false }
+        return !change.isAboutDisplays && !change.isAboutPower
+    }
+
+    static func powerChanges(hasInternalBattery: Bool) -> [TriggerDraft.When] {
+        TriggerDraft.When.offered(hasInternalBattery: hasInternalBattery).filter { $0.change?.isAboutPower == true }
+    }
+
+    /// Every event the When pop-up shows on this Mac.
+    static func offeredEvents(hasInternalBattery: Bool) -> [TriggerDraft.When] {
+        moments + displayChanges + networkChanges + powerChanges(hasInternalBattery: hasInternalBattery)
+    }
 
     private func whenOptions(_ options: [TriggerDraft.When]) -> some View {
         ForEach(options, id: \.self) { when in
@@ -676,6 +700,12 @@ struct TriggerEditorSheet: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        if draft.change?.isAboutPower == true {
+            Text(Texts.powerHint)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         if draft.kind == .screenLocks || draft.kind == .screenUnlocks {
             Text(Texts.screenLockNote)
                 .font(.callout)
@@ -790,6 +820,8 @@ struct TriggerEditorSheet: View {
         case .change(.wifiLeaves): return Texts.whenWiFiLeaves
         case .change(.ethernetConnects): return Texts.whenEthernetConnects
         case .change(.ethernetDisconnects): return Texts.whenEthernetDisconnects
+        case .change(.onBattery): return Texts.whenOnBattery
+        case .change(.onAdapter): return Texts.whenOnAdapter
         case .application(.starts): return Texts.applicationOpens
         case .application(.ends): return Texts.applicationCloses
         }

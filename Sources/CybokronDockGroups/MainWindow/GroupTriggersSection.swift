@@ -38,7 +38,7 @@ struct GroupTriggersSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(list) { trigger in
-                TriggerRow(trigger: trigger, triggers: triggers, store: store, onEdit: { editing = TriggerEditing(existing: trigger) })
+                TriggerRow(trigger: trigger, triggers: triggers, store: store, onEdit: { openEditor(trigger) })
             }
             if list.contains(where: { if case .applicationPresence = $0.event { return true }; return false }) {
                 Toggle(Texts.identifiedAppsOnly, isOn: Binding(get: { triggers.monitorIdentifiedAppsOnlyForSession }, set: { triggers.setMonitorIdentifiedAppsOnlyForSession($0) }))
@@ -46,7 +46,7 @@ struct GroupTriggersSection: View {
                 Text(L10n.Triggers.Identity.sectionNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
-                Button(Texts.add) { editing = TriggerEditing(existing: nil) }
+                Button(Texts.add) { openEditor(nil) }
                     .disabled(limitMessage != nil)
                     .help(limitMessage ?? "")
                 Spacer()
@@ -61,6 +61,7 @@ struct GroupTriggersSection: View {
                     locationAccess: triggers.locationAccess,
                     readDisplays: triggers.connectedDisplays,
                     readNetworkName: triggers.currentWiFiNetworkName,
+                    hasInternalBattery: triggers.hasInternalBattery,
                     approveApplication: { await triggers.approveApplication(ofTrigger: $0, confirmAdHoc: $1) }
                 ) { editing = nil }
             }
@@ -84,6 +85,13 @@ struct GroupTriggersSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Opens the editor; the battery is read again first, so the When pop-up offers the power source
+    /// events exactly when this Mac has a built-in battery.
+    private func openEditor(_ existing: GroupTrigger?) {
+        triggers.refreshInternalBattery()
+        editing = TriggerEditing(existing: existing)
     }
 
     /// By event kind (times first, then login, opening, screens, displays, networks), times by the
@@ -163,7 +171,7 @@ struct TriggerRow: View {
             }
             Spacer(minLength: 8)
             if let onEdit {
-                let editable = TriggerDraft(editing: trigger, calendar: .autoupdatingCurrent) != nil
+                let editable = TriggerDraft.canEdit(trigger, hasInternalBattery: triggers.hasInternalBattery, calendar: .autoupdatingCurrent)
                 Button(Texts.edit, action: onEdit)
                     .disabled(!editable)
                     .help(editable ? "" : Texts.cantEdit)

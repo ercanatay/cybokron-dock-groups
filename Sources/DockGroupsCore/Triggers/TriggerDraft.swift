@@ -3,11 +3,13 @@ import Foundation
 /// What the trigger editor shows and changes (triggers spec §3.2): when — a moment (a time, login,
 /// the app opening, the screens waking or sleeping, the screen locking or unlocking) or a change (a display connecting or
 /// disconnecting, a set of displays being connected or no longer, the Mac joining or leaving a
-/// Wi-Fi network, Ethernet connecting or disconnecting) —, the action that event allows (§1.6),
+/// Wi-Fi network, Ethernet connecting or disconnecting, the Mac switching to its battery or a power
+/// adapter) —, the action that event allows (§1.6),
 /// how it runs, At most once a day, how long it waits before its action (0 to 3600 seconds) and,
 /// for a Start on a change's start, Finish when it ends. Show the Popup runs without a notice.
 ///
-/// VPNs aren't offered: macOS doesn't say reliably when one connects (TS-8).
+/// VPNs aren't offered: macOS doesn't say reliably when one connects (TS-8). The power source
+/// events are offered only on a Mac with a built-in battery (`When.offered(hasInternalBattery:)`).
 public struct TriggerDraft: Equatable, Sendable {
     /// Events that happen at a moment.
     public enum Kind: String, CaseIterable, Sendable {
@@ -35,22 +37,30 @@ public struct TriggerDraft: Equatable, Sendable {
         /// A wired connection gets a network; its end is `ethernetDisconnects`.
         case ethernetConnects
         case ethernetDisconnects
+        /// The Mac switches to its battery (`docs/design/power-source-trigger.md`). A power source
+        /// event is only ever a start: the battery's end is the adapter's start.
+        case onBattery
+        /// The Mac switches to a power adapter.
+        case onAdapter
 
         /// The condition it starts or ends.
         public var edge: TriggerEdge {
             switch self {
-            case .displayConnects, .displaysConnected, .wifiJoins, .ethernetConnects: return .starts
+            case .displayConnects, .displaysConnected, .wifiJoins, .ethernetConnects, .onBattery, .onAdapter: return .starts
             case .displayDisconnects, .displaysDisconnected, .wifiLeaves, .ethernetDisconnects: return .ends
             }
         }
 
-        /// Whether it's about the displays (otherwise the network).
+        /// Whether it's about the displays (otherwise the network or the power source).
         public var isAboutDisplays: Bool {
             switch self {
             case .displayConnects, .displayDisconnects, .displaysConnected, .displaysDisconnected: return true
-            case .wifiJoins, .wifiLeaves, .ethernetConnects, .ethernetDisconnects: return false
+            case .wifiJoins, .wifiLeaves, .ethernetConnects, .ethernetDisconnects, .onBattery, .onAdapter: return false
             }
         }
+
+        /// Whether it's about the power source: offered only on a Mac with a built-in battery.
+        public var isAboutPower: Bool { self == .onBattery || self == .onAdapter }
 
         /// Whether it waits for a Wi-Fi network's name (Location access, spec §1.5).
         public var needsLocation: Bool { self == .wifiJoins || self == .wifiLeaves }
@@ -62,10 +72,16 @@ public struct TriggerDraft: Equatable, Sendable {
         case change(Change)
         case application(TriggerEdge)
 
-        /// Every event the editor offers, in the pop-up's order: the moments, the application's
-        /// starts/ends, the displays' changes, the network's changes.
+        /// Every event the editor can offer, in the pop-up's order: the moments, the application's
+        /// starts/ends, the displays' changes, the network's changes, the power source's.
         public static var offered: [When] {
             Kind.allCases.map(When.moment) + [.application(.starts), .application(.ends)] + Change.allCases.map(When.change)
+        }
+
+        /// The events the editor offers on this Mac: without a built-in battery, no power source
+        /// event (`docs/design/power-source-trigger.md` §3.1).
+        public static func offered(hasInternalBattery: Bool) -> [When] {
+            offered.filter { hasInternalBattery || $0.change?.isAboutPower != true }
         }
 
         /// The change, when it's one.
@@ -142,9 +158,11 @@ public struct TriggerDraft: Equatable, Sendable {
             wifiName = network.name
         case .condition(.ethernet, let edge):
             when = .change(edge == .starts ? .ethernetConnects : .ethernetDisconnects)
-        // VPN, power source and unsupported events are not offered by this editor (power source
-        // events come with the editor's next slice).
-        case .condition(.vpn, _), .condition(.powerSource, _), .unsupported:
+        case .condition(.powerSource(let kind), .starts):
+            when = .change(kind == .battery ? .onBattery : .onAdapter)
+        // VPN, a power source's end (it can't run) and unsupported events are not offered by this
+        // editor.
+        case .condition(.vpn, _), .condition(.powerSource, .ends), .unsupported:
             return nil
         case .applicationPresence(let bundleIdentifier, let edge):
             when = .application(edge)
@@ -193,7 +211,17 @@ public struct TriggerDraft: Equatable, Sendable {
         case .displaysConnected, .displaysDisconnected: return .displays(DisplayArrangement(displays: displays))
         case .wifiJoins, .wifiLeaves: return .wifi(WiFiNetworkName(stored: wifiName))
         case .ethernetConnects, .ethernetDisconnects: return .ethernet
+        case .onBattery: return .powerSource(.battery)
+        case .onAdapter: return .powerSource(.adapter)
         }
+    }
+
+    /// Whether the editor can open `trigger` on this Mac: an event it offers here — a power source
+    /// trigger only on a Mac with a built-in battery (§3.3: elsewhere it can be turned off or
+    /// removed only).
+    public static func canEdit(_ trigger: GroupTrigger, hasInternalBattery: Bool, calendar: Calendar) -> Bool {
+        guard let draft = TriggerDraft(editing: trigger, calendar: calendar) else { return false }
+        return When.offered(hasInternalBattery: hasInternalBattery).contains(draft.when)
     }
 
     /// Whether the Wi-Fi network's name can be one: 1 to 32 bytes in UTF-8, no control characters.
