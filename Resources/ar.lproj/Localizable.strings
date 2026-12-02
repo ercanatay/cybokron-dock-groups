@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "وقت اليوم";
 "sessionClock.totals.thisWeek" = "وقت هذا الأسبوع";
 "sessionClock.totals.unknown" = "تعذّر احتساب بعض الوقت.";
+
+"core.trigger.summary.power.battery" = "عند التشغيل على طاقة البطارية";
+"core.trigger.summary.power.adapter" = "عند التوصيل بمحول الطاقة";
+"core.trigger.power.noBattery" = "هذا الـMac لا يحتوي على بطارية: لن يعمل هذا المشغّل هنا.";
+"core.trigger.power.unknown" = "في الانتظار: تعذّرت قراءة مصدر الطاقة.";
+"triggers.editor.event.onBattery" = "عند التشغيل على طاقة البطارية";
+"triggers.editor.event.onAdapter" = "عند التوصيل بمحول الطاقة";
+"triggers.editor.power.hint" = "يعمل عندما ينتقل الـMac بين البطارية ومحول الطاقة ويبقى على هذه الحالة لمدة 30 ثانية. لا يحتاج إلى أي إذن ولا يُنهي التطبيقات أبداً.";
+"switcher.menu.showGroups" = "إظهار المجموعات";
+"settings.switcher.header" = "مبدّل المجموعات";
+"settings.switcher.toggle" = "إظهار المجموعات باستخدام %@";
+"settings.switcher.footer" = "اضغط مع الاستمرار على %1$@ ثم اضغط Tab للتنقل بين مجموعاتك، و⇧Tab للرجوع؛ حرّر المفاتيح لبدء المجموعة، أو أبقِ ⌘ مضغوطاً عند التحرير لفتح كل عناصرها. يعمل في كل التطبيقات دون الحاجة إلى إذن إمكانية الوصول. التطبيق الموجود في المقدمة لا يتلقى %2$@.";
+"settings.switcher.status.on" = "يعمل في كل التطبيقات طالما أن Cybokron Dock Groups قيد التشغيل.";

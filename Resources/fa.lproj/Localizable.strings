@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "زمان امروز";
 "sessionClock.totals.thisWeek" = "زمان این هفته";
 "sessionClock.totals.unknown" = "بخشی از زمان قابل شمارش نبود.";
+
+"core.trigger.summary.power.battery" = "هنگام استفاده از باتری";
+"core.trigger.summary.power.adapter" = "هنگام اتصال به آداپتور برق";
+"core.trigger.power.noBattery" = "این مک باتری ندارد: این محرک اینجا اجرا نمی‌شود.";
+"core.trigger.power.unknown" = "در انتظار: منبع برق قابل خواندن نیست.";
+"triggers.editor.event.onBattery" = "هنگام استفاده از باتری";
+"triggers.editor.event.onAdapter" = "هنگام اتصال به آداپتور برق";
+"triggers.editor.power.hint" = "وقتی مک بین باتری و آداپتور برق جابه‌جا شود و ۳۰ ثانیه در همان حالت بماند اجرا می‌شود. نیازی به مجوز ندارد و هرگز برنامه‌ها را نمی‌بندد.";
+"switcher.menu.showGroups" = "نمایش گروه‌ها";
+"settings.switcher.header" = "تعویض‌گر گروه";
+"settings.switcher.toggle" = "نمایش گروه‌ها با %@";
+"settings.switcher.footer" = "%1$@ را نگه دارید و Tab را بزنید تا میان گروه‌ها جابه‌جا شوید؛ ⇧Tab برای بازگشت. با رها کردن، گروه شروع می‌شود؛ یا با نگه داشتن ⌘ هنگام رها کردن، همه موارد آن باز می‌شوند. در همه برنامه‌ها بدون دسترسی Accessibility کار می‌کند. برنامه‌ای که جلوی صفحه است %2$@ را دریافت نمی‌کند.";
+"settings.switcher.status.on" = "تا زمانی که Cybokron Dock Groups در حال اجراست، در همه برنامه‌ها کار می‌کند.";

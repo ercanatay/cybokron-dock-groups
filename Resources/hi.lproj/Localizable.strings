@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "आज का समय";
 "sessionClock.totals.thisWeek" = "इस सप्ताह का समय";
 "sessionClock.totals.unknown" = "कुछ समय गिना नहीं जा सका।";
+
+"core.trigger.summary.power.battery" = "बैटरी पावर पर होने पर";
+"core.trigger.summary.power.adapter" = "पावर एडैप्टर पर होने पर";
+"core.trigger.power.noBattery" = "इस Mac में बैटरी नहीं है: यह ट्रिगर यहाँ नहीं चलेगा।";
+"core.trigger.power.unknown" = "प्रतीक्षा: पावर स्रोत पढ़ा नहीं जा सकता।";
+"triggers.editor.event.onBattery" = "बैटरी पावर पर होने पर";
+"triggers.editor.event.onAdapter" = "पावर एडैप्टर पर होने पर";
+"triggers.editor.power.hint" = "जब Mac बैटरी और पावर एडैप्टर के बीच बदलता है और 30 सेकंड तक उसी स्थिति में रहता है, तब चलता है। इसके लिए कोई अनुमति नहीं चाहिए और यह कभी ऐप बंद नहीं करता।";
+"switcher.menu.showGroups" = "समूह दिखाएँ";
+"settings.switcher.header" = "समूह स्विचर";
+"settings.switcher.toggle" = "%@ के साथ समूह दिखाएँ";
+"settings.switcher.footer" = "अपने समूहों में जाने के लिए %1$@ दबाए रखें और Tab दबाएँ, वापस जाने के लिए ⇧Tab; समूह शुरू करने के लिए छोड़ें, या उसके सभी आइटम खोलने के लिए छोड़ते समय ⌘ दबाए रखें। बिना Accessibility एक्सेस के हर ऐप में काम करता है। सबसे आगे वाला ऐप %2$@ प्राप्त नहीं करता।";
+"settings.switcher.status.on" = "जब Cybokron Dock Groups चल रहा हो, तब हर ऐप में काम करता है।";
