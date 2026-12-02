@@ -1833,7 +1833,7 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `sessionClock.totals.thisWeek` | Time This Week |
 | `sessionClock.totals.unknown` | Some time couldn't be counted. |
 
-## Group switcher: the menu bar menu's Show Groups, Settings → Shortcuts & Siri → Group Switcher and its status line (English only for now)
+## Group switcher: the menu bar menu's Show Groups, Settings → Shortcuts & Siri → Group Switcher and its status line
 
 | Key | English |
 | --- | --- |
@@ -1843,7 +1843,7 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `settings.switcher.footer` | Hold %1$@ and press Tab to go through your groups, ⇧Tab to go back; release to start the group, or hold ⌘ as you release to open all of its items. Works in every app without Accessibility access. The app in front doesn't receive %2$@. |
 | `settings.switcher.status.on` | Works in every app while Cybokron Dock Groups is running. |
 
-## Power source trigger: the editor's events and hint, the rows' summaries and statuses (English only for now)
+## Power source trigger: the editor's events and hint, the rows' summaries and statuses
 
 | Key | English |
 | --- | --- |
