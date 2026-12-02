@@ -276,7 +276,6 @@ struct WidgetLinkTests {
         }
         #expect(control.contains("LocalizedStringResource(\"widget.control.group\", defaultValue: \"Group\", table: \"Widget\")"))
         #expect(control.contains("LocalizedStringResource(\"widget.control.displayName\", defaultValue: \"Start Group\", table: \"Widget\")"))
-        // No widget strings table yet: the translations come with slice 3.
-        #expect(!FileManager.default.fileExists(atPath: Self.root.appending(path: "Resources/en.lproj/Widget.strings").path))
+        #expect(FileManager.default.fileExists(atPath: Self.root.appending(path: "Resources/en.lproj/Widget.strings").path))
     }
 }

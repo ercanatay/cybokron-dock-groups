@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "开始分组或显示其弹出菜单。";
+"widget.current" = "当前";
+"widget.openApp" = "打开 Dock Groups";
+"widget.noGroups" = "尚无分组";
+"widget.start" = "开始";
+"widget.more" = "+%ld 个更多";
+"widget.control.chooseGroup" = "选择分组";
+"widget.control.displayName" = "开始分组";
+"widget.control.description" = "开始你选择的分组。";
+"widget.control.group" = "分组";

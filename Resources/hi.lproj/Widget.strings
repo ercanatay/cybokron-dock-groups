@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "समूह शुरू करें या उसका पॉपअप दिखाएँ।";
+"widget.current" = "वर्तमान";
+"widget.openApp" = "Dock Groups खोलें";
+"widget.noGroups" = "अभी कोई समूह नहीं है";
+"widget.start" = "शुरू करें";
+"widget.more" = "+%ld और";
+"widget.control.chooseGroup" = "एक समूह चुनें";
+"widget.control.displayName" = "समूह शुरू करें";
+"widget.control.description" = "आपके चुने हुए समूह को शुरू करता है।";
+"widget.control.group" = "समूह";

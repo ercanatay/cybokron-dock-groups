@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Qrupu başladın və ya onun açılan pəncərəsini göstərin.";
+"widget.current" = "Cari";
+"widget.openApp" = "Dock Groups-u aç";
+"widget.noGroups" = "Hələ qrup yoxdur";
+"widget.start" = "Başlat";
+"widget.more" = "+%ld daha";
+"widget.control.chooseGroup" = "Qrup seçin";
+"widget.control.displayName" = "Qrupu başlat";
+"widget.control.description" = "Seçdiyiniz qrupu başladır.";
+"widget.control.group" = "Qrup";

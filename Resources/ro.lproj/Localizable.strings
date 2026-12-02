@@ -1321,3 +1321,5 @@
 "settings.switcher.toggle" = "Arată grupurile cu %@";
 "settings.switcher.footer" = "Ține apăsat %1$@ și apasă Tab ca să parcurgi grupurile, ⇧Tab ca să te întorci; eliberează pentru a porni grupul sau ține ⌘ în timp ce eliberezi ca să deschizi toate elementele lui. Funcționează în orice aplicație, fără acces la Accesibilitate. Aplicația din față nu primește %2$@.";
 "settings.switcher.status.on" = "Funcționează în orice aplicație cât timp Cybokron Dock Groups rulează.";
+"settings.widgets.share" = "Afișează grupurile în widgeturi";
+"settings.widgets.share.footer" = "Widgeturile și Centrul de control afișează numele și emoji-urile grupurilor tale dintr-un fișier de pe acest Mac. Dezactivează pentru a-l elimina.";

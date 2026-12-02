@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Mulai grup atau tampilkan popup-nya.";
+"widget.current" = "Saat ini";
+"widget.openApp" = "Buka Dock Groups";
+"widget.noGroups" = "Belum ada grup";
+"widget.start" = "Mulai";
+"widget.more" = "+%ld lainnya";
+"widget.control.chooseGroup" = "Pilih grup";
+"widget.control.displayName" = "Mulai Grup";
+"widget.control.description" = "Memulai grup yang Anda pilih.";
+"widget.control.group" = "Grup";

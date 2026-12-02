@@ -250,6 +250,14 @@ build_widget_extension() {
     fi
     mkdir -p "$APP/Contents/PlugIns"
     ditto "$built" "$WIDGET"
+    # The `Widget` string table resolves in the extension's own bundle: make sure every language's
+    # Widget.strings is in the .appex (Xcode's resources phase copies them; this adds what's missing).
+    for lproj in "$ROOT"/Resources/*.lproj; do
+        [[ -f "$lproj/Widget.strings" ]] || continue
+        mkdir -p "$WIDGET/Contents/Resources/$(basename "$lproj")"
+        cp "$lproj/Widget.strings" "$WIDGET/Contents/Resources/$(basename "$lproj")/Widget.strings"
+        plutil -lint "$WIDGET/Contents/Resources/$(basename "$lproj")/Widget.strings" >/dev/null
+    done
     echo "Widget extension: $WIDGET"
     echo "Widget App Intents metadata: $WIDGET/Contents/Resources/Metadata.appintents"
 }

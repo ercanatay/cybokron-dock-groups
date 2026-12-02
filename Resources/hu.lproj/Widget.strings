@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Csoport indítása vagy felugró ablakának megjelenítése.";
+"widget.current" = "Jelenlegi";
+"widget.openApp" = "Dock Groups megnyitása";
+"widget.noGroups" = "Még nincs csoport";
+"widget.start" = "Kezdés";
+"widget.more" = "+%ld további";
+"widget.control.chooseGroup" = "Válassz csoportot";
+"widget.control.displayName" = "Csoport indítása";
+"widget.control.description" = "A kiválasztott csoportot indítja el.";
+"widget.control.group" = "Csoport";

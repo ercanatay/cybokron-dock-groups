@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "بدء مجموعة أو عرض نافذتها المنبثقة.";
+"widget.current" = "الحالي";
+"widget.openApp" = "فتح Dock Groups";
+"widget.noGroups" = "لا توجد مجموعات بعد";
+"widget.start" = "بدء";
+"widget.more" = "+%ld إضافية";
+"widget.control.chooseGroup" = "اختر مجموعة";
+"widget.control.displayName" = "بدء المجموعة";
+"widget.control.description" = "يبدأ المجموعة التي تختارها.";
+"widget.control.group" = "المجموعة";

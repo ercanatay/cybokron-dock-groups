@@ -1,0 +1,11 @@
+"widget.displayName" = "Dock Groups";
+"widget.description" = "Spustí skupinu nebo zobrazí její nabídku.";
+"widget.current" = "Aktuální";
+"widget.openApp" = "Otevřít Dock Groups";
+"widget.noGroups" = "Zatím žádné skupiny";
+"widget.start" = "Spustit";
+"widget.more" = "+%ld dalších";
+"widget.control.chooseGroup" = "Vyberte skupinu";
+"widget.control.displayName" = "Spustit skupinu";
+"widget.control.description" = "Spustí vybranou skupinu.";
+"widget.control.group" = "Skupina";

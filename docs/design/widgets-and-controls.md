@@ -1,7 +1,21 @@
 # Design: Widgets and Control Center controls (0.24.0)
 
-- **Status:** draft for review. Nothing here is built. Slice 0 (§5) is a GO/NO-GO spike: if it
-  fails, 0.24.0 stops and 0.25.0 (share one group + Raycast/Alfred) moves up.
+- **Status:** implemented in slices 1–3 (0.24.0). Where the text below says "to verify" or
+  describes a draft choice, the implementation notes at the end of this section list what the code
+  does. The spike (§5) passed; the original plan said: slice 0 is a GO/NO-GO spike — if it fails,
+  0.24.0 stops and 0.25.0 (share one group + Raycast/Alfred) moves up.
+
+  **As built (corrections to the draft):**
+  - A row opens the group's popup (`open/<uuid>`); the **Start** pill starts it (`start/<uuid>`).
+    There is no `popup/` command: popups are `open/`.
+  - The timeline never refreshes by itself (`.never`); the app reloads widgets and controls after
+    each snapshot write (`WidgetCenter.reloadAllTimelines()`, `ControlCenter.reloadAllControls()`
+    on macOS 26+). The 24 h stale rule is evaluated when the widget is rendered after a reload, not
+    by a scheduled timeline entry.
+  - Ad hoc builds don't use the app group (no `application-groups` entitlement), so the widget there
+    can read no snapshot and shows "Open Dock Groups".
+  - The `Widget` string table lives in `Resources/<lproj>/Widget.strings` and is copied into the
+    `.appex` (`project.yml`, `build-app.sh`); `LocalizationTests` check all 26 languages.
 - **Baseline:** `main` at `72243dd` (version 0.23.0, `project.yml` `MARKETING_VERSION: "0.23.0"`,
   `BUILD_NUMBER 2300`), 2900 `@Test` occurrences under `Tests/`, 1230 `en.lproj` keys, 26 `*.lproj`
   folders, `LocalizationTests.awaitingTranslation` empty.
@@ -111,8 +125,8 @@ atomically (temp file + rename) by the main app only; the extension only reads.
 - Only the main app writes. Standalone group apps (`AgentInstaller`, ad hoc signed copies of the
   main executable without entitlements) and the CLI never write; the writer is wired in
   `AppDelegate`, not in `AgentAppDelegate`, and checks the role at start.
-- Widget timeline: the provider returns one entry from the snapshot with
-  `.after(writtenAt + 24 h)`, so the widget flips to its stale state (§7) without the app.
+- Widget timeline: the provider returns one entry from the snapshot with policy `.never` (as built;
+  the draft used `.after(writtenAt + 24 h)`). Refreshes come from the app's reloads.
 - Reload budget: whether reloads from a menu bar (`LSUIElement`) app count against WidgetKit's
   budget is **to verify**; write-only-on-change plus the 1 s debounce keep reloads to user actions.
 
