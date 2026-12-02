@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1231 keys.
+1233 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -1855,3 +1855,10 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | `core.trigger.summary.power.adapter` | When on the power adapter |
 | `core.trigger.power.noBattery` | This Mac has no battery: this trigger doesn't run here. |
 | `core.trigger.power.unknown` | Waiting: the power source can't be read. |
+
+## Settings → Popup: Show Groups in Widgets (English only for now)
+
+| Key | English |
+| --- | --- |
+| `settings.widgets.share` | Show Groups in Widgets |
+| `settings.widgets.share.footer` | Widgets show your group names and emoji from a file on this Mac. Turn off to remove it. |

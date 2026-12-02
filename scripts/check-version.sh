@@ -12,7 +12,8 @@
 #   scripts/check-version.sh                         → checks this checkout
 #   GITHUB_REF_NAME=v0.6.1 scripts/check-version.sh  → also checks the tag
 #   scripts/check-version.sh <root>                  → checks the checkout at <root>
-#   APP_PATH=<app> scripts/check-version.sh          → also checks a built app's Info.plist
+#   APP_PATH=<app> scripts/check-version.sh          → also checks a built app's Info.plist and its
+#                                                      widget extension's
 set -euo pipefail
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -111,6 +112,15 @@ if [[ -n "${APP_PATH:-}" ]]; then
     echo "CFBundleVersion: $app_build"
     [[ "$app_version" == "$VERSION" ]] || fail "$APP_PATH: CFBundleShortVersionString is $app_version, expected $VERSION"
     [[ "$app_build" == "$BUILD" ]] || fail "$APP_PATH: CFBundleVersion is $app_build, expected $BUILD"
+  fi
+  # The widget extension, when built, must carry the app's version and build number too.
+  WIDGET_PLIST="$APP_PATH/Contents/PlugIns/CybokronDockGroupsWidget.appex/Contents/Info.plist"
+  if [[ -f "$WIDGET_PLIST" ]]; then
+    widget_version="$(plutil -extract CFBundleShortVersionString raw "$WIDGET_PLIST" 2>/dev/null || true)"
+    widget_build="$(plutil -extract CFBundleVersion raw "$WIDGET_PLIST" 2>/dev/null || true)"
+    echo "Widget extension: $widget_version ($widget_build)"
+    [[ "$widget_version" == "$VERSION" ]] || fail "widget extension: CFBundleShortVersionString is $widget_version, expected $VERSION"
+    [[ "$widget_build" == "$BUILD" ]] || fail "widget extension: CFBundleVersion is $widget_build, expected $BUILD"
   fi
 fi
 

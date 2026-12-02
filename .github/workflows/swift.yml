@@ -1,5 +1,6 @@
 # CI for Cybokron Dock Groups (macOS 14+ menu bar app, Swift 6 tools / Swift 5 language mode).
-# Runs on macos-26 runners (Xcode 26+ toolchain). Runs the DockGroupsCore unit tests with SwiftPM and Xcode, and builds the ad hoc signed .app.
+# Runs on macos-26 runners (Xcode 26+ toolchain). Runs the DockGroupsCore unit tests with SwiftPM and Xcode, and builds the ad hoc signed .app
+# (SwiftPM for the app and CLI, xcodebuild for the embedded widget extension).
 # For v* tags, the release job builds a DMG for a draft release. With the repository variable
 # NOTARIZE_ENABLED=true the app and then the DMG are Developer ID signed, notarized and stapled;
 # otherwise the app is signed ad hoc and the DMG isn't signed.
@@ -58,7 +59,9 @@ jobs:
 
       - name: Verify code signatures
         # Strict deep verification, no entitlements on the embedded CLI (inside-out signing, no
-        # --deep), the app's own entitlements intact. This build is ad hoc, so no spctl here.
+        # --deep), the widget extension present in Contents/PlugIns with both architectures and
+        # sandboxed with the app group only, the app's own entitlements (and the app group) intact.
+        # This build is ad hoc, so no spctl here.
         run: scripts/check-signature.sh "build/release/Cybokron Dock Groups.app"
 
       - name: Verify App Intents metadata
@@ -67,7 +70,8 @@ jobs:
             || { echo "::error::App Intents metadata is missing or empty"; exit 1; }
 
       - name: Check the app's version and build number
-        # CFBundleVersion must be major * 10000 + minor * 100 + patch (0.6.4 → 604).
+        # CFBundleVersion must be major * 10000 + minor * 100 + patch (0.6.4 → 604); the widget
+        # extension must carry the same version and build number.
         env:
           APP_PATH: build/release/Cybokron Dock Groups.app
         run: |
@@ -212,7 +216,8 @@ jobs:
           echo "APP=build/release/Cybokron Dock Groups.app" >> "$GITHUB_ENV"
 
       - name: Verify code signatures
-        # As in the swiftpm job; Gatekeeper (spctl) is checked after notarization below.
+        # As in the swiftpm job (a release without the widget extension fails here); Gatekeeper
+        # (spctl) is checked after notarization below.
         run: scripts/check-signature.sh "$APP"
 
       - name: Verify App Intents metadata

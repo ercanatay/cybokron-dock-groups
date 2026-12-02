@@ -14,6 +14,14 @@
 # Metadata.appintents) through which Siri, Spotlight and the Shortcuts app find the app's actions,
 # as Xcode's ExtractAppIntentsMetadata step does. The Command Line Tools lack that tool; their
 # builds work, just without the actions in Shortcuts.
+#
+# With Xcode installed it also builds the widget extension (SwiftPM can't build app extensions):
+# `xcodebuild -target CybokronDockGroupsWidget` from the XcodeGen project, unsigned, copied to
+# Contents/PlugIns/CybokronDockGroupsWidget.appex. Command Line Tools builds leave it out (the app
+# works without widgets); a release build signed with CODESIGN_IDENTITY fails without it.
+#
+# Signing is inside-out, never `codesign --deep`: the CLI (no entitlements), then the widget
+# extension (its own sandbox + app group entitlements), then the app (its entitlements).
 set -euo pipefail
 
 CONFIGURATION="${1:-debug}"
@@ -199,11 +207,58 @@ elif [[ -z "$APPINTENTS_PROCESSOR" ]]; then
     echo "note: appintentsmetadataprocessor needs Xcode; Siri and Shortcuts won't list this build's actions." >&2
 fi
 
+WIDGET_NAME="CybokronDockGroupsWidget"
+WIDGET="$APP/Contents/PlugIns/$WIDGET_NAME.appex"
+WIDGET_ENTITLEMENTS="$ROOT/Resources/$WIDGET_NAME.entitlements"
+xcode_available() {
+    local developer
+    developer="$(xcode-select -p 2>/dev/null || true)"
+    [[ -n "$developer" && "$developer" != *CommandLineTools* ]] && xcodebuild -version >/dev/null 2>&1
+}
+build_widget_extension() {
+    local xcode_configuration archs products log built
+    case "$CONFIGURATION" in
+        debug) xcode_configuration=Debug ;;
+        release) xcode_configuration=Release ;;
+    esac
+    if [[ "${UNIVERSAL:-0}" == 1 ]]; then
+        archs="arm64 x86_64"
+    else
+        archs="$(uname -m)"
+    fi
+    products="$WORK_DIR/xcbuild"
+    log="$WORK_DIR/xcodebuild-widget.log"
+    # Unsigned: it is signed below with its own entitlements, before the app.
+    if ! xcodebuild -project "$ROOT/CybokronDockGroups.xcodeproj" -target "$WIDGET_NAME" \
+        -configuration "$xcode_configuration" ARCHS="$archs" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+        SYMROOT="$products" OBJROOT="$products/obj" build > "$log" 2>&1; then
+        tail -n 60 "$log" >&2
+        echo "error: xcodebuild couldn't build the widget extension ($WIDGET_NAME)" >&2
+        exit 1
+    fi
+    built="$products/$xcode_configuration/$WIDGET_NAME.appex"
+    if [[ ! -f "$built/Contents/MacOS/$WIDGET_NAME" ]]; then
+        echo "error: xcodebuild produced no $WIDGET_NAME.appex with an executable" >&2
+        exit 1
+    fi
+    mkdir -p "$APP/Contents/PlugIns"
+    ditto "$built" "$WIDGET"
+    echo "Widget extension: $WIDGET"
+}
+if xcode_available; then
+    build_widget_extension
+elif [[ "$CONFIGURATION" == release && -n "${CODESIGN_IDENTITY:-}" ]]; then
+    echo "error: a signed release build needs Xcode for the widget extension ($WIDGET_NAME)" >&2
+    exit 1
+else
+    echo "note: the widget extension needs Xcode; this build has no widgets." >&2
+fi
+
 ENTITLEMENTS="$ROOT/Resources/CybokronDockGroups.entitlements"
 # Signing goes inside-out and never uses `codesign --deep`: --deep would re-sign every nested
-# executable with the app's entitlements (giving the CLI the location entitlement, and dropping a
-# future widget extension's sandbox). Each nested executable is signed first with its own
-# entitlements, then the outer bundle with the app's.
+# executable with the app's entitlements (giving the CLI the location entitlement, and dropping the
+# widget extension's sandbox). Each nested executable is signed first with its own entitlements,
+# then the outer bundle with the app's.
 if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
     # Release builds: Developer ID signature with the hardened runtime and a secure timestamp, as
     # notarization requires.
@@ -211,20 +266,47 @@ if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
 else
     SIGN_ARGS=(--force --sign - --options runtime --timestamp=none)
 fi
-# Only the CLI may be nested code today; anything else (e.g. a Contents/PlugIns/*.appex) needs a
-# signing step with its own entitlements here, before the app is signed.
+# Only the CLI and the widget extension may be nested code; anything else needs a signing step
+# with its own entitlements here, before the app is signed. The extension itself holds nothing but
+# its executable (it links its code statically), so signing it signs all of it.
 while IFS= read -r -d '' nested; do
-    if [[ "$nested" != "$CLI" && "$nested" != "$APP/Contents/MacOS/$APP_NAME" ]]; then
+    if [[ "$nested" != "$CLI" && "$nested" != "$APP/Contents/MacOS/$APP_NAME" && "$nested" != "$WIDGET" ]]; then
         echo "error: unexpected nested code $nested; add an inside-out signing step for it" >&2
         exit 1
     fi
 done < <(find "$APP/Contents/MacOS" "$APP/Contents/PlugIns" "$APP/Contents/Frameworks" \
-    "$APP/Contents/Library" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
+    "$APP/Contents/Library" "$APP/Contents/XPCServices" "$APP/Contents/Helpers" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
+if [[ -d "$WIDGET" ]]; then
+    while IFS= read -r -d '' nested; do
+        if [[ "$nested" != "$WIDGET/Contents/MacOS/$WIDGET_NAME" ]]; then
+            echo "error: unexpected nested code $nested in the widget extension; add an inside-out signing step for it" >&2
+            exit 1
+        fi
+    done < <(find "$WIDGET/Contents/MacOS" "$WIDGET/Contents/PlugIns" "$WIDGET/Contents/Frameworks" \
+        "$WIDGET/Contents/Library" "$WIDGET/Contents/XPCServices" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
+fi
 # 1. The CLI: no entitlements.
 codesign "${SIGN_ARGS[@]}" "$CLI"
-# 2. The app bundle, last, with the app's entitlements and without --deep.
+# 2. The widget extension: sandboxed, with the app group and nothing else.
+if [[ -d "$WIDGET" ]]; then
+    codesign "${SIGN_ARGS[@]}" --entitlements "$WIDGET_ENTITLEMENTS" "$WIDGET"
+fi
+# 3. The app bundle, last, with the app's entitlements and without --deep.
 codesign "${SIGN_ARGS[@]}" --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --strict "$CLI"
+if [[ -d "$WIDGET" ]]; then
+    # Fails for an extension left unsigned.
+    codesign --verify --strict "$WIDGET"
+    if ! codesign -d --entitlements - "$WIDGET" 2>/dev/null | grep -q 'com.apple.security.app-sandbox'; then
+        echo "error: $WIDGET isn't sandboxed:" >&2
+        codesign -d --entitlements - "$WIDGET" >&2
+        exit 1
+    fi
+    if [[ "$(lipo -archs "$WIDGET/Contents/MacOS/$WIDGET_NAME")" != "$(lipo -archs "$APP/Contents/MacOS/$APP_NAME")" ]]; then
+        echo "error: the widget extension's architectures differ from the app's" >&2
+        exit 1
+    fi
+fi
 codesign --verify --deep --strict "$APP"
 # The CLI must carry no entitlements of its own (in particular not the app's location one).
 if codesign -d --entitlements - "$CLI" 2>/dev/null | grep -q '<key>\|\[Key\]'; then

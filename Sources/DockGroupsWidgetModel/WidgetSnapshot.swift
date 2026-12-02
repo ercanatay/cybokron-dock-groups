@@ -4,8 +4,10 @@ import Foundation
 /// active groups' identifiers, names and emoji in list order, which one is current and how many
 /// there are. Never times, history, items, apps, paths or anything else.
 ///
-/// Written by the main app only (`WidgetSnapshotWriter`) to `widget-snapshot.json` in the app group
-/// container; read through `WidgetSnapshotReader`, which fails closed (§7).
+/// Written by the main app only (`WidgetSnapshotWriter` in DockGroupsCore, which also builds a
+/// snapshot from the groups) to `widget-snapshot.json` in the app group container; read through
+/// `WidgetSnapshotReader`, which fails closed (§7). This module is Foundation only and safe for
+/// the widget extension, which links it and nothing else of the app.
 public struct WidgetSnapshot: Equatable, Sendable {
     public static let currentFormatVersion = 1
     /// The most groups a snapshot lists; `totalGroups` keeps the true count.
@@ -51,21 +53,6 @@ public struct WidgetSnapshot: Equatable, Sendable {
         self.activeGroupID = activeGroupID
         self.groups = Array(groups.prefix(Self.maximumGroupCount))
         self.totalGroups = max(totalGroups, self.groups.count)
-    }
-
-    /// The snapshot of the active groups `groups` (in list order), with `activeGroupID` current
-    /// when it's one of them. Names are cut to `maximumNameLength` characters and emoji to one
-    /// grapheme cluster.
-    public init(groups: [DockGroup], activeGroupID: UUID?, writtenAt: Date) {
-        let listed = groups.prefix(Self.maximumGroupCount).map { group in
-            Group(
-                id: group.id,
-                name: String(group.name.prefix(Self.maximumNameLength)),
-                emoji: group.emoji.first.map(String.init)
-            )
-        }
-        let active = activeGroupID.flatMap { id in groups.contains { $0.id == id } ? id : nil }
-        self.init(writtenAt: writtenAt, activeGroupID: active, groups: listed, totalGroups: groups.count)
     }
 
     public var content: Content {
@@ -213,5 +200,12 @@ public enum WidgetSnapshotReader {
             totalGroups: max(document.totalGroups ?? 0, 0)
         )
         return .usable(snapshot)
+    }
+}
+
+private extension KeyedDecodingContainer {
+    /// An optional value, treating a missing *or unreadable* one as absent.
+    func decodeLeniently<T: Decodable>(_ type: T.Type, forKey key: Key) -> T? {
+        try? decodeIfPresent(type, forKey: key)
     }
 }

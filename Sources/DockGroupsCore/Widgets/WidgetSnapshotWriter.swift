@@ -1,46 +1,7 @@
 import Combine
+import DockGroupsWidgetModel
 import Foundation
 import OSLog
-import Security
-
-/// Where the widget snapshot lives: `widget-snapshot.json` in the app group container
-/// (design widgets-and-controls.md §2.2, W5).
-public enum WidgetSnapshotLocation {
-    /// The team-prefixed macOS app group (W5, settled by the spike).
-    public static let appGroupIdentifier = "GJ3Y762WQ9.com.cybokron.dockgroups"
-    public static let fileName = "widget-snapshot.json"
-    static let applicationGroupsEntitlement = "com.apple.security.application-groups"
-
-    /// The file's location in the container `containerURL` gives for the group; `nil` — nothing
-    /// is written — when the process isn't entitled to the group (`isEntitled`) or there's no
-    /// container. The entitlement is checked first so that a build without it never touches
-    /// another app group's folder (which macOS may guard with a prompt).
-    public static func fileURL(
-        isEntitled: (String) -> Bool,
-        containerURL: (String) -> URL?
-    ) -> URL? {
-        guard isEntitled(appGroupIdentifier), let container = containerURL(appGroupIdentifier) else { return nil }
-        return container.appending(path: fileName, directoryHint: .notDirectory)
-    }
-
-    /// The file's location for this process: its own code signature must list the group.
-    public static func current() -> URL? {
-        fileURL(
-            isEntitled: processHasAppGroup,
-            containerURL: { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
-        )
-    }
-
-    /// Whether this process's signature carries `com.apple.security.application-groups` with
-    /// `identifier`.
-    static func processHasAppGroup(_ identifier: String) -> Bool {
-        guard let task = SecTaskCreateFromSelf(nil),
-              let value = SecTaskCopyValueForEntitlement(task, applicationGroupsEntitlement as CFString, nil),
-              let groups = value as? [String]
-        else { return false }
-        return groups.contains(identifier)
-    }
-}
 
 /// Waits on `ContinuousClock`, which keeps counting while the Mac sleeps: the widget's 24-hour
 /// limit is wall time, so the six-hour refresh must be too (a wait that passed during sleep fires
@@ -73,6 +34,8 @@ public struct ContinuousClockScheduler: SessionClockScheduling {
 /// - At launch (`start`) and quit (`stop`) the snapshot is written with no current group: the
 ///   current group is memory only in the app.
 /// - With "Show Groups in Widgets" off the file is deleted and nothing is written.
+/// - After every successful write, and after removing a file (so a widget stops showing names
+///   that are gone), `filesChanged` asks the widgets to reload.
 /// - Without a container (`fileURL` `nil`) nothing is ever written.
 /// - A snapshot larger than `WidgetSnapshot.maximumFileSize` isn't written; an older file is
 ///   removed so the widget doesn't keep showing it. Problems are logged by code only.
@@ -111,6 +74,7 @@ public final class WidgetSnapshotWriter {
 
     private let scheduler: SessionClockScheduling
     private let now: @MainActor () -> Date
+    private let filesChanged: @MainActor () -> Void
     private let logger = Logger(subsystem: "com.cybokron.dockgroups", category: "Widgets")
     private var isEnabled = true
     private var isRunning = false
@@ -126,11 +90,14 @@ public final class WidgetSnapshotWriter {
     ///     container.
     ///   - scheduler: The debounce and heartbeat waits; tests pass their own.
     ///   - now: The wall clock for `writtenAt`.
+    ///   - filesChanged: Called after the file was written or removed; the app reloads the
+    ///     widgets' timelines (`WidgetCenter.shared.reloadAllTimelines()`).
     public init?(
         bundleIdentifier: String?,
         fileURL: URL?,
         scheduler: SessionClockScheduling = ContinuousClockScheduler(),
-        now: @escaping @MainActor () -> Date = { Date() }
+        now: @escaping @MainActor () -> Date = { Date() },
+        filesChanged: @escaping @MainActor () -> Void = {}
     ) {
         guard let bundleIdentifier,
               bundleIdentifier.caseInsensitiveCompare(Self.mainAppBundleIdentifier) == .orderedSame
@@ -138,6 +105,7 @@ public final class WidgetSnapshotWriter {
         self.fileURL = fileURL
         self.scheduler = scheduler
         self.now = now
+        self.filesChanged = filesChanged
     }
 
     public var status: Status {
@@ -230,6 +198,7 @@ public final class WidgetSnapshotWriter {
         }
         lastWritten = snapshot.content
         lastProblem = nil
+        filesChanged()
         if isRunning {
             scheduleHeartbeat()
         }
@@ -250,7 +219,9 @@ public final class WidgetSnapshotWriter {
             try FileManager.default.removeItem(at: fileURL)
         } catch {
             report(.removeFailed)
+            return
         }
+        filesChanged()
     }
 
     private func report(_ problem: Problem) {
