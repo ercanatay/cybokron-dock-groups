@@ -56,6 +56,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let showMainWindow: () -> Void
         /// New Group from Open Apps…
         let captureNewGroup: () -> Void
+        /// The group switcher, in click mode (docs/design/group-switcher.md §3.3).
+        let showGroupSwitcher: () -> Void
         /// The triggers' part of the menu; `nil` when there are no triggers.
         let triggerMenu: () -> TriggerMenu?
         let pauseTriggers: (TriggerPauseLength) -> Void
@@ -162,6 +164,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 menu.addItem(startItem(for: group))
             }
         }
+        menu.addItem(groupSwitcherItem())
         addMostUsedSection()
         addSuggestionsSection()
 
@@ -430,6 +433,20 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         item.isAlternate = true
         item.toolTip = SwitchingOffer.start(group, current: actions.currentGroupID().flatMap(store.group(withID:))).help
         return item
+    }
+
+    /// Opens the group switcher; disabled without groups. Titled with the menu's existing "Groups"
+    /// until the switcher's own texts are translated (docs/design/group-switcher.md §8).
+    private func groupSwitcherItem() -> NSMenuItem {
+        let item = NSMenuItem(title: L10n.MenuBar.groupsHeader, action: #selector(showGroupSwitcher(_:)), keyEquivalent: "")
+        item.target = self
+        item.image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: nil)
+        item.isEnabled = !store.groups.isEmpty
+        return item
+    }
+
+    @objc private func showGroupSwitcher(_ sender: NSMenuItem) {
+        actions.showGroupSwitcher()
     }
 
     private func group(for sender: NSMenuItem) -> DockGroup? {
