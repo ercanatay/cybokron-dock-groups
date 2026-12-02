@@ -197,7 +197,7 @@ public final class GroupTerminator {
                 quit.append(app)
             } else {
                 refused.append(app)
-                logger.error("Close All (\(mode.rawValue, privacy: .public)) in group \(group.id, privacy: .public): \(app.bundleIdentifier, privacy: .public) refused")
+                logger.error("Close All (\(mode.rawValue, privacy: .public)) in group \(group.id, privacy: .public): \(app.bundleIdentifier, privacy: .private) refused")
             }
         }
         logger.debug("Close All (\(mode.rawValue, privacy: .public)) in group \(group.id, privacy: .public): \(quit.count) quit, \(refused.count) refused, \(kept.count) protected")
@@ -218,7 +218,7 @@ public final class GroupTerminator {
                 hidden.append(app)
             } else {
                 refused.append(app)
-                logger.error("Hide All in group \(group.id, privacy: .public): \(app.bundleIdentifier, privacy: .public) refused")
+                logger.error("Hide All in group \(group.id, privacy: .public): \(app.bundleIdentifier, privacy: .private) refused")
             }
         }
         logger.debug("Hide All in group \(group.id, privacy: .public): \(hidden.count) hidden, \(refused.count) refused")
@@ -248,10 +248,10 @@ public final class GroupTerminator {
                 hidden.append(entry.app)
             } else if stillVisible.contains(where: \.isHideable) {
                 refused.append(entry.app)
-                logger.error("Hide All in group \(group.id, privacy: .public): \(entry.app.bundleIdentifier, privacy: .public) refused")
+                logger.error("Hide All in group \(group.id, privacy: .public): \(entry.app.bundleIdentifier, privacy: .private) refused")
             } else {
                 unhideable.append(entry.app)
-                logger.notice("Hide All in group \(group.id, privacy: .public): \(entry.app.bundleIdentifier, privacy: .public) is a background app, macOS doesn't hide it")
+                logger.notice("Hide All in group \(group.id, privacy: .public): \(entry.app.bundleIdentifier, privacy: .private) is a background app, macOS doesn't hide it")
             }
         }
         logger.debug("Hide All in group \(group.id, privacy: .public): \(hidden.count) hidden, \(refused.count) refused, \(unhideable.count) background")
@@ -298,10 +298,10 @@ public final class GroupTerminator {
                 done.append(entry.snapshot)
             } else if application.isHideable {
                 refused.append(entry.snapshot)
-                logger.error("Hide: \(entry.snapshot.identity, privacy: .public) refused")
+                logger.error("Hide: \(entry.snapshot.identity, privacy: .private) refused")
             } else {
                 skipped.append(entry.snapshot)
-                logger.notice("Hide: \(entry.snapshot.identity, privacy: .public) is a background app, macOS doesn't hide it")
+                logger.notice("Hide: \(entry.snapshot.identity, privacy: .private) is a background app, macOS doesn't hide it")
             }
         }
         return RunningAppsReport(done: done, refused: refused, skipped: skipped)
@@ -323,7 +323,7 @@ public final class GroupTerminator {
         if let front, front.processIdentifier != ownProcessIdentifier,
            let application = currentApplication(for: front), !application.isTerminated {
             if !application.activate(options: [.activateAllWindows]) {
-                logger.debug("Finish: \(front.identity, privacy: .public) didn't come to the front")
+                logger.debug("Finish: \(front.identity, privacy: .private) didn't come to the front")
             }
         }
         return report
@@ -350,7 +350,7 @@ public final class GroupTerminator {
                 done.append(app)
             } else {
                 refused.append(app)
-                logger.error("\(label, privacy: .public): \(app.identity, privacy: .public) refused")
+                logger.error("\(label, privacy: .public): \(app.identity, privacy: .private) refused")
             }
         }
         return RunningAppsReport(done: done, refused: refused, skipped: skipped)

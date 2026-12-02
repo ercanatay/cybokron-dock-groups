@@ -232,7 +232,7 @@ final class StandaloneController: ObservableObject {
         )
 
         for removal in plan.deferred {
-            logger.notice("Keeping stranded agent \(removal.agent.folderName, privacy: .public) while it's running")
+            logger.notice("Keeping stranded agent \(removal.agent.folderName, privacy: .private) while it's running")
         }
         for removal in plan.removals {
             await remove(removal, running: running, quitting: quitting)
@@ -266,7 +266,7 @@ final class StandaloneController: ObservableObject {
 
     private func install(_ build: AgentSyncPlan.Build, host: AgentHost) async throws {
         let group = build.agent.configuration.group
-        logger.notice("Building the agent of group \(group.id, privacy: .public) (\(build.reason.rawValue, privacy: .public)) as \(build.agent.folderName, privacy: .public)")
+        logger.notice("Building the agent of group \(group.id, privacy: .public) (\(build.reason.rawValue, privacy: .public)) as \(build.agent.folderName, privacy: .private)")
         let tileIcons = group.apps.prefix(TileGridGeometry.maximumIconCount).map { icons.icon(for: $0) }
         let icns = try AgentIcon.icnsData(for: group, icons: tileIcons)
         let url = try await installer.install(AgentInstaller.Input(
@@ -297,17 +297,17 @@ final class StandaloneController: ObservableObject {
         }
         switch removal.reason {
         case .noGroup where agent.groupID.map(quitting.contains) == true:
-            logger.notice("Removing agent \(agent.folderName, privacy: .public): its group was deleted or isn't standalone any more")
+            logger.notice("Removing agent \(agent.folderName, privacy: .private): its group was deleted or isn't standalone any more")
         case .noGroup, .unreadable:
-            logger.notice("Removing stranded agent \(agent.folderName, privacy: .public)")
+            logger.notice("Removing stranded agent \(agent.folderName, privacy: .private)")
         case .duplicate:
-            logger.notice("Removing duplicate agent \(agent.folderName, privacy: .public)")
+            logger.notice("Removing duplicate agent \(agent.folderName, privacy: .private)")
         }
         await installer.unregister(agent.bundleURL)
         do {
             try installer.remove(agent.bundleURL)
         } catch {
-            logger.error("Removing agent \(agent.folderName, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+            logger.error("Removing agent \(agent.folderName, privacy: .private) failed: \(String(describing: error), privacy: .public)")
         }
         if removal.reason != .duplicate, let bundleIdentifier = agent.runningBundleIdentifier {
             installer.removeSystemLeftovers(bundleIdentifier: bundleIdentifier)
@@ -400,10 +400,10 @@ final class StandaloneController: ObservableObject {
     private func quitAgent(bundleIdentifier: String) async {
         let instances = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
         guard !instances.isEmpty else { return }
-        logger.notice("Quitting agent \(bundleIdentifier, privacy: .public)")
+        logger.notice("Quitting agent \(bundleIdentifier, privacy: .private)")
         instances.forEach { _ = $0.terminate() }
         if await waitUntilTerminated(instances, timeout: Self.quitTimeout) { return }
-        logger.notice("Agent \(bundleIdentifier, privacy: .public) didn't quit in time; forcing it")
+        logger.notice("Agent \(bundleIdentifier, privacy: .private) didn't quit in time; forcing it")
         instances.filter { !$0.isTerminated }.forEach { _ = $0.forceTerminate() }
         _ = await waitUntilTerminated(instances, timeout: .seconds(1))
     }

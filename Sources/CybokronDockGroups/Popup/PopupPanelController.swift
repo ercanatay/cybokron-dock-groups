@@ -413,7 +413,7 @@ final class PopupPanelController: NSObject, NSWindowDelegate {
                 : nil,
             moveApp: { [weak self] app, index in
                 guard let self, self.allowsEditing, id != MostUsedGroup.id else { return }
-                self.logger.notice("Moving \(app.logIdentity, privacy: .public) to \(index) in group \(id, privacy: .public)")
+                self.logger.notice("Moving \(app.logIdentity, privacy: .private) to \(index) in group \(id, privacy: .public)")
                 self.store.moveApp(bundleIdentifier: app.bundleIdentifier, inGroup: id, to: index)
             },
             arrangeApps: { [weak self] slots in
@@ -423,12 +423,12 @@ final class PopupPanelController: NSObject, NSWindowDelegate {
             },
             removeApp: { [weak self] app in
                 guard let self, self.allowsEditing, id != MostUsedGroup.id else { return }
-                self.logger.notice("Removing \(app.logIdentity, privacy: .public) from group \(id, privacy: .public)")
+                self.logger.notice("Removing \(app.logIdentity, privacy: .private) from group \(id, privacy: .public)")
                 self.store.removeApp(bundleIdentifier: app.bundleIdentifier, fromGroup: id)
             },
             moveAppToGroup: { [weak self] app, destination in
                 guard let self, self.allowsEditing, id != MostUsedGroup.id else { return }
-                self.logger.notice("Moving \(app.logIdentity, privacy: .public) from group \(id, privacy: .public) to group \(destination, privacy: .public)")
+                self.logger.notice("Moving \(app.logIdentity, privacy: .private) from group \(id, privacy: .public) to group \(destination, privacy: .public)")
                 self.store.moveApp(bundleIdentifier: app.bundleIdentifier, fromGroup: id, toGroup: destination)
             },
             sortApps: { [weak self] in

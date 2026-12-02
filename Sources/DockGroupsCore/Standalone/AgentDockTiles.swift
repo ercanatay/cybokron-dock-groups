@@ -130,7 +130,7 @@ public final class AgentDockTiles {
             if let backups {
                 do {
                     let copy = try backups.save(original)
-                    logger.notice("Backed up the Dock's app list (\(original.count, privacy: .public) apps) to \(copy.lastPathComponent, privacy: .public)")
+                    logger.notice("Backed up the Dock's app list (\(original.count, privacy: .public) apps) to \(copy.lastPathComponent, privacy: .private)")
                 } catch {
                     // The copy is a safety net; changing the Dock doesn't depend on it.
                     logger.error("Backing up the Dock's app list failed: \(String(describing: error), privacy: .public)")

@@ -37,7 +37,7 @@ final class SecondCopyHandoff {
     private init(primary: NSRunningApplication, primaryURL: URL) {
         self.primary = primary
         self.primaryURL = primaryURL
-        logger.notice("Another copy runs (pid \(primary.processIdentifier) at \(primaryURL.path, privacy: .public)); this copy (\(Bundle.main.bundleURL.path, privacy: .public)) hands over to it and quits")
+        logger.notice("Another copy runs (pid \(primary.processIdentifier) at \(primaryURL.path, privacy: .private)); this copy (\(Bundle.main.bundleURL.path, privacy: .private)) hands over to it and quits")
     }
 
     /// Whether the older copy still runs; if it quit meanwhile, this copy runs as the app instead.
@@ -81,7 +81,7 @@ final class SecondCopyHandoff {
             NSWorkspace.shared.openApplication(at: primaryURL, configuration: configuration, completionHandler: completion)
         } else {
             for url in urls {
-                logger.notice("Handing \(url.absoluteString, privacy: .public) to the other copy")
+                logger.notice("Handing \(url.absoluteString, privacy: .private) to the other copy")
             }
             NSWorkspace.shared.open(urls, withApplicationAt: primaryURL, configuration: configuration, completionHandler: completion)
         }

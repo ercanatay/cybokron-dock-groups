@@ -234,7 +234,7 @@ public final class UsageStore: ObservableObject {
     private func preserve(_ what: String, _ move: () throws -> URL?) {
         do {
             if let backupURL = try move() {
-                logger.notice("Kept the unreadable \(what, privacy: .public) at \(backupURL.path, privacy: .public)")
+                logger.notice("Kept the unreadable \(what, privacy: .public) at \(backupURL.path, privacy: .private)")
             }
         } catch {
             logger.error("Preserving unreadable \(what, privacy: .public) failed: \(String(describing: error), privacy: .public)")
