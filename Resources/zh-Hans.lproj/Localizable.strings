@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "今日时间";
 "sessionClock.totals.thisWeek" = "本周时间";
 "sessionClock.totals.unknown" = "部分时间无法统计。";
+
+"core.trigger.summary.power.battery" = "使用电池供电时";
+"core.trigger.summary.power.adapter" = "连接电源适配器时";
+"core.trigger.power.noBattery" = "这台 Mac 没有电池：此触发器在这里不会运行。";
+"core.trigger.power.unknown" = "等待中：无法读取电源状态。";
+"triggers.editor.event.onBattery" = "使用电池供电时";
+"triggers.editor.event.onAdapter" = "连接电源适配器时";
+"triggers.editor.power.hint" = "当 Mac 在电池和电源适配器之间切换并保持该状态 30 秒后运行。无需权限，且从不退出 App。";
+"switcher.menu.showGroups" = "显示分组";
+"settings.switcher.header" = "分组切换器";
+"settings.switcher.toggle" = "使用 %@ 显示分组";
+"settings.switcher.footer" = "按住 %1$@ 并按 Tab 依次切换分组，按 ⇧Tab 返回；松开即开始该分组，松开时按住 ⌘ 则全部打开其中的项目。无需辅助功能权限即可在所有 App 中使用。当前前台的 App 不会收到 %2$@。";
+"settings.switcher.status.on" = "在 Cybokron Dock Groups 运行期间，可在所有 App 中使用。";

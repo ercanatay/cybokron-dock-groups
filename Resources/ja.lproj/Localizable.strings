@@ -1307,3 +1307,16 @@
 "sessionClock.totals.today" = "今日の時間";
 "sessionClock.totals.thisWeek" = "今週の時間";
 "sessionClock.totals.unknown" = "一部の時間を集計できませんでした。";
+
+"core.trigger.summary.power.battery" = "バッテリー駆動時";
+"core.trigger.summary.power.adapter" = "電源アダプタ接続時";
+"core.trigger.power.noBattery" = "この Mac にはバッテリーがないため、このトリガーはここでは実行されません。";
+"core.trigger.power.unknown" = "待機中: 電源の状態を読み取れません。";
+"triggers.editor.event.onBattery" = "バッテリー駆動時";
+"triggers.editor.event.onAdapter" = "電源アダプタ接続時";
+"triggers.editor.power.hint" = "Mac がバッテリー駆動と電源アダプタの間で切り替わり、その状態が30秒間続いたときに実行されます。権限は不要で、Appを終了することはありません。";
+"switcher.menu.showGroups" = "グループを表示";
+"settings.switcher.header" = "グループ切り替え";
+"settings.switcher.toggle" = "%@ でグループを表示";
+"settings.switcher.footer" = "%1$@ を押したまま Tab を押すとグループを順に切り替え、⇧Tab で戻ります。離すとグループを開始します。⌘ を押したまま離すと、そのグループのすべての項目を開きます。アクセシビリティへのアクセスがなくても、すべてのAppで動作します。前面のAppには %2$@ は送られません。";
+"settings.switcher.status.on" = "Cybokron Dock Groups の実行中は、すべてのAppで動作します。";
