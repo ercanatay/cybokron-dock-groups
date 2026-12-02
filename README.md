@@ -3,7 +3,7 @@
 A free, open-source macOS menu bar utility that organizes your apps into named groups. Choose a
 group from the menu bar to see its apps in a popup over the Dock, or open them all at once.
 
-> Status: in active development — current release v0.22.0 (Developer ID signed and notarized), with 26 languages.
+> Status: in active development — current release v0.23.0 (Developer ID signed and notarized), with 26 languages.
 
 ## Screenshots
 

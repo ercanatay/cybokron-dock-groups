@@ -10,9 +10,9 @@ import Testing
 @Suite("Group switcher: chord mode and release")
 @MainActor
 struct GroupSwitcherChordTests {
-    private static let coding = DockGroup(name: "Coding", emoji: "💻")
-    private static let design = DockGroup(name: "Design", emoji: "🎨")
-    private static let writing = DockGroup(name: "Writing", emoji: "✍️")
+    nonisolated private static let coding = DockGroup(name: "Coding", emoji: "💻")
+    nonisolated private static let design = DockGroup(name: "Design", emoji: "🎨")
+    nonisolated private static let writing = DockGroup(name: "Writing", emoji: "✍️")
     private static let focus = DockGroup(name: "Focus", emoji: "🎯", switching: GroupSwitching(onStart: .quitPreviousGroup))
     private static let held: NSEvent.ModifierFlags = [.control, .option]
 
