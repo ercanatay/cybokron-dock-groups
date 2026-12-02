@@ -105,6 +105,41 @@ public struct NetworkReading: Hashable, Sendable {
     public static let unknown = NetworkReading()
 }
 
+/// The power source the Mac runs on, as far as the app can tell (`docs/design/power-source-trigger.md`).
+public enum PowerReading: Hashable, Sendable {
+    /// It can't be told — the snapshot couldn't be copied, no providing type, a UPS's battery, a type
+    /// this version doesn't know: never an edge, and the last known reading is kept for comparison.
+    case unknown
+    case battery
+    case adapter
+
+    /// IOKit's providing power source types (`IOPSGetProvidingPowerSourceType`; `kIOPMACPowerKey`,
+    /// `kIOPMBatteryPowerKey`, `kIOPMUPSPowerKey` in `IOPMKeys.h`), so the mapping is testable
+    /// without IOKit.
+    public static let acPowerType = "AC Power"
+    public static let batteryPowerType = "Battery Power"
+    public static let upsPowerType = "UPS Power"
+
+    /// The reading for IOKit's providing power source type: AC power is the adapter, battery power
+    /// the battery; "UPS Power", none or anything else is unknown — a UPS is never "battery".
+    public init(providingType: String?) {
+        switch providingType {
+        case Self.acPowerType?: self = .adapter
+        case Self.batteryPowerType?: self = .battery
+        default: self = .unknown
+        }
+    }
+
+    /// How the diagnostics report says it (English only).
+    public var diagnosticsDescription: String {
+        switch self {
+        case .unknown: return "unknown"
+        case .battery: return "battery"
+        case .adapter: return "adapter"
+        }
+    }
+}
+
 /// What the system sources report (spec §2.2): plain values, so every rule can be tested without
 /// AppKit, CoreGraphics or the network.
 public enum TriggerSignal: Hashable, Sendable {
@@ -126,6 +161,8 @@ public enum TriggerSignal: Hashable, Sendable {
     case displays([DisplayIdentity]?)
     /// The network, once it settled.
     case network(NetworkReading)
+    /// The power source, once it settled (`PowerSourceWatcher`).
+    case power(PowerReading)
     /// An application's presence changed (starts/ends), matched by trigger identifier and edge.
     /// Only `TriggerCoordinator.observeApplications` delivers it; `TriggerCoordinator.receive(_:)`
     /// ignores it, so it can't bypass the tracker's generation and revision checks.
@@ -161,6 +198,12 @@ extension TriggerCondition {
             return network.usesEthernet.map { .value($0 ? 1 : 0) } ?? .unknown
         case (.vpn, .network(let network)):
             return network.tunnelIsPrimary.map { .value($0 ? 1 : 0) } ?? .unknown
+        case (.powerSource(let kind), .power(let reading)):
+            switch reading {
+            case .unknown: return .unknown
+            case .battery: return .value(kind == .battery ? 1 : 0)
+            case .adapter: return .value(kind == .adapter ? 1 : 0)
+            }
         default:
             return .notConcerned
         }

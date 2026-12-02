@@ -142,8 +142,9 @@ public struct TriggerDraft: Equatable, Sendable {
             wifiName = network.name
         case .condition(.ethernet, let edge):
             when = .change(edge == .starts ? .ethernetConnects : .ethernetDisconnects)
-        // VPN and unsupported events are not offered by this editor.
-        case .condition(.vpn, _), .unsupported:
+        // VPN, power source and unsupported events are not offered by this editor (power source
+        // events come with the editor's next slice).
+        case .condition(.vpn, _), .condition(.powerSource, _), .unsupported:
             return nil
         case .applicationPresence(let bundleIdentifier, let edge):
             when = .application(edge)

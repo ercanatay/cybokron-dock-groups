@@ -1210,6 +1210,7 @@ public final class TriggerCoordinator {
         // matter (its lock revision does). Every other firing needs the screens as they were.
         if rule.event != .screenLocks, entry.screensRevision != screensRevision { return .cancelled(.cancelledBeforeRun) }
         guard canCarryOut(firing) else { return .cancelled(.cancelledBeforeRun) }
+        guard conditionStillHolds(for: firing, rule: rule) else { return .cancelled(.cancelledBeforeRun) }
         guard isDue else { return .holds }
         if !firing.isFinishWhenEnded, let lastRun = state.entry(for: rule.id).lastRunAt {
             let elapsed = now.timeIntervalSince(lastRun)
@@ -1218,6 +1219,18 @@ public final class TriggerCoordinator {
         }
         if rule.event.isEdge, environment.isInEchoWindow(at: now) { return .cancelled(.rightAfterAutomaticAction) }
         return .holds
+    }
+
+    /// Whether the condition a waiting firing came from is still the way it fired (DECISION P3,
+    /// `docs/design/power-source-trigger.md`): for a power source trigger, a newer settled reading in
+    /// which its power source no longer holds (or, for its "Finish when it ends", holds again) makes
+    /// the firing stale. An unknown reading changes no condition value, so it never cancels. Other
+    /// conditions aren't looked at (a follow-up in `trigger-delay.md`).
+    private func conditionStillHolds(for firing: TriggerFiring, rule: GroupTrigger) -> Bool {
+        guard case .condition(.powerSource, _) = rule.event,
+              let value = state.entry(for: rule.id).condition
+        else { return true }
+        return firing.isFinishWhenEnded ? value == 0 : value > 0
     }
 
     /// Cancels the waiting firings that no longer stand, recording why.
