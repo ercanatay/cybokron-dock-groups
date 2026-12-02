@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-03
+
 ### Added
 
-- **Widgets and Control Center.** A Dock Groups widget (small, medium, large) lists your groups: a row opens the group's popup and its **Start** button starts it. On macOS 26 a **Start Group** control for Control Center starts the group you choose. They show only group names and emoji, kept in a file in the app's app group; Settings → Popup → Show Groups in Widgets turns it off. Translated into all 26 languages.
+- **Widgets and Control Center.** A widget shows your groups — the current one, four, or ten depending on its size. Clicking a row opens that group's popup, and its Start button starts the group. On macOS 26 and later a Start Group control in Control Center starts the group you pick. Widget data stays in a shared container on this Mac, nothing goes over the network, and a widget never quits anything.
 
 ## [0.23.0] - 2026-12-02
 
@@ -699,7 +701,8 @@ First public release.
 - Universal (Apple silicon and Intel) disk image built by `scripts/make-dmg.sh` and attached to a
   draft GitHub release for `v*` tags.
 
-[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/ercanatay/cybokron-dock-groups/compare/v0.21.0...v0.21.1

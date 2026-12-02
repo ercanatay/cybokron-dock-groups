@@ -13,10 +13,10 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "0.23.0"
-    # CFBundleVersion: major * 10000 + minor * 100 + patch of MARKETING_VERSION (0.23.0 → 2300), so
+    MARKETING_VERSION: "0.24.0"
+    # CFBundleVersion: major * 10000 + minor * 100 + patch of MARKETING_VERSION (0.24.0 → 2400), so
     # LaunchServices prefers the newest copy; scripts/check-version.sh checks it.
-    CURRENT_PROJECT_VERSION: "2300"
+    CURRENT_PROJECT_VERSION: "2400"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     SWIFT_VERSION: "5.0"
     # Open-source build: sign ad hoc so anyone can build and run without a developer account.
