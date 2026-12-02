@@ -195,17 +195,38 @@ elif [[ -z "$APPINTENTS_PROCESSOR" ]]; then
 fi
 
 ENTITLEMENTS="$ROOT/Resources/CybokronDockGroups.entitlements"
+# Signing goes inside-out and never uses `codesign --deep`: --deep would re-sign every nested
+# executable with the app's entitlements (giving the CLI the location entitlement, and dropping a
+# future widget extension's sandbox). Each nested executable is signed first with its own
+# entitlements, then the outer bundle with the app's.
 if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
     # Release builds: Developer ID signature with the hardened runtime and a secure timestamp, as
-    # notarization requires. The app needs no entitlements.
-    codesign --force --sign "$CODESIGN_IDENTITY" --options runtime --timestamp "$CLI"
-    codesign --force --deep --sign "$CODESIGN_IDENTITY" --options runtime --entitlements "$ENTITLEMENTS" --timestamp "$APP"
+    # notarization requires.
+    SIGN_ARGS=(--force --sign "$CODESIGN_IDENTITY" --options runtime --timestamp)
 else
-    codesign --force --sign - --options runtime --timestamp=none "$CLI"
-    codesign --force --sign - --options runtime --entitlements "$ENTITLEMENTS" --timestamp=none "$APP"
+    SIGN_ARGS=(--force --sign - --options runtime --timestamp=none)
 fi
+# Only the CLI may be nested code today; anything else (e.g. a Contents/PlugIns/*.appex) needs a
+# signing step with its own entitlements here, before the app is signed.
+while IFS= read -r -d '' nested; do
+    if [[ "$nested" != "$CLI" && "$nested" != "$APP/Contents/MacOS/$APP_NAME" ]]; then
+        echo "error: unexpected nested code $nested; add an inside-out signing step for it" >&2
+        exit 1
+    fi
+done < <(find "$APP/Contents/MacOS" "$APP/Contents/PlugIns" "$APP/Contents/Frameworks" \
+    "$APP/Contents/Library" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
+# 1. The CLI: no entitlements.
+codesign "${SIGN_ARGS[@]}" "$CLI"
+# 2. The app bundle, last, with the app's entitlements and without --deep.
+codesign "${SIGN_ARGS[@]}" --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --strict "$CLI"
 codesign --verify --deep --strict "$APP"
+# The CLI must carry no entitlements of its own (in particular not the app's location one).
+if codesign -d --entitlements - "$CLI" 2>/dev/null | grep -q '<key>\|\[Key\]'; then
+    echo "error: $CLI carries entitlements:" >&2
+    codesign -d --entitlements - "$CLI" >&2
+    exit 1
+fi
 
 echo "Built $APP"
 lipo -archs "$APP/Contents/MacOS/$APP_NAME"

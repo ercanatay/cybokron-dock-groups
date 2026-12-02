@@ -56,6 +56,11 @@ jobs:
           UNIVERSAL: "1"
         run: scripts/build-app.sh release
 
+      - name: Verify code signatures
+        # Strict deep verification, no entitlements on the embedded CLI (inside-out signing, no
+        # --deep), the app's own entitlements intact. This build is ad hoc, so no spctl here.
+        run: scripts/check-signature.sh "build/release/Cybokron Dock Groups.app"
+
       - name: Verify App Intents metadata
         run: |
           test -s "build/release/Cybokron Dock Groups.app/Contents/Resources/Metadata.appintents/extract.actionsdata" \
@@ -205,6 +210,10 @@ jobs:
         run: |
           scripts/build-app.sh release
           echo "APP=build/release/Cybokron Dock Groups.app" >> "$GITHUB_ENV"
+
+      - name: Verify code signatures
+        # As in the swiftpm job; Gatekeeper (spctl) is checked after notarization below.
+        run: scripts/check-signature.sh "$APP"
 
       - name: Verify App Intents metadata
         run: |
