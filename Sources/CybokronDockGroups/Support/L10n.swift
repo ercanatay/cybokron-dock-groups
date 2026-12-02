@@ -750,7 +750,7 @@ enum L10n {
             static var shareFooter: String {
                 tr(
                     "settings.widgets.share.footer",
-                    "Widgets show your group names and emoji from a file on this Mac. Turn off to remove it."
+                    "Widgets and Control Center show your group names and emoji from a file on this Mac. Turn off to remove it."
                 )
             }
         }

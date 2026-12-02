@@ -2,20 +2,23 @@ import DockGroupsWidgetModel
 import SwiftUI
 import WidgetKit
 
-/// The widget's three sizes (design §6.1) and its fallback (§7). Display only: no `Link`, no
-/// `widgetURL`, no button.
+/// The widget's three sizes (design §6.1) and its fallback (§7). Every click opens one of the
+/// app's existing links, built by `WidgetLink` only: a group's popup (`open/`), Start
+/// (`start/`) or the group window (`groups`). No button runs anything in the extension.
 struct DockGroupsWidgetView: View {
     let entry: SnapshotEntry
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        content
+        let display = WidgetDisplay(entry.result, size: size)
+        content(display)
             .containerBackground(.fill.tertiary, for: .widget)
+            .widgetURL(display.widgetLink(size: size).url)
     }
 
     @ViewBuilder
-    private var content: some View {
-        switch WidgetDisplay(entry.result, size: size) {
+    private func content(_ display: WidgetDisplay) -> some View {
+        switch display {
         case .openApp:
             FallbackView(text: WidgetText.openApp, detail: nil)
         case .noGroups:
@@ -82,7 +85,8 @@ private struct SmallGroupView: View {
     }
 }
 
-/// Up to four (medium) or ten (large) groups, then "+N more".
+/// Up to four (medium) or ten (large) groups, then "+N more". A row opens the group's popup; the
+/// Start pill (not on the current group) starts it; "+N more" opens the group window.
 private struct GroupListView: View {
     let rows: [WidgetDisplay.Row]
     let moreCount: Int
@@ -91,21 +95,36 @@ private struct GroupListView: View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(rows) { row in
                 HStack(spacing: 8) {
-                    GroupEmoji(emoji: row.emoji, font: .title3)
-                        .frame(width: 24)
-                    Text(row.name)
-                        .font(.body)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    if row.isCurrent {
-                        CurrentBadge()
+                    Link(destination: row.openLink.url) {
+                        HStack(spacing: 8) {
+                            GroupEmoji(emoji: row.emoji, font: .title3)
+                                .frame(width: 24)
+                            Text(row.name)
+                                .font(.body)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            if row.isCurrent {
+                                CurrentBadge()
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if let start = row.startLink {
+                        Link(destination: start.url) {
+                            StartPill()
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
             if moreCount > 0 {
-                Text(WidgetText.more(moreCount))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Link(destination: WidgetDisplay.moreLink.url) {
+                    Text(WidgetText.more(moreCount))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
         }
@@ -128,6 +147,17 @@ private struct GroupEmoji: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+private struct StartPill: View {
+    var body: some View {
+        Label(WidgetText.start, systemImage: "play.fill")
+            .labelStyle(.titleAndIcon)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(.tint.opacity(0.25), in: Capsule())
     }
 }
 

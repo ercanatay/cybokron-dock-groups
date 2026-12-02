@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a widget of a given size shows for a snapshot read (design widgets-and-controls.md §6.1,
-/// §7). Display only: nothing here becomes a link.
+/// §7). The links a display opens are in `WidgetLink.swift`.
 public enum WidgetDisplay: Equatable, Sendable {
     /// No usable snapshot (none, unreadable, stale, a newer format, no container, widget data off):
     /// only "Open Dock Groups".

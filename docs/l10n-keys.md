@@ -1861,4 +1861,4 @@ the row's text (`menuBar.suggestions.newGroup*` or `menuBar.suggestions.addToGro
 | Key | English |
 | --- | --- |
 | `settings.widgets.share` | Show Groups in Widgets |
-| `settings.widgets.share.footer` | Widgets show your group names and emoji from a file on this Mac. Turn off to remove it. |
+| `settings.widgets.share.footer` | Widgets and Control Center show your group names and emoji from a file on this Mac. Turn off to remove it. |
