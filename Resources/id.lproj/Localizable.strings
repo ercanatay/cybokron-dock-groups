@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Seret untuk mengatur ulang, atau keluar dari pop-up untuk menghapusnya dari grup.";
 "popup.cell.help.drag.missing" = "Seret keluar dari pop-up untuk menghapusnya dari grup.";
 "popup.menu.open" = "Buka";
+"popup.menu.more" = "Aksi Lainnya";
 "popup.menu.copyURL" = "Salin URL";
 "popup.accessibility.moveEarlier" = "Pindah ke Sebelumnya";
 "popup.accessibility.moveLater" = "Pindah ke Berikutnya";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Nama App";
 "groupWindow.popup.show" = "Tampilkan";
 "groupWindow.popup.hide" = "Sembunyikan";
+"groupWindow.popup.style" = "Gaya Popup";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Lengkap";
 "groupWindow.popup.position" = "Posisi";
 "groupWindow.popup.footer" = "“%@” mengikuti pengaturan pop-up untuk seluruh app.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Baris maksimum";
 "settings.popup.maxRows.detail" = "Membatasi tinggi pop-up; grup yang lebih besar akan digulir.";
 "settings.popup.showNames" = "Tampilkan nama app";
+"settings.popup.minimal" = "Popup minimal";
+"settings.popup.minimal.detail" = "Hanya menampilkan app dan tombol menu, tanpa header dan footer.";
 "settings.popup.position" = "Posisi";
 "settings.popup.position.detail" = "Di atas ikon yang diklik membuka pop-up di atas ikon Dock grupnya, atau di bawah ikon bilah menu bila dipilih dari menunya. Pop-up yang dibuka dengan pintasan, tautan, atau Siri tetap di tengah atas Dock.";
 "settings.popup.layout.header" = "Tata Letak Pop-up";

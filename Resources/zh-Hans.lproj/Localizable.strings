@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "拖动可重新排序，拖出弹出窗口即可将其从分组中移除。";
 "popup.cell.help.drag.missing" = "将其拖出弹出窗口即可从分组中移除。";
 "popup.menu.open" = "打开";
+"popup.menu.more" = "更多操作";
 "popup.menu.copyURL" = "拷贝 URL";
 "popup.accessibility.moveEarlier" = "前移";
 "popup.accessibility.moveLater" = "后移";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "App 名称";
 "groupWindow.popup.show" = "显示";
 "groupWindow.popup.hide" = "隐藏";
+"groupWindow.popup.style" = "弹出窗口样式";
+"groupWindow.popup.style.minimal" = "精简";
+"groupWindow.popup.style.full" = "完整";
 "groupWindow.popup.position" = "位置";
 "groupWindow.popup.footer" = "“%@”遵循全局弹出窗口设置。";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "最大行数";
 "settings.popup.maxRows.detail" = "限制弹出窗口的高度；分组较大时可滚动。";
 "settings.popup.showNames" = "显示App名称";
+"settings.popup.minimal" = "精简弹出窗口";
+"settings.popup.minimal.detail" = "仅显示 App 和一个菜单按钮，不显示页眉和页脚。";
 "settings.popup.position" = "位置";
 "settings.popup.position.detail" = "选择“位于所点图标上方”时，弹出窗口会出现在其分组的程序坞图标上方；从菜单选择时，则出现在菜单栏图标下方。通过快捷键、链接或 Siri 打开的弹出窗口始终居中于程序坞上方。";
 "settings.popup.layout.header" = "弹出窗口布局";

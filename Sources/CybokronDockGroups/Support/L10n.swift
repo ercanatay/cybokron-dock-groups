@@ -166,6 +166,7 @@ enum L10n {
         static var footerSortAZ: String { tr("popup.footer.sortAZ", "A→Z") }
         static var footerSortAZHelp: String { tr("popup.footer.sortAZ.help", "Sort the apps in this group by name, A to Z.") }
         static var footerSortAZAccessibility: String { tr("popup.footer.sortAZ.accessibility", "Sort A to Z") }
+        static var menuMore: String { tr("popup.menu.more", "More Actions") }
 
         static func footerFilter(_ query: String) -> String {
             tr("popup.search.footer.matches", "Filter: “%@”  ·  ↩ opens the selected item  ·  esc clears", query)
@@ -387,6 +388,9 @@ enum L10n {
         static var appNames: String { tr("groupWindow.popup.appNames", "App Names") }
         static var show: String { tr("groupWindow.popup.show", "Show") }
         static var hide: String { tr("groupWindow.popup.hide", "Hide") }
+        static var popupStyle: String { tr("groupWindow.popup.style", "Popup Style") }
+        static var styleMinimal: String { tr("groupWindow.popup.style.minimal", "Minimal") }
+        static var styleFull: String { tr("groupWindow.popup.style.full", "Full") }
         static var position: String { tr("groupWindow.popup.position", "Position") }
         /// Names the Default option.
         static func popupFooter(defaultOption: String) -> String {
@@ -684,6 +688,10 @@ enum L10n {
             static var maximumRows: String { tr("settings.popup.maxRows", "Maximum rows") }
             static var maximumRowsDetail: String { tr("settings.popup.maxRows.detail", "Limits the popup's height; larger groups scroll.") }
             static var showAppNames: String { tr("settings.popup.showNames", "Show app names") }
+            static var minimal: String { tr("settings.popup.minimal", "Minimal popup") }
+            static var minimalDetail: String {
+                tr("settings.popup.minimal.detail", "Shows only the apps and a menu button, without the header and footer.")
+            }
             static var position: String { tr("settings.popup.position", "Position") }
             static var positionDetail: String {
                 tr(

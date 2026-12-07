@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Sleep om de volgorde te wijzigen, of naar buiten de pop-up om het uit de groep te verwijderen.";
 "popup.cell.help.drag.missing" = "Sleep het naar buiten de pop-up om het uit de groep te verwijderen.";
 "popup.menu.open" = "Open";
+"popup.menu.more" = "Meer acties";
 "popup.menu.copyURL" = "Kopieer URL";
 "popup.accessibility.moveEarlier" = "Verplaats omhoog";
 "popup.accessibility.moveLater" = "Verplaats omlaag";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Appnamen";
 "groupWindow.popup.show" = "Toon";
 "groupWindow.popup.hide" = "Verberg";
+"groupWindow.popup.style" = "Pop-upstijl";
+"groupWindow.popup.style.minimal" = "Minimaal";
+"groupWindow.popup.style.full" = "Volledig";
 "groupWindow.popup.position" = "Positie";
 "groupWindow.popup.footer" = "„%@“ volgt de pop-upinstellingen van de app.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maximaal aantal rijen";
 "settings.popup.maxRows.detail" = "Beperkt de hoogte van de pop-up; grotere groepen scrollen.";
 "settings.popup.showNames" = "Toon appnamen";
+"settings.popup.minimal" = "Minimale pop-up";
+"settings.popup.minimal.detail" = "Toont alleen de apps en een menuknop, zonder kop- en voettekst.";
 "settings.popup.position" = "Positie";
 "settings.popup.position.detail" = "Boven het aangeklikte pictogram opent een pop-up boven het Dock-pictogram van de groep, of onder het menubalkpictogram als je het via het menu kiest. Pop-ups die je met een sneltoets, een link of Siri opent, blijven gecentreerd boven het Dock.";
 "settings.popup.layout.header" = "Lay-out van de pop-up";

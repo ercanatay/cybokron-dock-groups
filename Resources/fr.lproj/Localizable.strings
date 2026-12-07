@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Glissez pour réordonner, ou hors de la fenêtre pour le retirer du groupe.";
 "popup.cell.help.drag.missing" = "Glissez-la hors de la fenêtre pour la retirer du groupe.";
 "popup.menu.open" = "Ouvrir";
+"popup.menu.more" = "Plus d’actions";
 "popup.menu.copyURL" = "Copier l'URL";
 "popup.accessibility.moveEarlier" = "Déplacer vers le haut";
 "popup.accessibility.moveLater" = "Déplacer vers le bas";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Noms des apps";
 "groupWindow.popup.show" = "Afficher";
 "groupWindow.popup.hide" = "Masquer";
+"groupWindow.popup.style" = "Style de la fenêtre contextuelle";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Complet";
 "groupWindow.popup.position" = "Position";
 "groupWindow.popup.footer" = "« %@ » suit les réglages de fenêtre communs à toutes les apps.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Lignes maximum";
 "settings.popup.maxRows.detail" = "Limite la hauteur de la fenêtre ; les groupes plus grands défilent.";
 "settings.popup.showNames" = "Afficher les noms des apps";
+"settings.popup.minimal" = "Fenêtre contextuelle minimale";
+"settings.popup.minimal.detail" = "Affiche uniquement les apps et un bouton de menu, sans en-tête ni pied de page.";
 "settings.popup.position" = "Position";
 "settings.popup.position.detail" = "« Au-dessus de l'icône cliquée » ouvre la fenêtre au-dessus de l'icône du groupe dans le Dock, ou sous l'icône de la barre de menus lorsqu'elle est choisie depuis son menu. Les fenêtres ouvertes avec un raccourci, un lien ou Siri restent centrées au-dessus du Dock.";
 "settings.popup.layout.header" = "Disposition de la fenêtre";

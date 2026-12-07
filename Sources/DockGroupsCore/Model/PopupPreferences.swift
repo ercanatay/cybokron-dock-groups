@@ -28,6 +28,9 @@ public struct PopupPreferences: Hashable, Sendable {
     /// Shows app names under the icons.
     public var showsTitles: Bool
     public var anchor: PopupAnchor
+    /// Minimal popup: no header or footer, only the grid and a menu with Open All, Hide All, Close
+    /// All and Settings…. Off by default; written only while on.
+    public var isMinimal: Bool
     /// Free Layout: apps stay in the popup grid cell they're dragged to, and moving one doesn't
     /// shift the others (see `FreeLayout`). Off, the apps fill the grid in list order.
     public var usesFreeLayout: Bool
@@ -101,6 +104,7 @@ public struct PopupPreferences: Hashable, Sendable {
         maxRows: Int = PopupPreferences.defaultMaxRows,
         showsTitles: Bool = true,
         anchor: PopupAnchor = .dockCenter,
+        isMinimal: Bool = false,
         usesFreeLayout: Bool = false,
         shortcutsEnabled: Bool = true,
         shortcutModifiers: ShortcutModifiers = .controlOption,
@@ -127,6 +131,7 @@ public struct PopupPreferences: Hashable, Sendable {
         self.maxRows = maxRows
         self.showsTitles = showsTitles
         self.anchor = anchor
+        self.isMinimal = isMinimal
         self.usesFreeLayout = usesFreeLayout
         self.shortcutsEnabled = shortcutsEnabled
         self.shortcutModifiers = shortcutModifiers
@@ -155,7 +160,8 @@ public struct PopupPreferences: Hashable, Sendable {
             columns: overrides.columns ?? columns,
             maxRows: overrides.maxRows ?? maxRows,
             showsTitles: overrides.showsTitles ?? showsTitles,
-            anchor: overrides.anchor ?? anchor
+            anchor: overrides.anchor ?? anchor,
+            isMinimal: overrides.isMinimal ?? isMinimal
         )
     }
 
@@ -187,12 +193,15 @@ public struct PopupSettings: Hashable, Sendable {
     public var maxRows: Int
     public var showsTitles: Bool
     public var anchor: PopupAnchor
+    /// The minimal popup: grid and menu only.
+    public var isMinimal: Bool
 
-    public init(columns: PopupColumns, maxRows: Int, showsTitles: Bool, anchor: PopupAnchor) {
+    public init(columns: PopupColumns, maxRows: Int, showsTitles: Bool, anchor: PopupAnchor, isMinimal: Bool = false) {
         self.columns = columns
         self.maxRows = maxRows
         self.showsTitles = showsTitles
         self.anchor = anchor
+        self.isMinimal = isMinimal
     }
 }
 
@@ -206,6 +215,7 @@ extension PopupPreferences: Codable {
         case maxRows = "popupMaxRows"
         case showsTitles = "popupShowsTitles"
         case anchor = "popupAnchor"
+        case isMinimal = "popupMinimal"
         case usesFreeLayout = "freeLayout"
         case shortcutsEnabled = "globalShortcutsEnabled"
         case shortcutModifiers = "globalShortcutModifiers"
@@ -240,6 +250,7 @@ extension PopupPreferences: Codable {
             ?? defaults.maxRows
         showsTitles = container.decodeLeniently(Bool.self, forKey: .showsTitles) ?? defaults.showsTitles
         anchor = container.decodeLeniently(PopupAnchor.self, forKey: .anchor) ?? defaults.anchor
+        isMinimal = container.decodeLeniently(Bool.self, forKey: .isMinimal) == true
         usesFreeLayout = container.decodeLeniently(Bool.self, forKey: .usesFreeLayout) ?? defaults.usesFreeLayout
         shortcutsEnabled = container.decodeLeniently(Bool.self, forKey: .shortcutsEnabled) ?? defaults.shortcutsEnabled
         shortcutModifiers = container.decodeLeniently(ShortcutModifiers.self, forKey: .shortcutModifiers)
@@ -315,6 +326,9 @@ extension PopupPreferences: Codable {
         }
         if showsSessionTimeInMenuBar {
             try container.encode(showsSessionTimeInMenuBar, forKey: .showsSessionTimeInMenuBar)
+        }
+        if isMinimal {
+            try container.encode(isMinimal, forKey: .isMinimal)
         }
         if !capture.isDefault {
             try container.encode(capture, forKey: .capture)
