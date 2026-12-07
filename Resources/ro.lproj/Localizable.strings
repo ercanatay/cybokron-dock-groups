@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Trage pentru a reordona, ori în afara ferestrei pentru a o elimina din grup.";
 "popup.cell.help.drag.missing" = "Trage-o în afara ferestrei pentru a o elimina din grup.";
 "popup.menu.open" = "Deschide";
+"popup.menu.more" = "Mai multe acțiuni";
 "popup.menu.copyURL" = "Copiază URL-ul";
 "popup.accessibility.moveEarlier" = "Mută mai devreme";
 "popup.accessibility.moveLater" = "Mută mai târziu";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Nume aplicații";
 "groupWindow.popup.show" = "Arată";
 "groupWindow.popup.hide" = "Ascunde";
+"groupWindow.popup.style" = "Stilul ferestrei pop-up";
+"groupWindow.popup.style.minimal" = "Minim";
+"groupWindow.popup.style.full" = "Complet";
 "groupWindow.popup.position" = "Poziție";
 "groupWindow.popup.footer" = "„%@” urmează setările pop-up-ului din întreaga aplicație.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Rânduri maxime";
 "settings.popup.maxRows.detail" = "Limitează înălțimea pop-up-ului; grupurile mai mari derulează.";
 "settings.popup.showNames" = "Arată numele aplicațiilor";
+"settings.popup.minimal" = "Fereastră pop-up minimă";
+"settings.popup.minimal.detail" = "Afișează doar aplicațiile și un buton de meniu, fără antet și subsol.";
 "settings.popup.position" = "Poziție";
 "settings.popup.position.detail" = "Deasupra pictogramei apăsate deschide un pop-up peste pictograma din Dock a grupului, sau sub pictograma din bara de meniu când este ales din meniul ei. Pop-up-urile deschise cu o scurtătură, un link sau Siri rămân centrate peste Dock.";
 "settings.popup.layout.header" = "Aspectul pop-up-ului";

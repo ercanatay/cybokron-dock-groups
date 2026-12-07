@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1233 keys.
+1239 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -130,6 +130,7 @@ app shows the English text instead) and its key prefixes listed in
 | `popup.cell.help.drag.ordered` | Drag to reorder, or out of the popup to remove it from the group. |
 | `popup.cell.help.drag.missing` | Drag it out of the popup to remove it from the group. |
 | `popup.menu.open` | Open |
+| `popup.menu.more` | More Actions |
 | `popup.menu.copyURL` | Copy URL |
 | `popup.accessibility.moveEarlier` | Move Earlier |
 | `popup.accessibility.moveLater` | Move Later |
@@ -192,6 +193,9 @@ app shows the English text instead) and its key prefixes listed in
 | `groupWindow.popup.appNames` | App Names |
 | `groupWindow.popup.show` | Show |
 | `groupWindow.popup.hide` | Hide |
+| `groupWindow.popup.style` | Popup Style |
+| `groupWindow.popup.style.minimal` | Minimal |
+| `groupWindow.popup.style.full` | Full |
 | `groupWindow.popup.position` | Position |
 | `groupWindow.popup.footer` | “%@” follows the app-wide popup settings. |
 
@@ -295,6 +299,8 @@ the app ("System (Türkçe)"); the other choices are language names in themselve
 | `settings.popup.maxRows` | Maximum rows |
 | `settings.popup.maxRows.detail` | Limits the popup's height; larger groups scroll. |
 | `settings.popup.showNames` | Show app names |
+| `settings.popup.minimal` | Minimal popup |
+| `settings.popup.minimal.detail` | Shows only the apps and a menu button, without the header and footer. |
 | `settings.popup.position` | Position |
 | `settings.popup.position.detail` | Above the clicked icon opens a popup over its group's Dock icon, or under the menu bar icon when chosen from its menu. Popups opened with a shortcut, a link or Siri stay centered over the Dock. |
 | `settings.popup.layout.header` | Popup Layout |

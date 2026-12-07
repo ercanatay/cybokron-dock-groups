@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Zum Umordnen ziehen, oder aus dem Popup ziehen, um sie aus der Gruppe zu entfernen.";
 "popup.cell.help.drag.missing" = "Aus dem Popup ziehen, um sie aus der Gruppe zu entfernen.";
 "popup.menu.open" = "Öffnen";
+"popup.menu.more" = "Weitere Aktionen";
 "popup.menu.copyURL" = "URL kopieren";
 "popup.accessibility.moveEarlier" = "Nach vorn verschieben";
 "popup.accessibility.moveLater" = "Nach hinten verschieben";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "App-Namen";
 "groupWindow.popup.show" = "Anzeigen";
 "groupWindow.popup.hide" = "Ausblenden";
+"groupWindow.popup.style" = "Popup-Stil";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Vollständig";
 "groupWindow.popup.position" = "Position";
 "groupWindow.popup.footer" = "„%@“ folgt den app-weiten Popup-Einstellungen.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maximale Zeilen";
 "settings.popup.maxRows.detail" = "Begrenzt die Höhe des Popups; größere Gruppen werden gescrollt.";
 "settings.popup.showNames" = "App-Namen anzeigen";
+"settings.popup.minimal" = "Minimales Popup";
+"settings.popup.minimal.detail" = "Zeigt nur die Apps und eine Menüschaltfläche, ohne Kopf- und Fußzeile.";
 "settings.popup.position" = "Position";
 "settings.popup.position.detail" = "„Über dem angeklickten Symbol“ öffnet ein Popup über dem Dock-Symbol seiner Gruppe, bzw. unter dem Menüleistensymbol, wenn es aus dessen Menü gewählt wird. Popups, die mit einem Kurzbefehl, einem Link oder Siri geöffnet werden, bleiben mittig über dem Dock.";
 "settings.popup.layout.header" = "Popup-Layout";

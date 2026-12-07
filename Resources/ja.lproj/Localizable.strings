@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "ドラッグして並べ替えます。ポップアップの外にドラッグするとグループから削除されます。";
 "popup.cell.help.drag.missing" = "ポップアップの外にドラッグすると、グループから削除されます。";
 "popup.menu.open" = "開く";
+"popup.menu.more" = "その他の操作";
 "popup.menu.copyURL" = "URL をコピー";
 "popup.accessibility.moveEarlier" = "前へ移動";
 "popup.accessibility.moveLater" = "後ろへ移動";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "アプリ名";
 "groupWindow.popup.show" = "表示";
 "groupWindow.popup.hide" = "非表示";
+"groupWindow.popup.style" = "ポップアップのスタイル";
+"groupWindow.popup.style.minimal" = "ミニマル";
+"groupWindow.popup.style.full" = "フル";
 "groupWindow.popup.position" = "位置";
 "groupWindow.popup.footer" = "“%@” はアプリ全体のポップアップ設定に従います。";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "最大行数";
 "settings.popup.maxRows.detail" = "ポップアップの高さを制限します。グループが大きい場合はスクロールします。";
 "settings.popup.showNames" = "アプリ名を表示";
+"settings.popup.minimal" = "ミニマルなポップアップ";
+"settings.popup.minimal.detail" = "ヘッダとフッタを省き、Appとメニューボタンだけを表示します。";
 "settings.popup.position" = "位置";
 "settings.popup.position.detail" = "「クリックしたアイコンの上に表示」を選ぶと、そのグループの Dock アイコンの上にポップアップを表示します。メニューから選んだ場合は、メニューバーのアイコンの下に表示されます。ショートカット、リンク、または Siri で開いたポップアップは、Dock の中央に表示されます。";
 "settings.popup.layout.header" = "ポップアップのレイアウト";

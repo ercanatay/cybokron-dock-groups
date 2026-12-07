@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Sıralamak için sürükleyin; gruptan kaldırmak için açılır pencerenin dışına sürükleyin.";
 "popup.cell.help.drag.missing" = "Gruptan kaldırmak için açılır pencerenin dışına sürükleyin.";
 "popup.menu.open" = "Aç";
+"popup.menu.more" = "Diğer Eylemler";
 "popup.menu.copyURL" = "URL'yi Kopyala";
 "popup.accessibility.moveEarlier" = "Bir Önceye Taşı";
 "popup.accessibility.moveLater" = "Bir Sonraya Taşı";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Uygulama Adları";
 "groupWindow.popup.show" = "Göster";
 "groupWindow.popup.hide" = "Gizle";
+"groupWindow.popup.style" = "Açılır Pencere Stili";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Tam";
 "groupWindow.popup.position" = "Konum";
 "groupWindow.popup.footer" = "“%@”, uygulama geneli açılır pencere ayarlarını izler.";
 
@@ -236,6 +240,8 @@
 "settings.popup.maxRows" = "En çok satır";
 "settings.popup.maxRows.detail" = "Açılır pencerenin yüksekliğini sınırlar; büyük gruplar kaydırılır.";
 "settings.popup.showNames" = "Uygulama adlarını göster";
+"settings.popup.minimal" = "Minimal açılır pencere";
+"settings.popup.minimal.detail" = "Üst ve alt bilgi olmadan yalnızca uygulamaları ve bir menü düğmesini gösterir.";
 "settings.popup.position" = "Konum";
 "settings.popup.position.detail" = "Tıklanan İkonun Üstünde, bir grubun açılır penceresini kendi Dock ikonunun üzerinde açar; menüden seçilince menü çubuğu ikonunun altında. Kısayol, bağlantı veya Siri ile açılan açılır pencereler Dock üzerinde ortalı kalır.";
 "settings.popup.layout.header" = "Açılır Pencere Yerleşimi";

@@ -273,12 +273,15 @@ final class PopupPanelController: NSObject, NSWindowDelegate {
         let maximum = PopupPlacement.maximumSize(on: dock.screen)
         let gridSize = layout.visibleSize(metrics: metrics)
         let minimumGridHeight = metrics.cellHeight + 2 * metrics.padding
-        let gridHeight = min(gridSize.height, max(maximum.height - PopupMetrics.chromeHeight, minimumGridHeight))
+        let chromeHeight = PopupMetrics.chromeHeight(isMinimal: settings.isMinimal)
+        let gridHeight = min(gridSize.height, max(maximum.height - chromeHeight, minimumGridHeight))
         let switching = switchingOffer(for: group)
-        let minimumWidth = switching == nil ? PopupMetrics.minimumWidth : PopupMetrics.minimumWidthWithSwitching
+        let minimumWidth = settings.isMinimal
+            ? (group.apps.isEmpty ? PopupMetrics.minimalEmptyMinimumWidth : PopupMetrics.minimalMinimumWidth)
+            : (switching == nil ? PopupMetrics.minimumWidth : PopupMetrics.minimumWidthWithSwitching)
         let size = CGSize(
             width: min(max(gridSize.width, minimumWidth), maximum.width),
-            height: PopupMetrics.chromeHeight + gridHeight
+            height: chromeHeight + gridHeight
         )
 
         let content = PopupContent(
@@ -302,7 +305,8 @@ final class PopupPanelController: NSObject, NSWindowDelegate {
             moveTargets: isEditable ? GroupMoveTarget.targets(in: store.groups, excluding: group.id) : [],
             isMostUsed: group.id == MostUsedGroup.id,
             switching: switching,
-            isCurrent: session?.current == group.id
+            isCurrent: session?.current == group.id,
+            isMinimal: settings.isMinimal
         )
 
         self.content = content

@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Arrastra para reordenar, o fuera de la ventana para quitarla del grupo.";
 "popup.cell.help.drag.missing" = "Arrástrala fuera de la ventana para quitarla del grupo.";
 "popup.menu.open" = "Abrir";
+"popup.menu.more" = "Más acciones";
 "popup.menu.copyURL" = "Copiar URL";
 "popup.accessibility.moveEarlier" = "Mover antes";
 "popup.accessibility.moveLater" = "Mover después";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Nombres de apps";
 "groupWindow.popup.show" = "Mostrar";
 "groupWindow.popup.hide" = "Ocultar";
+"groupWindow.popup.style" = "Estilo de la ventana emergente";
+"groupWindow.popup.style.minimal" = "Mínimo";
+"groupWindow.popup.style.full" = "Completo";
 "groupWindow.popup.position" = "Posición";
 "groupWindow.popup.footer" = "«%@» sigue los ajustes de ventana emergente de toda la app.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Filas máximas";
 "settings.popup.maxRows.detail" = "Limita la altura de la ventana; los grupos más grandes se desplazan.";
 "settings.popup.showNames" = "Mostrar nombres de apps";
+"settings.popup.minimal" = "Ventana emergente mínima";
+"settings.popup.minimal.detail" = "Muestra solo las apps y un botón de menú, sin encabezado ni pie.";
 "settings.popup.position" = "Posición";
 "settings.popup.position.detail" = "«Encima del icono pulsado» abre la ventana sobre el icono del grupo en el Dock, o debajo del icono de la barra de menús cuando se elige desde su menú. Las ventanas abiertas con un atajo, un enlace o Siri permanecen centradas sobre el Dock.";
 "settings.popup.layout.header" = "Disposición de la ventana";

@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Плъзнете, за да пренаредите, или извън изскачащия прозорец, за да го премахнете от групата.";
 "popup.cell.help.drag.missing" = "Изтеглете го извън изскачащия прозорец, за да го премахнете от групата.";
 "popup.menu.open" = "Отвори";
+"popup.menu.more" = "Още действия";
 "popup.menu.copyURL" = "Копирай URL";
 "popup.accessibility.moveEarlier" = "Премести по-рано";
 "popup.accessibility.moveLater" = "Премести по-късно";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Имена на приложения";
 "groupWindow.popup.show" = "Покажи";
 "groupWindow.popup.hide" = "Скрий";
+"groupWindow.popup.style" = "Стил на изскачащия прозорец";
+"groupWindow.popup.style.minimal" = "Минимален";
+"groupWindow.popup.style.full" = "Пълен";
 "groupWindow.popup.position" = "Позиция";
 "groupWindow.popup.footer" = "„%@“ следва общите настройки на изскачащия прозорец.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Максимален брой редове";
 "settings.popup.maxRows.detail" = "Ограничава височината на изскачащия прозорец; по-големите групи се превъртат.";
 "settings.popup.showNames" = "Покажи имената на приложенията";
+"settings.popup.minimal" = "Минимален изскачащ прозорец";
+"settings.popup.minimal.detail" = "Показва само приложенията и бутон за меню, без заглавна и долна част.";
 "settings.popup.position" = "Позиция";
 "settings.popup.position.detail" = "„Над натиснатата икона“ отваря изскачащия прозорец над иконата на групата в Dock или под иконата в лентата с менюта, когато е избрано от менюто й. Изскачащите прозорци, отворени с пряк път, връзка или Siri, остават центрирани над Dock.";
 "settings.popup.layout.header" = "Оформление на изскачащия прозорец";

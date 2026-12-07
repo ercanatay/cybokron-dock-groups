@@ -222,8 +222,8 @@ struct URLCommandTests {
             try String(contentsOf: components.reduce(LocalizationTests.root.appending(path: "Sources")) { $0.appending(path: $1) }, encoding: .utf8)
         }
         let popup = try source("CybokronDockGroups", "Popup", "PopupContentView.swift")
-        #expect(popup.components(separatedBy: "Button(L10n.GroupSettings.menuItem, action: showGroupSettings)").count - 1 == 2,
-                "the header's and the grid's context menus")
+        #expect(popup.components(separatedBy: "Button(L10n.GroupSettings.menuItem, action: showGroupSettings)").count - 1 == 3,
+                "the header's and the grid's context menus, and the minimal popup's menu")
         #expect(popup.contains("GroupSettingsButton(palette: palette, groupName: content.group.name, action: showGroupSettings)"))
         let agent = try source("CybokronDockGroups", "Agent", "AgentAppDelegate.swift")
         #expect(agent.contains("showGroupSettings: { [weak self] _ in self?.openGroupSettings() }"))

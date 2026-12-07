@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Yenidən sıralamaq üçün sürüşdürün, qrupdan çıxarmaq üçün pəncərədən kənara sürüşdürün.";
 "popup.cell.help.drag.missing" = "Qrupdan çıxarmaq üçün pəncərədən kənara sürüşdürün.";
 "popup.menu.open" = "Aç";
+"popup.menu.more" = "Daha çox əməliyyat";
 "popup.menu.copyURL" = "URL-i kopyala";
 "popup.accessibility.moveEarlier" = "Əvvələ köçür";
 "popup.accessibility.moveLater" = "Sonraya köçür";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Tətbiq adları";
 "groupWindow.popup.show" = "Göstər";
 "groupWindow.popup.hide" = "Gizlət";
+"groupWindow.popup.style" = "Popup üslubu";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Tam";
 "groupWindow.popup.position" = "Mövqe";
 "groupWindow.popup.footer" = "“%@” tətbiq üzrə açılan pəncərə ayarlarına əməl edir.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maksimum sətir";
 "settings.popup.maxRows.detail" = "Açılan pəncərənin hündürlüyünü məhdudlaşdırır; böyük qruplar sürüşdürülür.";
 "settings.popup.showNames" = "Tətbiq adlarını göstər";
+"settings.popup.minimal" = "Minimal popup";
+"settings.popup.minimal.detail" = "Başlıq və altlıq olmadan yalnız tətbiqləri və menyu düyməsini göstərir.";
 "settings.popup.position" = "Mövqe";
 "settings.popup.position.detail" = "Klikləndiyi ikonun üstündə seçimi qrupun Dock ikonu üzərində, menyudan seçildikdə isə menyu çubuğu ikonunun altında açılan pəncərə göstərir. Qısayol, keçid və ya Siri ilə açılan pəncərələr Dock-un mərkəzində qalır.";
 "settings.popup.layout.header" = "Açılan pəncərənin düzümü";

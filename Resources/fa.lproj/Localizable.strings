@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "برای تغییر ترتیب بکشید، یا برای حذف از گروه، بیرون از پنجره بکشید.";
 "popup.cell.help.drag.missing" = "برای حذف از گروه، بیرون از پنجره بکشید.";
 "popup.menu.open" = "باز کردن";
+"popup.menu.more" = "اقدامات بیشتر";
 "popup.menu.copyURL" = "کپی نشانی";
 "popup.accessibility.moveEarlier" = "انتقال به قبل";
 "popup.accessibility.moveLater" = "انتقال به بعد";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "نام برنامه‌ها";
 "groupWindow.popup.show" = "نمایش";
 "groupWindow.popup.hide" = "پنهان";
+"groupWindow.popup.style" = "سبک پنجره بازشو";
+"groupWindow.popup.style.minimal" = "حداقلی";
+"groupWindow.popup.style.full" = "کامل";
 "groupWindow.popup.position" = "موقعیت";
 "groupWindow.popup.footer" = "«%@» از تنظیمات پنجره بازشوی کل برنامه پیروی می‌کند.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "حداکثر ردیف";
 "settings.popup.maxRows.detail" = "ارتفاع پنجره‌بازشو را محدود می‌کند؛ گروه‌های بزرگ‌تر قابل پیمایش هستند.";
 "settings.popup.showNames" = "نمایش نام برنامه‌ها";
+"settings.popup.minimal" = "پنجره بازشوی حداقلی";
+"settings.popup.minimal.detail" = "فقط برنامه‌ها و یک دکمه منو را بدون سرصفحه و پاصفحه نشان می‌دهد.";
 "settings.popup.position" = "موقعیت";
 "settings.popup.position.detail" = "«بالای آیکون کلیک‌شده» پنجره‌بازشو را روی آیکون Dock گروه باز می‌کند، یا وقتی از منوی آیکون نوار منو انتخاب شود، زیر آن. پنجره‌بازشوهایی که با میان‌بر، پیوند یا Siri باز می‌شوند، وسط Dock می‌مانند.";
 "settings.popup.layout.header" = "چیدمان پنجره‌بازشو";
