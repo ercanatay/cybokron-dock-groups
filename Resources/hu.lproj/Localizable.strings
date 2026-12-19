@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Húzza az átrendezéshez, illetve ki az előugró ablakból, hogy eltávolítsa a csoportból.";
 "popup.cell.help.drag.missing" = "Húzza ki az előugró ablakból, hogy eltávolítsa a csoportból.";
 "popup.menu.open" = "Megnyitás";
+"popup.menu.more" = "További műveletek";
 "popup.menu.copyURL" = "URL másolása";
 "popup.accessibility.moveEarlier" = "Mozgatás korábbra";
 "popup.accessibility.moveLater" = "Mozgatás későbbre";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Alkalmazásnevek";
 "groupWindow.popup.show" = "Megjelenítés";
 "groupWindow.popup.hide" = "Elrejtés";
+"groupWindow.popup.style" = "Felugró ablak stílusa";
+"groupWindow.popup.style.minimal" = "Minimális";
+"groupWindow.popup.style.full" = "Teljes";
 "groupWindow.popup.position" = "Pozíció";
 "groupWindow.popup.footer" = "A(z) „%@” az alkalmazásszintű előugró ablak beállításait követi.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Legnagyobb sorszám";
 "settings.popup.maxRows.detail" = "Korlátozza az előugró ablak magasságát; a nagyobb csoportok görgethetők.";
 "settings.popup.showNames" = "Alkalmazásnevek megjelenítése";
+"settings.popup.minimal" = "Minimális felugró ablak";
+"settings.popup.minimal.detail" = "Csak az alkalmazásokat és egy menügombot mutatja, fejléc és lábléc nélkül.";
 "settings.popup.position" = "Pozíció";
 "settings.popup.position.detail" = "A kattintott ikon fölé nyitás a csoport Dock-ikonja fölé nyit előugró ablakot, vagy a menüsáv ikonja alá, ha onnan választják. A gyorsbillentyűvel, hivatkozással vagy Sirivel nyitott előugró ablakok a Dock fölött maradnak középen.";
 "settings.popup.layout.header" = "Előugró ablak elrendezése";

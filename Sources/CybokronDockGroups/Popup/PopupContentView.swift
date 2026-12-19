@@ -7,7 +7,17 @@ enum PopupMetrics {
     static let headerHeight: CGFloat = 56
     static let footerHeight: CGFloat = 28
     /// Header, footer and the two hairlines between them and the grid.
-    static let chromeHeight: CGFloat = headerHeight + footerHeight + 2
+    static let fullChromeHeight: CGFloat = headerHeight + footerHeight + 2
+    /// The minimal popup's only chrome: a slim bar over the grid with the menu button.
+    static let minimalBarHeight: CGFloat = 24
+    /// Narrowest minimal popup; wider than a one-column grid when the group is empty, so its
+    /// "Add Apps…" pills fit.
+    static let minimalMinimumWidth: CGFloat = 120
+    static let minimalEmptyMinimumWidth: CGFloat = 220
+
+    static func chromeHeight(isMinimal: Bool) -> CGFloat {
+        isMinimal ? minimalBarHeight : fullChromeHeight
+    }
     /// Narrowest popup; keeps the header (name, Open All, Hide All, Close All) readable for
     /// one-column groups.
     static let minimumWidth: CGFloat = 440
@@ -68,6 +78,8 @@ struct PopupContent {
     let switching: SwitchingOffer?
     /// The current group: its summary says so.
     let isCurrent: Bool
+    /// No header or footer: the grid and a menu button (`PopupSettings.isMinimal`).
+    let isMinimal: Bool
 }
 
 struct PopupActions {
@@ -177,11 +189,16 @@ struct PopupContentView: View {
     var body: some View {
         let palette = PanelPalette.forScheme(colorScheme)
         VStack(spacing: 0) {
-            header(palette)
-            Rectangle().fill(palette.hairline).frame(height: 1)
-            grid(palette)
-            Rectangle().fill(palette.hairline).frame(height: 1)
-            footer(palette)
+            if content.isMinimal {
+                minimalBar(palette)
+                grid(palette)
+            } else {
+                header(palette)
+                Rectangle().fill(palette.hairline).frame(height: 1)
+                grid(palette)
+                Rectangle().fill(palette.hairline).frame(height: 1)
+                footer(palette)
+            }
         }
         .frame(width: content.size.width, height: content.size.height)
         .background(content.usesFrostedGlass ? palette.glassTint : palette.solidBackground)
@@ -238,6 +255,73 @@ struct PopupContentView: View {
         }
         .padding(.horizontal, 14)
         .frame(height: PopupMetrics.headerHeight)
+    }
+
+    // MARK: - Minimal bar
+
+    /// The minimal popup's only chrome: the menu button at the top right, and at the left the
+    /// footer's text while filtering or dragging, when the user needs to see it.
+    private func minimalBar(_ palette: PanelPalette) -> some View {
+        HStack(spacing: 8) {
+            if keyboard.isFiltering || drag != nil {
+                Text(footerText)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(drag?.isInRemovalArea == true ? PanelPalette.warning : palette.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+            actionsMenu(palette)
+        }
+        .padding(.horizontal, 8)
+        .frame(height: PopupMetrics.minimalBarHeight)
+    }
+
+    /// The kebab: Open All, Hide All and Close All, then Start or Finish, Sort A→Z and Group
+    /// Settings… where they apply.
+    private func actionsMenu(_ palette: PanelPalette) -> some View {
+        let group = content.group
+        let runningCount = runningApps.runningCount(in: group)
+        let quitMode = modifierKeys.quitMode
+        let canSort = content.isEditable && content.cells.count > 1
+        let hasMore = content.switching != nil || canSort || actions.showGroupSettings != nil
+        return Menu {
+            Button(L10n.Common.openAll, action: actions.openAll)
+                .disabled(group.apps.isEmpty)
+            Button(L10n.Common.hideAll, action: actions.hideAll)
+                .disabled(runningCount == 0)
+            Button(quitMode == .force ? L10n.Common.forceQuit : L10n.Common.closeAll) {
+                let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                actions.closeAll(QuitMode(modifierFlags: flags))
+            }
+            .disabled(runningCount == 0)
+            if hasMore {
+                Divider()
+            }
+            if let offer = content.switching {
+                Button(action: offer.action == .start ? actions.start : actions.finish) {
+                    Label(offer.title, systemImage: offer.systemImage)
+                }
+            }
+            if canSort {
+                Button(L10n.Popup.footerSortAZAccessibility, action: actions.sortApps)
+            }
+            if let showGroupSettings = actions.showGroupSettings {
+                Button(L10n.GroupSettings.menuItem, action: showGroupSettings)
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .rotationEffect(.degrees(90))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.secondaryText)
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(L10n.Popup.menuMore)
+        .accessibilityIdentifier("popup-menu")
     }
 
     /// The summary, then "· current" for the current group — never cut off: the summary gives way

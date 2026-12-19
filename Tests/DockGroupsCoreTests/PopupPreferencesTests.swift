@@ -37,6 +37,23 @@ struct PopupPreferencesTests {
         ))
     }
 
+    @Test func minimalPopupIsOffByDefaultAndAGroupCanOverrideIt() throws {
+        #expect(!PopupPreferences().isMinimal)
+        let minimal = PopupPreferences(isMinimal: true)
+        #expect(minimal.resolved(with: PopupOverrides()).isMinimal)
+        #expect(!minimal.resolved(with: PopupOverrides(isMinimal: false)).isMinimal)
+        #expect(PopupPreferences().resolved(with: PopupOverrides(isMinimal: true)).isMinimal)
+
+        let json = try JSONEncoder().encode(PopupPreferences())
+        #expect(!String(decoding: json, as: UTF8.self).contains("popupMinimal"), "off is not written")
+        let roundTrip = try JSONDecoder().decode(PopupPreferences.self, from: JSONEncoder().encode(minimal))
+        #expect(roundTrip.isMinimal)
+        let notABoolean = try JSONDecoder().decode(PopupPreferences.self, from: Data(#"{"popupMinimal": "yes"}"#.utf8))
+        #expect(!notABoolean.isMinimal)
+        let override = try JSONDecoder().decode(PopupOverrides.self, from: Data(#"{"isMinimal": true}"#.utf8))
+        #expect(override == PopupOverrides(isMinimal: true))
+    }
+
     @Test func missingFileMeansDefaultsAndNoWrite() throws {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }

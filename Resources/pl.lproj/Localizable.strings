@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Przeciągnij, aby zmienić kolejność, albo poza okno, aby usunąć z grupy.";
 "popup.cell.help.drag.missing" = "Przeciągnij poza okno, aby usunąć z grupy.";
 "popup.menu.open" = "Otwórz";
+"popup.menu.more" = "Więcej działań";
 "popup.menu.copyURL" = "Kopiuj URL";
 "popup.accessibility.moveEarlier" = "Przesuń wcześniej";
 "popup.accessibility.moveLater" = "Przesuń później";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Nazwy aplikacji";
 "groupWindow.popup.show" = "Pokaż";
 "groupWindow.popup.hide" = "Ukryj";
+"groupWindow.popup.style" = "Styl okna podręcznego";
+"groupWindow.popup.style.minimal" = "Minimalny";
+"groupWindow.popup.style.full" = "Pełny";
 "groupWindow.popup.position" = "Położenie";
 "groupWindow.popup.footer" = "„%@” korzysta z ustawień okna dla całej aplikacji.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maksymalna liczba wierszy";
 "settings.popup.maxRows.detail" = "Ogranicza wysokość okna; większe grupy są przewijane.";
 "settings.popup.showNames" = "Pokaż nazwy aplikacji";
+"settings.popup.minimal" = "Minimalne okno podręczne";
+"settings.popup.minimal.detail" = "Pokazuje tylko aplikacje i przycisk menu, bez nagłówka i stopki.";
 "settings.popup.position" = "Położenie";
 "settings.popup.position.detail" = "Nad klikniętą ikoną otwiera okno nad ikoną grupy w Docku lub pod ikoną na pasku menu, jeśli wybrano to z jej menu. Okna otwierane skrótem, linkiem lub Siri pozostają wyśrodkowane nad Dockiem.";
 "settings.popup.layout.header" = "Układ okna";

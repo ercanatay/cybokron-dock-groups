@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Přetažením změníte pořadí, nebo z okna pro odebrání ze skupiny.";
 "popup.cell.help.drag.missing" = "Přetáhněte z okna pro odebrání ze skupiny.";
 "popup.menu.open" = "Otevřít";
+"popup.menu.more" = "Další akce";
 "popup.menu.copyURL" = "Kopírovat URL";
 "popup.accessibility.moveEarlier" = "Přesunout dříve";
 "popup.accessibility.moveLater" = "Přesunout později";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Názvy aplikací";
 "groupWindow.popup.show" = "Zobrazit";
 "groupWindow.popup.hide" = "Skrýt";
+"groupWindow.popup.style" = "Styl vyskakovacího okna";
+"groupWindow.popup.style.minimal" = "Minimální";
+"groupWindow.popup.style.full" = "Úplný";
 "groupWindow.popup.position" = "Umístění";
 "groupWindow.popup.footer" = "„%@“ se řídí nastaveními vyskakovacího okna pro celou aplikaci.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maximální počet řádků";
 "settings.popup.maxRows.detail" = "Omezuje výšku okna; větší skupiny se posouvají.";
 "settings.popup.showNames" = "Zobrazit názvy aplikací";
+"settings.popup.minimal" = "Minimální vyskakovací okno";
+"settings.popup.minimal.detail" = "Zobrazí jen aplikace a tlačítko nabídky, bez záhlaví a zápatí.";
 "settings.popup.position" = "Umístění";
 "settings.popup.position.detail" = "Nad kliknutou ikonou otevře okno nad ikonou skupiny v Docku, nebo pod ikonou v liště menu, pokud je zvoleno v jejím menu. Okna otevřená zkratkou, odkazem nebo Siri zůstávají vycentrována nad Dockem.";
 "settings.popup.layout.header" = "Rozložení okna";

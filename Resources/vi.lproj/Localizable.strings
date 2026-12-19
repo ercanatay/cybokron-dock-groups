@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Kéo để sắp xếp lại, hoặc kéo ra khỏi cửa sổ bật lên để xóa khỏi nhóm.";
 "popup.cell.help.drag.missing" = "Kéo ra khỏi cửa sổ bật lên để xóa khỏi nhóm.";
 "popup.menu.open" = "Mở";
+"popup.menu.more" = "Thêm thao tác";
 "popup.menu.copyURL" = "Sao chép URL";
 "popup.accessibility.moveEarlier" = "Chuyển lên trước";
 "popup.accessibility.moveLater" = "Chuyển xuống sau";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Tên ứng dụng";
 "groupWindow.popup.show" = "Hiện";
 "groupWindow.popup.hide" = "Ẩn";
+"groupWindow.popup.style" = "Kiểu cửa sổ bật lên";
+"groupWindow.popup.style.minimal" = "Tối giản";
+"groupWindow.popup.style.full" = "Đầy đủ";
 "groupWindow.popup.position" = "Vị trí";
 "groupWindow.popup.footer" = "“%@” theo cài đặt cửa sổ bật lên chung của ứng dụng.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Số hàng tối đa";
 "settings.popup.maxRows.detail" = "Giới hạn chiều cao cửa sổ bật lên; nhóm lớn hơn sẽ cuộn.";
 "settings.popup.showNames" = "Hiện tên ứng dụng";
+"settings.popup.minimal" = "Cửa sổ bật lên tối giản";
+"settings.popup.minimal.detail" = "Chỉ hiển thị các ứng dụng và một nút menu, không có phần đầu và phần chân.";
 "settings.popup.position" = "Vị trí";
 "settings.popup.position.detail" = "Phía trên biểu tượng được nhấp sẽ mở cửa sổ bật lên phía trên biểu tượng Dock của nhóm, hoặc dưới biểu tượng thanh menu khi chọn từ menu của nó. Cửa sổ bật lên mở bằng phím tắt, liên kết hoặc Siri luôn căn giữa phía trên Dock.";
 "settings.popup.layout.header" = "Bố cục cửa sổ bật lên";

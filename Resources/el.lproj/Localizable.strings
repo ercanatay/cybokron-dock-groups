@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Σύρετε για αναδιάταξη, ή έξω από το αναδυόμενο παράθυρο για αφαίρεση από την ομάδα.";
 "popup.cell.help.drag.missing" = "Σύρετέ το έξω από το αναδυόμενο παράθυρο για αφαίρεση από την ομάδα.";
 "popup.menu.open" = "Άνοιγμα";
+"popup.menu.more" = "Περισσότερες ενέργειες";
 "popup.menu.copyURL" = "Αντιγραφή URL";
 "popup.accessibility.moveEarlier" = "Μετακίνηση πιο πριν";
 "popup.accessibility.moveLater" = "Μετακίνηση πιο μετά";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Ονόματα εφαρμογών";
 "groupWindow.popup.show" = "Εμφάνιση";
 "groupWindow.popup.hide" = "Απόκρυψη";
+"groupWindow.popup.style" = "Στυλ αναδυόμενου παραθύρου";
+"groupWindow.popup.style.minimal" = "Ελάχιστο";
+"groupWindow.popup.style.full" = "Πλήρες";
 "groupWindow.popup.position" = "Θέση";
 "groupWindow.popup.footer" = "Το «%@» ακολουθεί τις ρυθμίσεις αναδυόμενου παραθύρου για όλη την εφαρμογή.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Μέγιστες γραμμές";
 "settings.popup.maxRows.detail" = "Περιορίζει το ύψος του αναδυόμενου παραθύρου· οι μεγαλύτερες ομάδες κάνουν κύλιση.";
 "settings.popup.showNames" = "Εμφάνιση ονομάτων εφαρμογών";
+"settings.popup.minimal" = "Ελάχιστο αναδυόμενο παράθυρο";
+"settings.popup.minimal.detail" = "Εμφανίζει μόνο τις εφαρμογές και ένα κουμπί μενού, χωρίς κεφαλίδα και υποσέλιδο.";
 "settings.popup.position" = "Θέση";
 "settings.popup.position.detail" = "Το «Πάνω από το πατημένο εικονίδιο» ανοίγει το αναδυόμενο παράθυρο πάνω από το εικονίδιο της ομάδας στο Dock, ή κάτω από το εικονίδιο της γραμμής μενού όταν επιλέγεται από το μενού του. Τα αναδυόμενα παράθυρα που ανοίγουν με συντόμευση, σύνδεσμο ή Siri παραμένουν κεντραρισμένα πάνω από το Dock.";
 "settings.popup.layout.header" = "Διάταξη αναδυόμενου παραθύρου";

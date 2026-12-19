@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Trascina per riordinare, oppure fuori dal popup per rimuoverla dal gruppo.";
 "popup.cell.help.drag.missing" = "Trascinala fuori dal popup per rimuoverla dal gruppo.";
 "popup.menu.open" = "Apri";
+"popup.menu.more" = "Altre azioni";
 "popup.menu.copyURL" = "Copia URL";
 "popup.accessibility.moveEarlier" = "Sposta indietro";
 "popup.accessibility.moveLater" = "Sposta avanti";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Nomi delle app";
 "groupWindow.popup.show" = "Mostra";
 "groupWindow.popup.hide" = "Nascondi";
+"groupWindow.popup.style" = "Stile del popup";
+"groupWindow.popup.style.minimal" = "Minimale";
+"groupWindow.popup.style.full" = "Completo";
 "groupWindow.popup.position" = "Posizione";
 "groupWindow.popup.footer" = "“%@” segue le impostazioni generali del popup.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Righe massime";
 "settings.popup.maxRows.detail" = "Limita l'altezza del popup; i gruppi più grandi scorrono.";
 "settings.popup.showNames" = "Mostra i nomi delle app";
+"settings.popup.minimal" = "Popup minimale";
+"settings.popup.minimal.detail" = "Mostra solo le app e un pulsante di menu, senza intestazione e piè di pagina.";
 "settings.popup.position" = "Posizione";
 "settings.popup.position.detail" = "Sopra l'icona cliccata apre un popup sopra l'icona del Dock del gruppo, oppure sotto l'icona della barra dei menu se scelto dal suo menu. I popup aperti con una scorciatoia, un link o Siri restano centrati sopra il Dock.";
 "settings.popup.layout.header" = "Disposizione del popup";

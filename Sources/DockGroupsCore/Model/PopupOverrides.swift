@@ -55,17 +55,21 @@ public struct PopupOverrides: Hashable, Sendable {
     /// Shows app names under the icons.
     public var showsTitles: Bool?
     public var anchor: PopupAnchor?
+    /// The minimal popup: no header or footer, a menu instead.
+    public var isMinimal: Bool?
 
     public init(
         columns: PopupColumns? = nil,
         maxRows: Int? = nil,
         showsTitles: Bool? = nil,
-        anchor: PopupAnchor? = nil
+        anchor: PopupAnchor? = nil,
+        isMinimal: Bool? = nil
     ) {
         self.columns = columns
         self.maxRows = maxRows
         self.showsTitles = showsTitles
         self.anchor = anchor
+        self.isMinimal = isMinimal
     }
 
     /// `true` when the group follows the app-wide defaults for everything.
@@ -74,7 +78,7 @@ public struct PopupOverrides: Hashable, Sendable {
 
 extension PopupOverrides: Codable {
     private enum CodingKeys: String, CodingKey {
-        case columns, maxRows, showsTitles, anchor
+        case columns, maxRows, showsTitles, anchor, isMinimal
     }
 
     public init(from decoder: Decoder) throws {
@@ -84,5 +88,6 @@ extension PopupOverrides: Codable {
             .flatMap { Self.allowedCountRange.contains($0) ? $0 : nil }
         showsTitles = container.decodeLeniently(Bool.self, forKey: .showsTitles)
         anchor = container.decodeLeniently(PopupAnchor.self, forKey: .anchor)
+        isMinimal = container.decodeLeniently(Bool.self, forKey: .isMinimal)
     }
 }

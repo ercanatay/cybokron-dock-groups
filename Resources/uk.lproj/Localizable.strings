@@ -108,6 +108,7 @@
 "popup.cell.help.drag.ordered" = "Перетягніть, щоб змінити порядок, або за межі вікна, щоб вилучити з групи.";
 "popup.cell.help.drag.missing" = "Винесіть його за межі вікна, щоб вилучити з групи.";
 "popup.menu.open" = "Відкрити";
+"popup.menu.more" = "Інші дії";
 "popup.menu.copyURL" = "Копіювати URL";
 "popup.accessibility.moveEarlier" = "Перемістити раніше";
 "popup.accessibility.moveLater" = "Перемістити пізніше";
@@ -167,6 +168,9 @@
 "groupWindow.popup.appNames" = "Назви застосунків";
 "groupWindow.popup.show" = "Показувати";
 "groupWindow.popup.hide" = "Приховувати";
+"groupWindow.popup.style" = "Стиль спливного вікна";
+"groupWindow.popup.style.minimal" = "Мінімальний";
+"groupWindow.popup.style.full" = "Повний";
 "groupWindow.popup.position" = "Розташування";
 "groupWindow.popup.footer" = "«%@» дотримується загальних параметрів спливаючого вікна.";
 
@@ -237,6 +241,8 @@
 "settings.popup.maxRows" = "Максимум рядків";
 "settings.popup.maxRows.detail" = "Обмежує висоту вікна; великі групи прокручуються.";
 "settings.popup.showNames" = "Показувати назви застосунків";
+"settings.popup.minimal" = "Мінімальне спливне вікно";
+"settings.popup.minimal.detail" = "Показує лише програми та кнопку меню, без заголовка й нижньої панелі.";
 "settings.popup.position" = "Розташування";
 "settings.popup.position.detail" = "«Над клікнутим значком» відкриває вікно над значком групи в Dock, або під значком у рядку меню, якщо вибрано з його меню. Вікна, відкриті комбінацією клавіш, посиланням або через Siri, лишаються по центру над Dock.";
 "settings.popup.layout.header" = "Макет спливаючого вікна";

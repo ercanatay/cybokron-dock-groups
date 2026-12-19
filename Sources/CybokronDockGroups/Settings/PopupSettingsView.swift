@@ -52,6 +52,10 @@ struct PopupSettingsView: View {
                     Text(L10n.Settings.Popup.maximumRowsDetail)
                 }
                 Toggle(L10n.Settings.Popup.showAppNames, isOn: binding(\.showsTitles))
+                Toggle(isOn: binding(\.isMinimal)) {
+                    Text(L10n.Settings.Popup.minimal)
+                    Text(L10n.Settings.Popup.minimalDetail)
+                }
                 LabeledContent {
                     Picker(L10n.Settings.Popup.position, selection: binding(\.anchor)) {
                         ForEach(PopupAnchor.allCases, id: \.self) { anchor in

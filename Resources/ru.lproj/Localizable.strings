@@ -108,6 +108,7 @@
 "popup.cell.help.drag.ordered" = "Перетащите, чтобы изменить порядок, или за пределы окна, чтобы удалить из группы.";
 "popup.cell.help.drag.missing" = "Вытащите за пределы окна, чтобы удалить из группы.";
 "popup.menu.open" = "Открыть";
+"popup.menu.more" = "Другие действия";
 "popup.menu.copyURL" = "Копировать URL";
 "popup.accessibility.moveEarlier" = "Переместить раньше";
 "popup.accessibility.moveLater" = "Переместить позже";
@@ -167,6 +168,9 @@
 "groupWindow.popup.appNames" = "Названия приложений";
 "groupWindow.popup.show" = "Показывать";
 "groupWindow.popup.hide" = "Скрывать";
+"groupWindow.popup.style" = "Стиль всплывающего окна";
+"groupWindow.popup.style.minimal" = "Минимальный";
+"groupWindow.popup.style.full" = "Полный";
 "groupWindow.popup.position" = "Расположение";
 "groupWindow.popup.footer" = "«%@» следует общим настройкам всплывающего окна.";
 
@@ -237,6 +241,8 @@
 "settings.popup.maxRows" = "Максимум строк";
 "settings.popup.maxRows.detail" = "Ограничивает высоту окна; большие группы прокручиваются.";
 "settings.popup.showNames" = "Показывать названия приложений";
+"settings.popup.minimal" = "Минимальное всплывающее окно";
+"settings.popup.minimal.detail" = "Показывает только приложения и кнопку меню, без заголовка и нижней панели.";
 "settings.popup.position" = "Расположение";
 "settings.popup.position.detail" = "«Над нажатым значком» открывает окно над значком группы в Dock или под значком в строке меню, если выбрано из его меню. Окна, открытые сочетанием клавиш, ссылкой или через Siri, остаются по центру над Dock.";
 "settings.popup.layout.header" = "Расположение в окне";

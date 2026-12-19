@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "क्रम बदलने के लिए खींचें, या समूह से हटाने के लिए पॉपअप से बाहर खींचें।";
 "popup.cell.help.drag.missing" = "समूह से हटाने के लिए इसे पॉपअप से बाहर खींचें।";
 "popup.menu.open" = "खोलें";
+"popup.menu.more" = "अधिक क्रियाएँ";
 "popup.menu.copyURL" = "URL कॉपी करें";
 "popup.accessibility.moveEarlier" = "पहले ले जाएँ";
 "popup.accessibility.moveLater" = "बाद में ले जाएँ";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "ऐप के नाम";
 "groupWindow.popup.show" = "दिखाएँ";
 "groupWindow.popup.hide" = "छिपाएँ";
+"groupWindow.popup.style" = "पॉपअप शैली";
+"groupWindow.popup.style.minimal" = "न्यूनतम";
+"groupWindow.popup.style.full" = "पूर्ण";
 "groupWindow.popup.position" = "स्थिति";
 "groupWindow.popup.footer" = "“%@” ऐप-व्यापी पॉपअप सेटिंग्स का पालन करता है।";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "अधिकतम पंक्तियाँ";
 "settings.popup.maxRows.detail" = "पॉपअप की ऊँचाई सीमित करता है; बड़े समूह स्क्रॉल होते हैं।";
 "settings.popup.showNames" = "ऐप के नाम दिखाएँ";
+"settings.popup.minimal" = "न्यूनतम पॉपअप";
+"settings.popup.minimal.detail" = "हेडर और फ़ूटर के बिना केवल ऐप्स और एक मेनू बटन दिखाता है।";
 "settings.popup.position" = "स्थिति";
 "settings.popup.position.detail" = "क्लिक किए गए आइकन के ऊपर चुनने पर पॉपअप उसके समूह के Dock आइकन पर खुलता है, या मेनू से चुनने पर मेनू बार आइकन के नीचे। शॉर्टकट, लिंक या Siri से खुले पॉपअप Dock के ऊपर बीच में रहते हैं।";
 "settings.popup.layout.header" = "पॉपअप लेआउट";

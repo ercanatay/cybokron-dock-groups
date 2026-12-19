@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "Dra för att ändra ordning, eller ut ur popupen för att ta bort den från gruppen.";
 "popup.cell.help.drag.missing" = "Dra den ut ur popupen för att ta bort den från gruppen.";
 "popup.menu.open" = "Öppna";
+"popup.menu.more" = "Fler åtgärder";
 "popup.menu.copyURL" = "Kopiera URL";
 "popup.accessibility.moveEarlier" = "Flytta tidigare";
 "popup.accessibility.moveLater" = "Flytta senare";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "Appnamn";
 "groupWindow.popup.show" = "Visa";
 "groupWindow.popup.hide" = "Dölj";
+"groupWindow.popup.style" = "Popupstil";
+"groupWindow.popup.style.minimal" = "Minimal";
+"groupWindow.popup.style.full" = "Fullständig";
 "groupWindow.popup.position" = "Position";
 "groupWindow.popup.footer" = "„%@“ följer appens inställningar för popup.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "Maximalt antal rader";
 "settings.popup.maxRows.detail" = "Begränsar popupens höjd; större grupper rullar.";
 "settings.popup.showNames" = "Visa appnamn";
+"settings.popup.minimal" = "Minimal popup";
+"settings.popup.minimal.detail" = "Visar bara apparna och en menyknapp, utan sidhuvud och sidfot.";
 "settings.popup.position" = "Position";
 "settings.popup.position.detail" = "Ovanför den klickade ikonen öppnar en popup över gruppens ikon i Dock, eller under menyradsikonen när den väljs från dess meny. Popupar som öppnas med en genväg, en länk eller Siri förblir centrerade över Dock.";
 "settings.popup.layout.header" = "Popupens layout";

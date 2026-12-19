@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "اسحب لإعادة الترتيب، أو خارج النافذة لإزالته من المجموعة.";
 "popup.cell.help.drag.missing" = "اسحبه خارج النافذة لإزالته من المجموعة.";
 "popup.menu.open" = "فتح";
+"popup.menu.more" = "المزيد من الإجراءات";
 "popup.menu.copyURL" = "نسخ الرابط";
 "popup.accessibility.moveEarlier" = "نقل إلى الأمام";
 "popup.accessibility.moveLater" = "نقل إلى الخلف";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "أسماء التطبيقات";
 "groupWindow.popup.show" = "إظهار";
 "groupWindow.popup.hide" = "إخفاء";
+"groupWindow.popup.style" = "نمط النافذة المنبثقة";
+"groupWindow.popup.style.minimal" = "مصغر";
+"groupWindow.popup.style.full" = "كامل";
 "groupWindow.popup.position" = "الموضع";
 "groupWindow.popup.footer" = "“%@” يتبع إعدادات النافذة المنبثقة على مستوى التطبيق.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "أقصى عدد من الصفوف";
 "settings.popup.maxRows.detail" = "يحدّ من ارتفاع النافذة المنبثقة؛ والمجموعات الكبيرة تُمرَّر.";
 "settings.popup.showNames" = "إظهار أسماء التطبيقات";
+"settings.popup.minimal" = "نافذة منبثقة مصغرة";
+"settings.popup.minimal.detail" = "يعرض التطبيقات وزر قائمة فقط، بدون الرأس والتذييل.";
 "settings.popup.position" = "الموضع";
 "settings.popup.position.detail" = "«فوق الأيقونة التي نُقرت» تفتح النافذة فوق أيقونة مجموعتها في الدوك، أو تحت أيقونة شريط القوائم عند اختيارها من قائمته. النوافذ المفتوحة بالاختصار أو الرابط أو Siri تبقى في منتصف الدوك.";
 "settings.popup.layout.header" = "تخطيط النافذة المنبثقة";

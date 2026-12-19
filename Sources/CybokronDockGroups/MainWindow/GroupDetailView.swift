@@ -432,6 +432,11 @@ struct GroupDetailView: View {
                 Text(L10n.GroupWindow.show).tag(Bool?.some(true))
                 Text(L10n.GroupWindow.hide).tag(Bool?.some(false))
             }
+            Picker(L10n.GroupWindow.popupStyle, selection: binding(\.popup.isMinimal)) {
+                Text(L10n.Common.defaultOption).tag(Bool?.none)
+                Text(L10n.GroupWindow.styleMinimal).tag(Bool?.some(true))
+                Text(L10n.GroupWindow.styleFull).tag(Bool?.some(false))
+            }
             Picker(L10n.GroupWindow.position, selection: binding(\.popup.anchor)) {
                 Text(L10n.Common.defaultOption).tag(PopupAnchor?.none)
                 ForEach(PopupAnchor.allCases, id: \.self) { anchor in

@@ -109,6 +109,7 @@
 "popup.cell.help.drag.ordered" = "끌어서 순서를 바꾸세요. 팝업 밖으로 끌면 그룹에서 제거됩니다.";
 "popup.cell.help.drag.missing" = "팝업 밖으로 끌면 그룹에서 제거됩니다.";
 "popup.menu.open" = "열기";
+"popup.menu.more" = "추가 동작";
 "popup.menu.copyURL" = "URL 복사";
 "popup.accessibility.moveEarlier" = "앞으로 이동";
 "popup.accessibility.moveLater" = "뒤로 이동";
@@ -168,6 +169,9 @@
 "groupWindow.popup.appNames" = "앱 이름";
 "groupWindow.popup.show" = "표시";
 "groupWindow.popup.hide" = "숨기기";
+"groupWindow.popup.style" = "팝업 스타일";
+"groupWindow.popup.style.minimal" = "최소형";
+"groupWindow.popup.style.full" = "전체";
 "groupWindow.popup.position" = "위치";
 "groupWindow.popup.footer" = "“%@”은(는) 앱 전체의 팝업 설정을 따릅니다.";
 
@@ -238,6 +242,8 @@
 "settings.popup.maxRows" = "최대 행 수";
 "settings.popup.maxRows.detail" = "팝업의 높이를 제한하며, 그룹이 크면 스크롤됩니다.";
 "settings.popup.showNames" = "앱 이름 표시";
+"settings.popup.minimal" = "최소형 팝업";
+"settings.popup.minimal.detail" = "머리말과 꼬리말 없이 앱과 메뉴 버튼만 표시합니다.";
 "settings.popup.position" = "위치";
 "settings.popup.position.detail" = "클릭한 아이콘 위를 선택하면 그룹의 Dock 아이콘 위에 팝업이 열리고, 메뉴에서 선택하면 메뉴 막대 아이콘 아래에 열립니다. 단축키, 링크 또는 Siri로 연 팝업은 Dock 가운데에 표시됩니다.";
 "settings.popup.layout.header" = "팝업 배치";

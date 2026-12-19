@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Minimal popup.** Turn on "Minimal popup" in Settings → Popup, or pick Minimal under a group's Popup Style, to show only the apps with a ⋯ menu at the top right: Open All, Hide All, Close All, Start or Finish, Sort A→Z and Group Settings…. The header and footer are gone; what you type to filter, and the drag hints, show in the bar beside the menu.
+
 ## [0.24.0] - 2026-12-03
 
 ### Added
